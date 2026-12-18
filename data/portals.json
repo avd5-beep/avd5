@@ -1,0 +1,22 @@
+{
+  "portals": [
+    {
+      "id": "baikal-portal",
+      "name": "Расширение озера Байкал",
+      "dir": "baikal-portal",
+      "entry": "index.html"
+    },
+    {
+      "id": "portal-piter",
+      "name": "Затопление Санкт-Петербурга",
+      "dir": "portal-piter",
+      "entry": "index.html"
+    },
+    {
+      "id": "tigr-30",
+      "name": "Маршрут амурского тигра",
+      "dir": "tigr-30",
+      "entry": "index.html"
+    }
+  ]
+}

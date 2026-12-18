@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геопортал v2: маршрут амурского тигра — зима/лето</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script src="vendor/leaflet.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', Arial, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #panel {
+    position: absolute; top: 12px; left: 12px; z-index: 1000; width: 360px; max-height: 92vh; overflow-y: auto;
+    background: rgba(255,255,255,0.96); border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.25); padding: 14px 16px;
+    font-size: 13px; color: #222;
+  }
+  #panel h1 { font-size: 16px; margin: 0 0 6px; }
+  #panel h2 { font-size: 13px; margin: 12px 0 4px; color: #1f5c2e; }
+  #panel .sub { color: #555; margin-bottom: 8px; }
+  .season { display: flex; gap: 6px; margin: 8px 0 4px; }
+  .season button { flex: 1; padding: 7px 4px; cursor: pointer; border: 1px solid #bbb; border-radius: 6px; background: #f3f3f3; color: #333; font-size: 13px; }
+  .season button.on { background: #1f5c2e; color: #fff; border-color: #1f5c2e; }
+  .metric { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 3px 0; }
+  .metric b { color: #0f4f23; }
+  .metric .inp { display: flex; align-items: center; gap: 4px; }
+  .metric input {
+    width: 64px; text-align: right; border: 1px solid #bbb; border-radius: 4px; padding: 2px 5px; font-size: 12px; color: #222;
+  }
+  .metric input:focus { border-color: #1f5c2e; outline: none; }
+  .metric small { color: #777; }
+  .legend { margin-top: 6px; }
+  .legend div { display: flex; align-items: center; margin: 2px 0; }
+  .sw { width: 26px; height: 6px; display: inline-block; margin-right: 6px; border-radius: 3px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .cir { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #d00; display: inline-block; margin-right: 6px; background: rgba(255,0,0,.15); }
+  .riv { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1565c0; display: inline-block; margin-right: 6px; background: rgba(21,101,192,.25); }
+  #panel button:not(.sbtn) { margin-top: 10px; width: 100%; padding: 6px; cursor: pointer; background: #1f5c2e; color: #fff; border: 0; border-radius: 6px; }
+  #panel button:not(.sbtn):hover { background: #2b8040; }
+  .note { font-size: 11px; color: #666; margin-top: 8px; line-height: 1.35; }
+  .leaflet-popup-content { font-size: 12px; line-height: 1.35; }
+  .leaflet-popup-content b { color: #0f4f23; }
+  /* нумерованные маркеры поворотных точек */
+  .wpic { background: transparent; border: 0; }
+  .wpnum {
+    width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: bold 10px/1 'Segoe UI', Arial, sans-serif; color: #fff; background: #1565c0;
+    border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.5); cursor: grab; user-select: none;
+  }
+  .wpnum.start { background: #27ae60; }
+  .wpnum.end { background: #d00000; }
+  .wpnum:active { cursor: grabbing; }
+  /* мультимасштабные подписи крупных населённых пунктов */
+  .city-label-wrap { background: transparent; border: 0; }
+  .city-label {
+    position: relative;
+    transform: translate(-50%, -140%);
+    white-space: nowrap;
+    font: bold 10px/1.15 'Segoe UI', Arial, sans-serif;
+    color: #10263b;
+    background: rgba(255,255,255,.88);
+    border: 1px solid rgba(21,101,192,.45);
+    border-radius: 4px;
+    padding: 1px 5px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.25);
+    pointer-events: none;
+  }
+  .city-label .city-pop {
+    color: #8a3c00;
+    font-weight: 600;
+    font-size: .88em;
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>🐯 Маршрут амурского тигра — v2</h1>
+  <div class="sub">Природный резерват «Иле-Балхаш» (Казахстан) → зона реки Амур.<br>Модель сезонного перемещения: зима (по льду) и лето (обход водных преград шире 10 км).</div>
+
+  <h2>Сезон</h2>
+  <div class="season">
+    <button id="btn_winter" class="sbtn on">❄ Зима</button>
+    <button id="btn_summer" class="sbtn">☀ Лето</button>
+  </div>
+
+  <h2>Параметры модели (редактируемые)</h2>
+  <div class="metric"><span>Сезон</span><b id="m_season">—</b></div>
+  <div class="metric"><span>Средняя скорость при движении</span><span class="inp"><input id="in_speed" type="number" min="0.1" step="0.1" value="3.5"><small>км/ч</small></span></div>
+  <div class="metric"><span>Движение в сутки</span><span class="inp"><input id="in_hours" type="number" min="0.5" max="24" step="0.5" value="8"><small>ч</small></span></div>
+  <div class="metric"><span>Дневка каждые</span><span class="inp"><input id="in_period" type="number" min="1" step="1" value="3"><small>сут</small></span></div>
+  <div class="metric"><span>Продолжительность дневки и охоты</span><span class="inp"><input id="in_stop" type="number" min="0.1" step="0.5" value="1"><small>сут</small></span></div>
+  <div class="metric"><span>Макс. ширина водной преграды</span><span class="inp"><input id="in_water" type="number" min="0.1" step="1" value="10"><small>км</small></span></div>
+
+  <h2>Результаты расчёта</h2>
+  <div class="metric"><span>Протяжённость маршрута</span><b id="m_len">—</b></div>
+  <div class="metric"><span id="m_ice_lbl">Из них по льду (водные объекты)</span><b id="m_ice">—</b></div>
+  <div class="metric"><span>Суточный ход</span><b id="m_day">—</b></div>
+  <div class="metric"><span>Средняя скорость с учётом отдыха и охоты</span><b id="m_eff">—</b></div>
+  <div class="metric"><span>Расчётное время в пути</span><b id="m_dur">—</b></div>
+  <div class="metric"><span>Дневок на маршруте</span><b id="m_rest">—</b></div>
+  <div class="metric"><span>Очагов охоты на маршруте</span><b id="m_hunt">—</b></div>
+  <div class="metric"><span>Города / населённые пункты для обхода</span><b id="m_cities">—</b></div>
+  <div class="metric"><span>Водные преграды на маршруте</span><b id="m_rivers">—</b></div>
+  <div class="metric"><span>Преград шире лимита</span><b id="m_wide">—</b></div>
+
+  <h2>Легенда</h2>
+  <div class="legend">
+    <div><span class="sw" style="background:#e67e22"></span>маршрут по суше</div>
+    <div id="leg_ice" style="display:flex"><span class="sw" style="background:#29b6f6"></span><span id="leg_ice_text">маршрут по льду (реки/озёра)</span></div>
+    <div id="leg_iceoff" style="display:none;align-items:center"><span class="sw" style="background:#bf6b28"></span>обход водных преград (лето)</div>
+    <div><span class="sw" style="background:#f1c40f"></span>зона охоты</div>
+    <div><span class="dot" style="background:#27ae60"></span>дневка (отдых)</div>
+    <div><span class="dot" style="background:#27ae60"></span>старт (точка 1)</div>
+    <div><span class="dot" style="background:#1565c0"></span>поворотная точка (перетаскивается)</div>
+    <div><span class="dot" style="background:#d00000"></span>финиш</div>
+    <div><span class="cir"></span>город — опасное препятствие (обход)</div>
+    <div><span class="riv"></span>широкая река/озеро: зимой лёд, летом обход</div>
+    <div><span class="sw" style="background:rgba(255,255,255,.9);border:1px solid #1565c0"></span>крупные населённые пункты (подписи зависят от масштаба)</div>
+  </div>
+  <div class="note" id="m_note">Модель сезонная. Точки маршрута пронумерованы (1, 2, 3, …): зажмите левую кнопку мыши на точке, перетащите её и отпустите — маршрут и все показатели пересчитаются автоматически. Параметры (скорость, часы, дневка, лимит) можно менять — расчёт обновится сразу.</div>
+  <button id="btn">Показать всю карту</button>
+</div>
+
+<script>
+// ==================== ИСХОДНЫЕ ДАННЫЕ МОДЕЛИ ====================
+// Зимний маршрут: движение по льду рек и озёр
+const WINTER_WAYPOINTS = [
+  [45.72, 74.35],   // 0 старт: природный резерват «Иле-Балхаш» (южный берег)
+  [45.95, 74.20],
+  [46.05, 74.20, 'ice'], // вход на лёд оз. Балхаш
+  [46.30, 74.10, 'ice'],
+  [46.55, 73.95, 'ice'], // выход на северный берег оз. Балхаш
+  [47.20, 73.50],
+  [48.00, 72.80],
+  [48.60, 72.30],
+  [49.40, 72.00],   // обход Караганды с запада
+  [50.20, 71.50],
+  [51.30, 70.90],   // обход Астаны с запада
+  [52.00, 72.50],
+  [52.60, 74.00],
+  [52.45, 77.30],   // обход Павлодара/Аксу с северо-востока, выход на Иртыш
+  [53.30, 77.20, 'ice'], // р. Иртыш (лёд)
+  [54.00, 76.20, 'ice'],
+  [54.70, 75.00, 'ice'],
+  [55.15, 74.00, 'ice'], // обход Омска с востока, Иртыш
+  [55.80, 74.60],
+  [56.60, 75.80],
+  [57.20, 77.30],
+  [57.30, 79.00],
+  [57.00, 80.80],
+  [56.40, 82.00, 'ice'], // р. Обь (переход севернее Новосибирска)
+  [56.00, 83.60],   // обход Новосибирска с севера
+  [56.20, 84.40],   // обход Томска с юго-запада
+  [56.30, 86.00],
+  [56.20, 87.50],   // обход Мариинска
+  [56.30, 89.50, 'ice'], // р. Чулым (лёд)
+  [56.60, 91.50],
+  [56.65, 92.60, 'ice'], // р. Енисей (переход севернее Красноярска)
+  [56.20, 94.50],
+  [55.60, 96.20],
+  [54.90, 98.00],
+  [54.20, 99.80],
+  [53.40, 101.20],
+  [52.90, 102.80],
+  [52.70, 103.90, 'ice'], // р. Ангара (лёд)
+  [52.85, 105.00, 'ice'],
+  [52.92, 106.20, 'ice'], // западный берег Байкала
+  [52.55, 106.90, 'ice'], // ледовая переправа через Байкал
+  [52.15, 107.55, 'ice'], // восточный берег Байкала
+  [52.00, 108.30],   // обход Улан-Удэ с северо-востока
+  [51.80, 109.60],
+  [51.60, 111.20],
+  [51.60, 112.80],
+  [51.40, 114.00],   // обход Читы с юга
+  [51.10, 115.50],
+  [50.70, 117.00],
+  [50.30, 118.50],   // Даурская степь
+  [50.00, 120.00],
+  [49.80, 121.50],
+  [49.70, 123.00],
+  [49.90, 124.50],
+  [50.10, 126.00],
+  [50.30, 127.00],
+  [50.50, 127.65, 'ice'] // финиш: р. Амур (севернее Благовещенска)
+];
+
+// Летний маршрут: Балхаш — северный обход; Иртыш/Обь/Чулым/Енисей — переходы на узких участках (< 10 км);
+// Ангара и её водохранилища — большой северный обход;
+// оз. Байкал (ширина ~40 км) — только южный обход через Култук/Слюдянку/Танхой/Бабушкин;
+// р. Селенга — переход у Кабанска (≈2-3 км); финиш на Амуре (севернее Благовещенска)
+const SUMMER_WAYPOINTS = [
+  [45.72, 74.35],                                                           // 1 старт
+  [45.95, 73.80],
+  [46.35, 73.55, 'detour'],   // западная оконечность оз. Балхаш
+  [46.75, 74.10, 'detour'],   // северный берег оз. Балхаш
+  [47.30, 74.90, 'detour'],   // северо-восточный обход оз. Балхаш
+  [47.70, 75.60],
+  [48.10, 75.90],
+  [48.50, 76.20],
+  [49.00, 76.00],
+  [49.40, 75.50],
+  [49.80, 75.00],
+  [50.20, 74.60],
+  [50.70, 74.20],
+  [51.20, 73.80],
+  [51.60, 73.40],
+  [52.00, 73.00],
+  [52.45, 72.80],
+  [52.90, 72.90],
+  [53.30, 73.40],
+  [53.70, 73.90],
+  [54.10, 74.50],
+  [54.40, 75.20],
+  [54.70, 75.90],
+  [54.88, 76.55],
+  [54.92, 76.62, 'ice'],   // р. Иртыш — переход (≈1,5 км, < 10 км)
+  [54.97, 76.75],
+  [55.00, 77.30],
+  [55.00, 78.00],
+  [54.90, 78.70],
+  [54.75, 79.40],
+  [54.60, 80.10],   // Кулундинская степь
+  [54.40, 80.70],
+  [54.30, 81.20],
+  [54.30, 81.70],
+  [54.40, 82.20],   // долина Оби
+  [54.58, 82.28, 'ice'], // р. Обь — переход (≈2 км, < 10 км)
+  [54.60, 82.35],
+  [54.75, 83.10],
+  [55.00, 83.50],
+  [55.30, 83.80],
+  [55.60, 84.10],
+  [55.95, 84.40],   // обход Новосибирска с юга
+  [56.25, 84.80],
+  [56.40, 85.20],   // обход Томска с юга
+  [56.30, 85.70],
+  [56.10, 86.20],   // обход Кемерово с севера
+  [55.90, 86.60],
+  [55.70, 87.00],
+  [55.80, 87.50],   // обход Новокузнецка с севера
+  [56.00, 88.00],
+  [56.20, 88.50],
+  [56.30, 89.00],   // обход Мариинска с севера
+  [56.32, 89.45],   // р. Чулым
+  [56.34, 89.52, 'ice'], // р. Чулым — переход (≈0,7 км, < 10 км)
+  [56.36, 89.62],
+  [56.40, 90.00],
+  [56.45, 90.60],
+  [56.40, 91.10],   // долина Енисея
+  [56.37, 91.95],
+  [56.35, 92.00, 'ice'], // р. Енисей — переход (≈1,5 км, < 10 км)
+  [56.37, 92.10],
+  [56.40, 92.70],
+  [56.50, 93.20],
+  [56.60, 93.80],
+  [56.70, 94.40],   // верхний обход Ангары и Красноярского водохранилища
+  [56.80, 95.00],
+  [56.90, 95.60],
+  [56.90, 96.20],
+  [56.80, 96.80],
+  [56.60, 97.40],
+  [56.30, 98.00],
+  [56.00, 98.60],   // верхний обход Ангары (Богучанского водохранилища)
+  [55.60, 99.20],
+  [55.20, 99.80],
+  [54.70, 100.40],
+  [54.20, 101.00],
+  [53.70, 101.60],
+  [53.30, 102.20],
+  [52.90, 102.80],
+  [52.70, 103.40],
+  [52.60, 104.00],   // обход Иркутска с юга
+  [52.45, 104.30],
+  [52.25, 104.30],
+  [52.05, 104.15],
+  [51.85, 103.95, 'detour'],  // обход южной оконечности оз. Байкал (Култук/Слюдянка)
+  [51.65, 104.30, 'detour'],  // южный берег оз. Байкал (Танхой)
+  [51.60, 104.85, 'detour'],  // южный берег оз. Байкал
+  [51.68, 105.40, 'detour'],  // юго-восточный берег (Бабушкин)
+  [51.85, 105.95, 'detour'],  // юго-восточный берег
+  [52.02, 106.45, 'detour'],  // вдоль берега к реке Селенге
+  [52.04, 106.85, 'ice'],     // р. Селенга — переход у Кабанска (≈2 км, < 10 км)
+  [52.03, 106.93],
+  [52.00, 107.50],            // междуречье
+  [51.90, 108.10],            // обход Улан-Удэ с севера
+  [51.90, 108.80],            // обход Улан-Удэ с северо-востока
+  [51.75, 109.40],
+  [51.60, 110.00],
+  [51.45, 110.60],
+  [51.35, 111.20],
+  [51.30, 111.80],
+  [51.35, 112.40],
+  [51.40, 113.00],
+  [51.50, 113.60],   // обход Читы с севера
+  [51.60, 114.20],
+  [51.75, 114.90],
+  [51.90, 115.60],
+  [52.00, 116.30],
+  [52.05, 117.00],
+  [51.90, 117.70],
+  [51.70, 118.40],
+  [51.45, 119.10],
+  [51.15, 119.80],
+  [50.85, 120.50],
+  [50.55, 121.20],
+  [50.30, 121.90],
+  [50.10, 122.60],
+  [49.95, 123.30],   // Даурская степь (южный обход гор)
+  [49.90, 124.00],
+  [49.95, 124.70],
+  [50.10, 125.40],
+  [50.25, 126.10],
+  [50.30, 126.90],
+  [50.40, 127.50],
+  [50.42, 127.58, 'ice'], // р. Амур — выход к финишу (≈2 км, < 10 км)
+  [50.50, 127.65]    // финиш: севернее Благовещенска
+];
+
+// Зоны охоты: [lat, lng, название, зимняя позиция, летняя позиция]
+const HUNT = [
+  [48.30, 72.50, 'Охота: сухая степь Центрального Казахстана', [48.30,72.50], [48.60,75.80]],
+  [53.80, 76.40, 'Охота: долина Иртыша', [53.80,76.40], [54.80,79.30]],
+  [57.00, 78.00, 'Охота: Обь-Иртышское междуречье', [57.00,78.00], [55.30,82.00]],
+  [57.40, 80.50, 'Охота: Васюганские болота', [57.40,80.50], [56.30,88.00]],
+  [56.30, 91.00, 'Охота: тайга бассейна Енисея', [56.30,91.00], [56.45,93.50]],
+  [52.30, 107.40, 'Охота: прибайкальская тайга', [52.30,107.40], [51.75,105.60]],
+  [50.50, 118.50, 'Охота: Даурская степь', [50.50,118.50], [51.30,119.60]],
+  [49.90, 124.00, 'Охота: Приамурская тайга', [49.90,124.00], [50.10,125.40]]
+];
+
+// Дневки: {w:[lat,lng] зимняя, s:[lat,lng] летняя}
+const REST = [
+  {w:[46.62,73.80], s:[47.50,75.40]},
+  {w:[49.00,71.90], s:[49.60,75.30]},
+  {w:[52.35,73.00], s:[53.50,73.70]},
+  {w:[55.50,74.30], s:[54.90,77.70]},
+  {w:[56.05,83.50], s:[55.80,84.20]},
+  {w:[56.50,94.00], s:[56.80,95.60]},
+  {w:[52.95,106.10], s:[51.75,105.00]},
+  {w:[51.50,113.50], s:[51.40,112.60]}
+];
+
+// Города: [lat, lng, название, население, комментарий]
+const CITIES = [
+  [49.80, 73.11, 'Караганда', '≈1,0 млн', 'обход с запада'],
+  [51.17, 71.42, 'Астана', '≈1,4 млн', 'обход с запада'],
+  [52.04, 76.93, 'Аксу', '≈70 тыс.', 'обход с северо-востока'],
+  [52.28, 76.97, 'Павлодар', '≈330 тыс.', 'обход с северо-востока'],
+  [54.98, 73.37, 'Омск', '≈1,1 млн', 'обход с востока (зимой — по льду Иртыша)'],
+  [55.05, 82.92, 'Новосибирск', '≈1,6 млн', 'зимой — с севера, летом — с юга'],
+  [56.49, 84.95, 'Томск', '≈570 тыс.', 'обход с юго-запада'],
+  [56.20, 87.70, 'Мариинск', '≈40 тыс.', 'обход с севера'],
+  [56.01, 92.87, 'Красноярск', '≈1,1 млн', 'обход с севера'],
+  [52.28, 104.28, 'Иркутск', '≈620 тыс.', 'зимой — по льду Ангары, летом — с юга'],
+  [51.84, 107.58, 'Улан-Удэ', '≈440 тыс.', 'обход с северо-востока'],
+  [52.03, 113.49, 'Чита', '≈330 тыс.', 'обход с юга (летом — с севера)'],
+  [50.28, 127.54, 'Благовещенск', '≈240 тыс.', 'обход с севера (зимой — по льду Амура)'],
+  [53.76, 87.12, 'Новокузнецк', '≈550 тыс.', 'летний обход с севера'],
+  [55.33, 86.08, 'Кемерово', '≈550 тыс.', 'летний обход с севера']
+];
+
+// Крупные населённые пункты для мультимасштабных подписей: [lat, lng, название, население]
+const CITY_LABELS = [
+  [49.80, 73.11, 'Караганда', 1000000],
+  [51.17, 71.42, 'Астана', 1400000],
+  [52.28, 76.97, 'Павлодар', 330000],
+  [54.98, 73.37, 'Омск', 1100000],
+  [55.05, 82.92, 'Новосибирск', 1600000],
+  [56.49, 84.95, 'Томск', 570000],
+  [56.01, 92.87, 'Красноярск', 1100000],
+  [52.28, 104.28, 'Иркутск', 620000],
+  [51.84, 107.58, 'Улан-Удэ', 440000],
+  [52.03, 113.49, 'Чита', 330000],
+  [50.28, 127.54, 'Благовещенск', 240000],
+  [53.76, 87.12, 'Новокузнецк', 550000],
+  [55.33, 86.08, 'Кемерово', 550000]
+];
+
+// Широкие водные преграды: {n, w:[зима], s:[лето], wkm: ширина, z, l}
+const RIVERS = [
+  {n:'Оз. Балхаш', w:[46.35,74.00], s:[47.55,75.30], wkm:30, z:'лёд (переход)', l:'северный обход (ширина > 10 км)'},
+  {n:'Река Иртыш', w:[53.80,76.80], s:[54.65,76.90], wkm:1.5, z:'лёд (переход)', l:'переход (≈1,5 км)'},
+  {n:'Река Обь', w:[56.30,82.30], s:[54.65,82.40], wkm:2, z:'лёд (переход)', l:'переход ниже Новосибирска (≈2 км)'},
+  {n:'Река Селенга', w:null, s:[52.05,106.95], wkm:3, z:'—', l:'переход у Кабанска (≈2-3 км)'},
+  {n:'Река Иня (приток Оби)', w:null, s:[55.40,83.60], wkm:0.5, z:'—', l:'переход (≈0,5 км)'},
+  {n:'Река Чулым', w:[56.30,89.50], s:[56.30,89.60], wkm:0.5, z:'лёд (переход)', l:'переход (≈0,5 км)'},
+  {n:'Река Енисей', w:[56.60,92.30], s:[56.30,92.10], wkm:1.5, z:'лёд (переход)', l:'переход севернее Красноярска (≈1,5 км)'},
+  {n:'Река Ангара', w:[52.85,104.90], s:[56.95,94.60], wkm:15, z:'лёд (переход)', l:'северный обход водохранилищ (ширина > 10 км)'},
+  {n:'Оз. Байкал', w:[52.50,107.00], s:[51.80,104.90], wkm:40, z:'лёд (переход)', l:'южный обход через Култук/Танхой/Бабушкин (ширина ~40 км)'},
+  {n:'Река Амур', w:[50.35,127.30], s:[50.45,127.60], wkm:2, z:'лёд (переход)', l:'выход к Амуру (≈2 км)'}
+];
+
+// Параметры модели — редактируются в панели
+const PARAMS = {
+  winter: { speed:3.5, hours:8, period:3, stop:1, water:10 },
+  summer: { speed:4.2, hours:9, period:3, stop:0.5, water:10 }
+};
+const SEASONS = {
+  winter: { label:'❄ Зима', note:'Зима: движение 3,5 км/ч, 8 ч/сут; широкие реки и озёра проходятся по льду; дневка — сутки (отдых + охота каждые 3 суток).' },
+  summer: { label:'☀ Лето', note:'Лето: движение 4,2 км/ч, 9 ч/сут; водные преграды шире 10 км обходятся; в лесу больше дичи — охота ≈0,5 суток.' }
+};
+
+// ==================== РАСЧЁТЫ ====================
+function hav(a, b) {
+  const R = 6371, toR = Math.PI / 180;
+  const dLat = (b[0]-a[0])*toR, dLng = (b[1]-a[1])*toR;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a[0]*toR)*Math.cos(b[0]*toR)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+
+// пересчёт маршрута под сезон
+function calc(season){
+  const pts = season === 'winter' ? WINTER_WAYPOINTS : SUMMER_WAYPOINTS;
+  const seg = [];
+  for (let i=0;i<pts.length-1;i++){
+    seg.push({a:pts[i], b:pts[i+1], dist: hav(pts[i], pts[i+1]),
+      ice: pts[i+1][2] === 'ice', detour: pts[i+1][2] === 'detour'});
+  }
+  const total = seg.reduce((s,x)=>s+x.dist,0);
+  const iceLen = seg.filter(x=>x.ice).reduce((s,x)=>s+x.dist,0);
+  const P = PARAMS[season];
+  const dailyDist = P.speed * P.hours;
+  const moveDays = total / dailyDist;
+  const restDays = Math.floor(moveDays / P.period);
+  const totalDays = moveDays + restDays * P.stop;
+  const effSpeed = total / (totalDays * 24);
+  return { pts, seg, total, iceLen, dailyDist, moveDays, restDays, totalDays, effSpeed, P };
+}
+
+// водные преграды на маршруте сезона, шире установленного лимита
+function wideWaters(season){
+  const limit = PARAMS[season].water;
+  return RIVERS.filter(r=>season==='summer' ? (r.wkm !== undefined && r.wkm > limit) : (r.w && r.wkm !== undefined && r.wkm > limit));
+}
+
+// ==================== КАРТА ====================
+L.Icon.Default.imagePath = 'vendor/';
+
+let map = null;
+let currentSeason = 'winter';
+let autoView = false;
+const layersBySeason = { winter:{}, summer:{} };
+
+// плашка статуса фонового слоя
+let st = document.createElement('div');
+st.style.cssText = 'position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:4px 10px;border-radius:14px;font-size:11px;color:#333;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+st.textContent = 'Фон: загрузка…';
+document.getElementById('map').appendChild(st);
+function status(t){ st.textContent = t; }
+
+function initMap(){
+  map = L.map('map', { center:[53.0, 95.0], zoom:4 });
+
+  // Плитки: несколько провайдеров; при ошибке загрузки — автопереключение
+  const PROVIDERS = [
+    {name:'Esri спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:18, attribution:'© Esri, Maxar, Earthstar Geographics'}},
+    {name:'Esri улицы', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:18, attribution:'© Esri'}},
+    {name:'CARTO светлая', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'}},
+    {name:'CARTO Voyager', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'}},
+    {name:'OpenStreetMap (DE)', url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'}},
+    {name:'OpenStreetMap (FR)', url:'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'}},
+    {name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'}},
+    {name:'OpenTopoMap', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opts:{maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'}},
+    {name:'Wikimedia', url:'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap contributors, © Wikimedia'}}
+  ];
+
+  const baseLayers = {};
+  let activeIdx = -1;
+  let errCount = 0;
+  PROVIDERS.forEach((p, i)=>{
+    const tl = L.tileLayer(p.url, p.opts);
+    tl.on('tileerror', ()=>{
+      if (i === activeIdx){
+        errCount++;
+        if (errCount >= 2 && !tl._switching){
+          tl._switching = true;
+          const next = (i + 1) % PROVIDERS.length;
+          status('Фон: ' + PROVIDERS[i].name + ' — недоступен, переключаюсь…');
+          setTimeout(()=>{ switchBase(next); tl._switching = false; }, 400);
+        }
+      }
+    });
+    tl.on('tileload', ()=>{ if (i === activeIdx) errCount = 0; });
+    baseLayers[p.name] = tl;
+  });
+  function switchBase(i){
+    if (activeIdx >= 0){
+      const old = baseLayers[PROVIDERS[activeIdx].name];
+      if (old) map.removeLayer(old);
+    }
+    activeIdx = i;
+    errCount = 0;
+    const lyr = baseLayers[PROVIDERS[i].name];
+    lyr.addTo(map);
+    status('Фон: ' + PROVIDERS[i].name);
+  }
+  switchBase(0);
+
+  L.control.layers(baseLayers, null, {position:'topright'}).addTo(map);
+  L.control.scale({metric:true, imperial:false}).addTo(map);
+
+  // обновление мультимасштабных подписей при изменении зума
+  map.on('zoomend', updateCityLabels);
+
+  renderAll();
+}
+
+// ==================== СЛОИ СЕЗОНА ====================
+function getPoints(season){
+  return season === 'winter' ? WINTER_WAYPOINTS : SUMMER_WAYPOINTS;
+}
+
+function buildSeason(season){
+  const G = layersBySeason[season];
+  G.static = buildStatic(season);
+  G.polyGroup = L.layerGroup();
+  G.wpLayer = buildWpLayer(season);
+  G.cityLabels = buildCityLabels();
+  fillPolylines(G.polyGroup, season);
+  G.items = [G.static, G.polyGroup, G.wpLayer, G.cityLabels];
+  G.ready = true;
+}
+
+// линии: суша (оранж) / лёд или узкий переход (голубой) / обходы водных преград (коричневый пунктир)
+function fillPolylines(grp, season){
+  const seg = calc(season).seg;
+  const isSummer = season === 'summer';
+  function addRun(match, color, w, dash){
+    let run = [];
+    function out(){
+      if (run.length > 1) grp.addLayer(L.polyline(run, {color, weight:w, dashArray:dash||null, opacity:.9}));
+      run = [];
+    }
+    for (const s of seg){
+      const ok = match(s);
+      const prevOk = run.length && Math.abs(run[run.length-1][0]-s.a[0])<1e-9 && Math.abs(run[run.length-1][1]-s.a[1])<1e-9;
+      if (ok && !prevOk) out();
+      if (ok){ if (!run.length) run.push(s.a, s.b); else run.push(s.b); }
+      else out();
+    }
+    out();
+  }
+  if (isSummer){
+    addRun(s=>!s.ice && !s.detour, '#e67e22', 4, null);
+    addRun(s=>s.detour, '#bf6b28', 4, '8 6');
+    addRun(s=>s.ice, '#29b6f6', 5, '6 6');
+  } else {
+    addRun(s=>!s.ice, '#e67e22', 4, null);
+    addRun(s=>s.ice, '#29b6f6', 5, '6 6');
+  }
+}
+
+// перерисовка линий после изменения параметров/точек (маркеры не пересоздаются)
+function redrawPaths(season){
+  const G = layersBySeason[season];
+  if (!G.polyGroup) return;
+  map.removeLayer(G.polyGroup);
+  G.polyGroup = L.layerGroup();
+  fillPolylines(G.polyGroup, season);
+  map.addLayer(G.polyGroup);
+  G.items[1] = G.polyGroup;
+}
+
+// статичные слои: дневки, охота, города, реки, подписи
+function buildStatic(season){
+  const isSummer = season === 'summer';
+  const S = SEASONS[season];
+  const P = PARAMS[season];
+  const g = L.layerGroup();
+
+  REST.forEach((r,i)=>{
+    const p = isSummer ? r.s : r.w;
+    g.addLayer(L.circleMarker(p, {radius:7, color:'#fff', weight:1.5, fillColor:'#27ae60', fillOpacity:.95})
+      .bindPopup(`<b>Дневка ${i+1}</b><br>Отдых (~${P.stop} сут) и кормление`));
+  });
+
+  HUNT.forEach(h=>{
+    const p = isSummer ? h[4] : h[3];
+    g.addLayer(L.circle(p, {radius:60000, color:'#f1c40f', weight:2, fillColor:'#f1c40f', fillOpacity:.25, dashArray:'4 4'})
+      .bindPopup(`<b>${h[2]}</b><br>Остановка на охоту: ~${P.stop} сут`));
+  });
+
+  CITIES.forEach(c=>{
+    const isBig = c[3] && (c[3].includes('млн') || (c[3].includes('тыс') && parseInt(c[3].replace(/[^0-9]/g,''))>=100));
+    g.addLayer(L.circle([c[0],c[1]], {radius:isBig?70000:25000, color:'#d00000', weight:3, fillColor:'#ff0000', fillOpacity:.12, dashArray:'6 5'})
+      .bindPopup(`<b style="color:#a00000">⚠ Город: ${c[2]}</b><br>Население: ${c[3]}<br>Опасное препятствие — ${c[4]}.`));
+    g.addLayer(L.marker([c[0],c[1]]).bindPopup(`<b style="color:#a00000">${c[2]}</b><br>Население: ${c[3]}`));
+  });
+
+  RIVERS.forEach(r=>{
+    const p = isSummer ? r.s : r.w;
+    if (!p) return;
+    g.addLayer(L.circleMarker(p, {radius:8, color:'#fff', weight:1.5, fillColor:'#1565c0', fillOpacity:.9})
+      .bindPopup(`<b>${r.n}</b><br><b>Ширина:</b> ≈${r.wkm} км<br><b>Зима:</b> ${r.z}<br><b>Лето:</b> ${r.l}`));
+  });
+
+  const labels = isSummer
+    ? [[46.35,74.00,'Оз. Балхаш (обход)'],[54.65,76.90,'р. Иртыш (переход)'],[54.65,82.40,'р. Обь (переход)'],[55.40,83.60,'р. Иня (переход)'],[56.30,89.60,'р. Чулым (переход)'],[56.30,92.10,'р. Енисей (переход)'],[56.95,94.60,'р. Ангара (обход)'],[51.75,104.60,'Оз. Байкал (южный обход)'],[52.05,106.90,'р. Селенга (переход)'],[50.45,127.60,'р. Амур (финиш)']]
+    : [[46.35,74.00,'Оз. Балхаш (лёд)'],[53.8,76.8,'р. Иртыш (лёд)'],[56.3,82.3,'р. Обь (лёд)'],[56.6,92.3,'р. Енисей (лёд)'],[52.85,104.9,'р. Ангара (лёд)'],[52.5,107.0,'Оз. Байкал (лёд)'],[50.35,127.3,'р. Амур (лёд)']];
+  labels.forEach(w=>{
+    g.addLayer(L.marker([w[0],w[1]], {icon:L.divIcon({className:'label', html:`<div style="background:rgba(41,182,246,.85);color:#003;padding:1px 5px;border-radius:4px;font-size:11px;white-space:nowrap">${w[2]}</div>`})}));
+  });
+
+  return g;
+}
+
+// Мультимасштабные подписи крупных населённых пунктов
+// Видимость и размер зависят от численности населения и текущего зума (обновляется на zoomend)
+function cityLabelSize(pop, zoom){
+  // минимальный зум показа: 1 млн+ с z5, 300-999 тыс. с z6, 100-299 тыс. с z7
+  let minZoom = pop >= 1000000 ? 5 : (pop >= 300000 ? 6 : 7);
+  if (zoom < minZoom) return null;
+  // базовый размер: 1 млн+ — 13px, 300-999 тыс. — 11px, прочие — 10px; рост с зумом
+  let size = pop >= 1000000 ? 13 : (pop >= 300000 ? 11 : 10);
+  const extra = Math.max(0, zoom - 7) * 0.7;
+  size += extra;
+  return Math.min(size, 22);
+}
+
+function buildCityLabels(){
+  const grp = L.layerGroup();
+  CITY_LABELS.forEach(c=>{
+    const m = L.marker([c[0], c[1]], {
+      icon:L.divIcon({className:'city-label-wrap', html:'<span class="city-label">' + c[2] + ' <span class="city-pop">' + labelPop(c[3]) + '</span></span>'}),
+      interactive:false, keyboard:false
+    });
+    m._pop = c[3];
+    m._name = c[2];
+    grp.addLayer(m);
+  });
+  return grp;
+}
+
+function labelPop(pop){
+  if (pop >= 1000000) return '≈' + (pop/1000000).toFixed(1).replace('.0','') + ' млн';
+  return '≈' + Math.round(pop/1000) + ' тыс.';
+}
+
+function updateCityLabels(){
+  const z = map.getZoom();
+  Object.values(layersBySeason).forEach(G=>{
+    if (!G.cityLabels) return;
+    G.cityLabels.eachLayer(m=>{
+      if (!m.setIcon) return;
+      const size = cityLabelSize(m._pop, z);
+      if (size === null){
+        if (m._el) m._el.style.display = 'none';
+        else if (m._icon) m._icon.style.display = 'none';
+        return;
+      }
+      const wrap = m._icon ? m._icon : m.getElement();
+      if (!wrap) return;
+      wrap.style.display = '';
+      const span = wrap.querySelector && wrap.querySelector('.city-label');
+      if (span) span.style.fontSize = size + 'px';
+    });
+  });
+}
+
+// пронумерованные перетаскиваемые поворотные точки (1, 2, 3, …)
+// Инструмент: зажать левую кнопку мыши на точке → перенести (маркер следует за курсором) → отпустить → пересчёт
+function buildWpLayer(season){
+  const wp = L.layerGroup();
+  const pts = getPoints(season);
+  pts.forEach((p, i)=>{
+    const cls = i===0 ? 'start' : (i===pts.length-1 ? 'end' : '');
+    const icon = L.divIcon({className:'wpic', html:`<div class="wpnum ${cls}">${i+1}</div>`, iconSize:[24,24], iconAnchor:[12,12]});
+    const m = L.marker(p, {icon, draggable:false, zIndexOffset:1000});
+
+    m.bindPopup('');
+    m.on('popupopen', ()=>{
+      const c = calc(season);
+      let acc=0; for(let k=0;k<i;k++) acc+=c.seg[k].dist;
+      const day = acc/c.dailyDist + Math.floor(acc/(c.dailyDist*c.P.period)) + 1;
+      m.setPopupContent(`<b>Точка ${i+1}</b><br>${m.getLatLng().lat.toFixed(2)}° с.ш., ${m.getLatLng().lng.toFixed(2)}° в.д.<br>Пройдено: ≈${Math.round(acc)} км<br>≈ сутки: ${Math.round(day)}<br><i>Перетащите точку, чтобы изменить маршрут</i>`);
+    });
+
+    // собственный drag: mousedown → mousemove → mouseup
+    let suppressClick = false;
+    m.on('click', (e)=>{
+      if (suppressClick){
+        L.DomEvent.stopPropagation(e.originalEvent);
+        suppressClick = false;
+      }
+    });
+    m.on('mousedown', (e)=>{
+      if (e.originalEvent.button !== 0) return;
+      const start = e.originalEvent;
+      start.preventDefault();
+      start.stopPropagation();
+      let moved = false;
+      const startLatLng = m.getLatLng();
+      let dragLatLng = startLatLng;
+
+      function onMove(ev){
+        if (ev.button && ev.button !== 0) return;
+        ev.preventDefault();
+        const dx = ev.clientX - start.clientX;
+        const dy = ev.clientY - start.clientY;
+        if (dx*dx + dy*dy < 4) return;   // не считаем микросдвиг кликом
+        const base = map.latLngToContainerPoint(startLatLng);
+        dragLatLng = map.containerPointToLatLng(base.add(L.point(dx, dy)));
+        m.setLatLng(dragLatLng);
+        moved = true;
+      }
+      function onUp(){
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        if (moved){
+          suppressClick = true;
+          pts[i] = [dragLatLng.lat, dragLatLng.lng, pts[i][2]];
+          redrawPaths(season);
+          updatePanel(season, calc(season));
+          status('Маршрут обновлён: точка ' + (i+1) + ' → ' + dragLatLng.lat.toFixed(3) + '°, ' + dragLatLng.lng.toFixed(3) + '°');
+        }
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+
+    wp.addLayer(m);
+  });
+  return wp;
+}
+
+function renderAll(){
+  if (!map) return;
+  const season = currentSeason;
+  const G = layersBySeason[season];
+  const others = season === 'winter' ? layersBySeason.summer : layersBySeason.winter;
+
+  (others.items || []).forEach(l=>{ if (map.hasLayer(l)) map.removeLayer(l); });
+
+  if (!G.ready){
+    buildSeason(season);
+  }
+  G.items.forEach(l=>{ if (!map.hasLayer(l)) l.addTo(map); });
+  updateCityLabels();
+
+  const b = L.latLngBounds(calc(season).pts).pad(0.06);
+  if (autoView || !G.viewed){
+    map.fitBounds(b, {paddingTopLeft:[400, 20], paddingBottomRight:[20, 20], animate:false});
+    G.viewed = true;
+    autoView = false;
+  }
+
+  updatePanel(season, calc(season));
+}
+
+// ==================== ПАНЕЛЬ ====================
+function setVal(id, v){ document.getElementById(id).textContent = v; }
+
+function updatePanel(season, d){
+  const { total, iceLen, dailyDist, restDays, totalDays, effSpeed, P } = d;
+  const startDate = season === 'winter' ? new Date(2025,11,10) : new Date(2026,5,1);
+  const endDate = new Date(startDate.getTime() + totalDays*86400000);
+  const fmt = dt => dt.toLocaleDateString('ru-RU');
+  const wide = wideWaters(season);
+
+  setVal('m_season', SEASONS[season].label);
+  document.getElementById('m_ice_lbl').textContent = season === 'winter' ? 'Из них по льду (водные объекты)' : 'Переходы узких рек (< лимита)';
+  setVal('m_len', `${Math.round(total)} км`);
+  setVal('m_ice', `${Math.round(iceLen)} км (${Math.round(iceLen/total*100)}%)`);
+  setVal('m_day', `${Math.round(dailyDist)} км/сут`);
+  setVal('m_eff', `${effSpeed.toFixed(2)} км/ч`);
+  setVal('m_dur', `≈${Math.round(totalDays)} сут (${fmt(startDate)} → ${fmt(endDate)})`);
+  setVal('m_rest', `${restDays} (по ~${P.stop} сут)`);
+  setVal('m_hunt', `${HUNT.length} зон`);
+  setVal('m_cities', `${CITIES.length} (крупных: ${CITIES.filter(c=>c[3] && (c[3].includes('млн') || (c[3].includes('тыс') && parseInt(c[3].replace(/[^0-9]/g,''))>=100))).length})`);
+  setVal('m_rivers', `${RIVERS.filter(r=>season==='summer' ? r.s : r.w).length}`);
+  setVal('m_wide', wide.length ? `${wide.length}: ${wide.map(r=>r.n).join(', ')}` : '0 — все преграды в пределах лимита');
+
+  let note = SEASONS[season].note;
+  note += ` Лимит ширины водной преграды: ${P.water} км. `;
+  if (season === 'summer'){
+    note += wide.length ? `Преград шире лимита: ${wide.length} — они обходятся.` : 'Все пересекаемые участки уже лимита.';
+  } else {
+    note += 'Зимой водные преграды проходятся по льду.';
+  }
+  setVal('m_note', note);
+
+  document.getElementById('leg_ice').style.display = 'flex';
+  document.getElementById('leg_ice_text').textContent = season === 'winter' ? 'маршрут по льду (реки/озёра)' : 'переход узкой реки (< лимита)';
+  document.getElementById('leg_iceoff').style.display = season === 'summer' ? 'flex' : 'none';
+  document.getElementById('btn_winter').className = 'sbtn' + (season==='winter' ? ' on' : '');
+  document.getElementById('btn_summer').className = 'sbtn' + (season==='summer' ? ' on' : '');
+}
+
+// синхронизация полей параметров с текущим сезоном
+function syncInputs(){
+  const P = PARAMS[currentSeason];
+  document.getElementById('in_speed').value = P.speed;
+  document.getElementById('in_hours').value = P.hours;
+  document.getElementById('in_period').value = P.period;
+  document.getElementById('in_stop').value = P.stop;
+  document.getElementById('in_water').value = P.water;
+}
+
+const FIELD_MAP = { in_speed:'speed', in_hours:'hours', in_period:'period', in_stop:'stop', in_water:'water' };
+function bindInputs(){
+  Object.keys(FIELD_MAP).forEach(id=>{
+    const el = document.getElementById(id);
+    el.addEventListener('input', ()=>{
+      const v = parseFloat(el.value);
+      if (!isFinite(v) || v <= 0) return;
+      PARAMS[currentSeason][FIELD_MAP[id]] = v;
+      redrawPaths(currentSeason);
+      updatePanel(currentSeason, calc(currentSeason));
+    });
+  });
+}
+
+// переключатели сезона
+function setSeason(s){
+  if (s !== currentSeason){
+    currentSeason = s;
+    syncInputs();
+    autoView = true;
+    renderAll();
+  } else {
+    renderAll();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  syncInputs();
+  initMap();
+  bindInputs();
+  document.getElementById('btn_winter').addEventListener('click', ()=>setSeason('winter'));
+  document.getElementById('btn_summer').addEventListener('click', ()=>setSeason('summer'));
+  document.getElementById('btn').addEventListener('click', ()=>{
+    const d = calc(currentSeason);
+    map.fitBounds(L.latLngBounds(d.pts).pad(0.06), {paddingTopLeft:[400,20], paddingBottomRight:[20,20]});
+  });
+});
+</script>
+</body>
+</html>

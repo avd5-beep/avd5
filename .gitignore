@@ -1,0 +1,21 @@
+# Python / PyInstaller
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+*.spec
+
+# Локальные данные сессии
+сайт/data/session.json
+
+# Временные файлы
+*.log
+*.tmp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Локальная версия
+*.exe

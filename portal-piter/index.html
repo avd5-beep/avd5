@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Геопортал: моделирование затопления Санкт-Петербурга без КЗС</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  html, body { margin:0; padding:0; height:100%; font-family:'Segoe UI', Arial, sans-serif; }
+  #map { position:fixed; inset:0; background:#aad3df; }
+
+  /* Положение карты относительно панели */
+  #leftPanel {
+    position:fixed; left:0; top:0; bottom:0; width:320px;
+    background:rgba(255,255,255,0.96); border-right:1px solid #cfd8dc;
+    box-shadow:2px 0 10px rgba(0,0,0,0.15); z-index:1000;
+    overflow-y:auto; box-sizing:border-box;
+  }
+  #leftPanel .inner { padding:18px 20px; }
+  h1 { font-size:19px; margin:0 0 6px; line-height:1.25; color:#0b3d66; }
+  .sub { font-size:12px; color:#455a64; margin-bottom:14px; line-height:1.4; }
+
+  .section { margin-bottom:16px; }
+  .section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.4px;
+                color:#37474f; border-bottom:1px solid #e0e0e0; padding-bottom:5px; margin:0 0 10px; }
+
+  /* Уровень воды */
+  .levelLabel { font-size:13px; color:#263238; margin-bottom:4px; }
+  .levelValue { font-size:26px; font-weight:700; color:#0d47a1; line-height:1; }
+  .levelUnit { font-size:13px; color:#546e7a; margin-left:4px; }
+  .controls { display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .btn {
+    width:44px; height:44px; border:none; border-radius:8px; font-size:24px; font-weight:700;
+    cursor:pointer; color:#fff; background:#1565c0; user-select:none;
+    box-shadow:0 2px 4px rgba(0,0,0,0.2);
+  }
+  .btn:hover { background:#0d47a1; }
+  .btn:active { transform:translateY(1px); }
+  .btn:disabled { background:#b0bec5; cursor:not-allowed; }
+  .btn.plus { background:#2e7d32; }
+  .btn.plus:hover { background:#1b5e20; }
+
+  #levelSlider { flex:1; }
+  .rangeHint { display:flex; justify-content:space-between; font-size:11px; color:#78909c; margin-top:8px; }
+
+  /* Статистика */
+  .statGrid { display:grid; grid-template-columns:1fr; gap:8px; }
+  .stat { background:#eef4fb; border-left:4px solid #1976d2; padding:8px 10px; border-radius:4px; }
+  .stat .k { font-size:12px; color:#37474f; }
+  .stat .v { font-size:19px; font-weight:700; color:#0b3d66; }
+  .stat .unit { font-size:12px; color:#607d8b; margin-left:3px; }
+
+  .note { font-size:11px; color:#78909c; line-height:1.4; margin-top:10px; }
+  .legend { margin-top:12px; font-size:12px; color:#37474f; }
+  .legend .row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  .sw { width:18px; height:18px; border-radius:3px; display:inline-block; }
+  .legend .border { background:rgba(10,45,110,0.9); height:18px; width:18px; border:2px solid #0a2d6e; }
+
+  .toggleRow { margin-top:8px; font-size:12px; color:#455a64; }
+  .toggleRow label { cursor:pointer; user-select:none; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="leftPanel">
+  <div class="inner">
+    <h1>Моделирование затопления<br>Санкт-Петербурга без КЗС</h1>
+    <div class="sub">Оценка зоны затопления при подъёме уровня воды в Невской губе (при отсутствии комплекса защитных сооружений).</div>
+
+    <div class="section">
+      <h2>Уровень воды</h2>
+      <div class="levelLabel">Подъём уровня в Невской губе</div>
+      <div class="levelValue"><span id="levelValue">1.00</span><span class="levelUnit">м</span></div>
+      <div class="controls">
+        <button id="minusBtn" class="btn" title="Опустить уровень">−</button>
+        <input id="levelSlider" type="range" min="0" max="6" step="0.5" value="1">
+        <button id="plusBtn" class="btn plus" title="Поднять уровень">+</button>
+      </div>
+      <div class="rangeHint"><span>0.0 м</span><span>6.0 м</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Статистика зоны затопления</h2>
+      <div class="statGrid">
+        <div class="stat">
+          <div class="k">Площадь затопления</div>
+          <div class="v"><span id="statArea">0</span><span class="unit">га</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Зданий в зоне</div>
+          <div class="v"><span id="statBuildings">0</span><span class="unit">шт.</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Население в зоне</div>
+          <div class="v"><span id="statPeople">0</span><span class="unit">чел.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="row"><span class="sw" style="background:rgba(30,110,190,0.47)"></span> зона затопления</div>
+      <div class="row"><span class="border"></span> контур воды</div>
+    </div>
+
+    <div class="toggleRow">
+      <label><input type="checkbox" id="toggleFlood" checked> Показать зону затопления</label>
+    </div>
+
+    <div class="note">Вода и береговая линия — реальные (OpenStreetMap).
+      Рельеф-прокси и показатели зданий/населения — модельная оценка.</div>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+  // ---- конфиг (генерируется portal/prep_data.py) ----
+  let CONFIG = null;
+
+  // ---- карта ----
+  fetch('assets/config.json')
+    .then(r => r.json())
+    .then(cfg => {
+      CONFIG = cfg;
+      initMap();
+    });
+
+  let current = 1.00;
+  let showFlood = true;
+  let active = null;
+
+  function initMap() {
+  const map = L.map('map', { zoomControl: true, attributionControl: true })
+    .setView([59.93, 30.10], 11);
+  // фон: OpenStreetMap
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  // водный оверлей (показывается/скрывается по уровню)
+  const [nw, se] = CONFIG.bounds;
+  (function addOverlays(){
+    CONFIG.levels.forEach(l => {
+      // предзагрузка изображений
+      const im = new Image(); im.src = l.file;
+    });
+  })();
+
+  function setLevel(level) {
+    level = Math.max(0.5, Math.min(6.0, Math.round(level * 2) / 2));
+    if (level === current && active) {
+      document.getElementById('levelValue').textContent = level.toFixed(2);
+      return;
+    }
+    if (active) map.removeLayer(active);
+    active = null;
+    fetch(CONFIG.levels.find(l => Math.abs(l.level - level) < 0.01).file)
+      .then(r => r.blob()).catch(()=>{});
+    const key = level.toFixed(2);
+    const imgUrl = 'assets/flood_' + key + '.png';
+    active = L.imageOverlay(imgUrl, L.latLngBounds(nw, se), {
+      opacity: showFlood ? 1 : 0, interactive: false
+    }).addTo(map);
+    current = level;
+    document.getElementById('levelValue').textContent = level.toFixed(2);
+    document.getElementById('levelSlider').value = level;
+    // статистика
+    const s = CONFIG.stats[key];
+    if (s) {
+      document.getElementById('statArea').textContent = s.area_ha.toLocaleString('ru-RU');
+      document.getElementById('statBuildings').textContent = s.buildings.toLocaleString('ru-RU');
+      document.getElementById('statPeople').textContent = s.people.toLocaleString('ru-RU');
+    }
+  }
+
+  document.getElementById('plusBtn').addEventListener('click', () => setLevel(current + 0.5));
+  document.getElementById('minusBtn').addEventListener('click', () => setLevel(current - 0.5));
+  document.getElementById('levelSlider').addEventListener('input', e => setLevel(parseFloat(e.target.value)));
+  document.getElementById('toggleFlood').addEventListener('change', e => {
+    showFlood = e.target.checked;
+    if (active) active.setOpacity(showFlood ? 1 : 0);
+  });
+
+  setLevel(1.00);
+  }
+
+  window.addEventListener('resize', () => { if (typeof map !== 'undefined') map.invalidateSize(); });
+</script>
+</body>
+</html>
