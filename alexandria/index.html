@@ -66,13 +66,13 @@
 <body>
 <div id="panel">
   <h1>Александрия</h1>
-  <p class="sub">Динамика разрастания города с основания (331 до н.э.)<br>до 2026 года (шаг 200 лет)</p>
+  <p class="sub">Динамика разрастания города с основания (331 до н.э.)<br>до 2026 года по точным датам контуров</p>
 
   <h2>Управление временем</h2>
   <div class="row">
-    <button class="btn neg" id="minus" title="− 200 лет">−</button>
-    <span id="stepval">200</span>
-    <button class="btn" id="plus" title="+ 200 лет">+</button>
+    <button class="btn neg" id="minus" title="Предыдущая дата">−</button>
+    <span id="stepval">шаг</span>
+    <button class="btn" id="plus" title="Следующая дата">+</button>
   </div>
 
   <h2>Период</h2>
@@ -82,7 +82,7 @@
 
   <div class="range-wrap">
     <label class="step-label">Год</label>
-    <input type="range" id="slider" min="-331" max="2026" value="2026" step="200">
+    <input type="range" id="slider" min="0" max="12" value="12" step="1">
   </div>
 
   <h2>Слои на карте</h2>
@@ -97,7 +97,7 @@
 
   <div class="legend" id="legend"></div>
 
-  <div class="hint">Используйте «−» и «+» для перехода по 200 лет. Финальный контур (2026) совпадает с современной границей города. Исторические данные и «оценки населения» — модельные, приближённые к реальным историческим сведениям.</div>
+  <div class="hint">Используйте «−» и «+» (или слайдер) для перехода между датами контуров. Контуры города и районы по уровню богатства загружены из ваших файлов MapInfo; население — оценка, привязанная к каждой дате.</div>
 </div>
 
 <div id="map"></div>
@@ -109,52 +109,19 @@
 //  ГЕОПОРТАЛ «АЛЕКСАНДРИЯ»
 // ==============================
 const A = window.ALEXANDRIA;
-const YEAR_MIN = -331, YEAR_MAX = 2026, STEP = 200;
 
-// Годы с шагом 200: идём от 2026 вниз до основания (-331 / -200).
-// Чтобы шаг был ровно 200, строим от последнего кратного 200 (в сторону 0)
-// и добираем до YEAR_MIN и YEAR_MAX.
-function yearsList() {
-  const years = [];
-  // 2026, 1826, 1626, ... вниз до -331
-  for (let y = YEAR_MAX; y >= YEAR_MIN; y -= 200) years.push(y);
-  // Если последний больше YEAR_MIN — добавить YEAR_MIN, чтобы покрыть 331 до н.э.
-  const last = years[years.length-1];
-  if (last > YEAR_MIN) years.push(YEAR_MIN);
-  years.sort((a,b)=>a-b);
-  return years;
-}
-const YEARS = yearsList();
+// Точные года, для которых пользователь подготовил контуры города
+// (в файле «Александрия контур.TAB», колонка «год»).
+const YEARS = A.ERAS.map(e => e.year);
 
-// ---- Интерполяция контура между эпохами ----
-// Строим массив колец для каждого года с шагом 200, линейно
-// интерполируя между двумя соседними эпохами (опорными точками).
-// Кольцо каждой эпохи — замкнутый массив точек [lat, lon].
-
-// Возвращает кольцо (замкнутый массив [lat,lon]) для заданного года,
-// линейно интерполированное между опорными эпохами A.ERAS.
-function interpRingForYear(year) {
-  const eras = A.ERAS;
-  // Если год до/после всех опорных — берём крайние.
-  if (year <= eras[0].year) return eras[0].ring.map(p => [p[0], p[1]]);
-  if (year >= eras[eras.length-1].year) return eras[eras.length-1].ring.map(p => [p[0], p[1]]);
-
-  // Находим пару соседних опорных эпох, между которыми лежит год.
-  let e0 = eras[0], e1 = eras[eras.length-1];
-  for (let i = 0; i < eras.length-1; i++) {
-    if (year >= eras[i].year && year <= eras[i+1].year) {
-      e0 = eras[i]; e1 = eras[i+1]; break;
-    }
+// Возвращает точный контур города для заданного года (без интерполяции).
+// Каждому году соответствует свой точный полигон из файла-источника.
+function ringForYear(year) {
+  let best = A.ERAS[0];
+  for (const e of A.ERAS) {
+    if (Math.abs(e.year - year) < Math.abs(best.year - year)) best = e;
   }
-  const t = (year - e0.year) / (e1.year - e0.year);
-  const r0 = e0.ring, r1 = e1.ring;
-  const n = Math.min(r0.length, r1.length);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = r0[i], b = r1[i];
-    out.push([ a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t ]);
-  }
-  return out;
+  return best.ring.map(p => [p[0], p[1]]);
 }
 
 // Выбор цвета/названия эпохи для года (ближайшая опорная).
@@ -181,7 +148,7 @@ function popForYear(year) {
   return eras[eras.length-1].pop;
 }
 
-let currentYear = YEAR_MAX;
+let currentYear = YEARS[YEARS.length - 1];
 
 // ---- Карта ----
 const map = L.map('map', { center:A.CENTER, zoom:12 });
@@ -230,16 +197,9 @@ zoneLayer.addTo(map);
 landmarkLayer.addTo(map);
 dilapLayer.addTo(map);
 
-// ---- Функции отрисовки ----
-function ringForYear(year) {
-  // ближайшая эпоха
-  const era = eraFor(year);
-  return { ring: era.ring.map(p => [p[0], p[1]]), era: era };
-}
-
 function renderGrowth() {
   growthLayer.clearLayers();
-  const ring = interpRingForYear(currentYear);
+  const ring = ringForYear(currentYear);
   const era = eraFor(currentYear);
   L.polygon(ring, { color: era.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
   // Точка старого города (основание)
@@ -293,26 +253,16 @@ slider.step = 1;
 slider.value = YEARS.length - 1;
 slider.addEventListener('input', (e)=>setYearIndex(parseInt(e.target.value, 10)));
 
-// ---- Слои: чекбоксы ----
-function buildZoneLayer(id, kind){
-  const g = L.layerGroup();
-  if (kind === 'zone'){
-    A.ZONES.filter(z=>z.id===id).forEach(z=>{
-      L.polygon(z.ring, { color:z.color, weight:2, fillColor:z.color, fillOpacity:.35 })
-        .bindPopup(`<b>${z.name}</b><br>Стоимость: ~$${z.price}/м²<br>${z.note}`).addTo(g);
-    });
-  }
-  return g;
-}
-
 function renderZones(){
   zoneLayer.clearLayers();
   ['rich','middle','poor','slums'].forEach(id=>{
     const el = document.getElementById('lg_' + id);
     if (el.checked){
       const z = A.ZONES.find(x=>x.id===id);
-      L.polygon(z.ring, { color:z.color, weight:2, fillColor:z.color, fillOpacity:.3 })
-        .bindPopup(`<b>${z.name}</b><br>Стоимость: ~$${z.price}/м²<br>${z.note}`).addTo(zoneLayer);
+      (z.rings || [z.ring]).forEach(ring=>{
+        L.polygon(ring, { color:z.color, weight:2, fillColor:z.color, fillOpacity:.3 })
+          .bindPopup(`<b>${z.name}</b><br>Стоимость: ~$${z.price}/м²<br>${z.note}`).addTo(zoneLayer);
+      });
     }
   });
 }
