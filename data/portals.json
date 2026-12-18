@@ -17,6 +17,12 @@
       "name": "Маршрут амурского тигра",
       "dir": "tigr-30",
       "entry": "index.html"
+    },
+    {
+      "id": "alexandria",
+      "name": "Динамика разрастания Александрии",
+      "dir": "alexandria",
+      "entry": "index.html"
     }
   ]
 }
