@@ -61,10 +61,24 @@
 
   /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
   .leaflet-attribution-flag { display:none !important; }
+
+  /* Интерактивная ссылка «Это геоинтересно» — правый нижний угол */
+  #geo-interest {
+    position:absolute; right:12px; bottom:44px; z-index:1000;
+    background:rgba(255,255,255,.96); border:1px solid #cfd8dc;
+    color:#0b3d66; padding:6px 12px; border-radius:16px;
+    font-size:12px; font-weight:700; text-decoration:none;
+    box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer;
+    transition:.15s; white-space:nowrap;
+  }
+  #geo-interest:hover { background:#eef4fb; color:#0b3d66; }
 </style>
 </head>
 <body>
 <div id="map"></div>
+
+<!-- Интерактивная ссылка на MAX-канал «Это геоинтересно» -->
+<a id="geo-interest" href="https://max.ru/id5404105079_gos20" target="_blank" rel="noopener">Это геоинтересно</a>
 
 <div id="leftPanel">
   <div class="inner">
