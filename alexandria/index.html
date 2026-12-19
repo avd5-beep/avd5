@@ -208,21 +208,18 @@ zoneLayer.addTo(map);
 landmarkLayer.addTo(map);
 dilapLayer.addTo(map);
 
-// Набор годов, чьи контуры уже были показаны (накапливаются при движении «−»).
-const shownYears = new Set();
-
 function renderGrowth() {
   growthLayer.clearLayers();
-  // Показываем ВСЕ накопленные контуры + текущий, от самого раннего к позднему,
-  // чтобы при движении назад предыдущие контуры не исчезали с карты.
-  const toShow = Array.from(shownYears).sort((a,b)=>a-b);
-  if (!toShow.includes(currentYear)) toShow.push(currentYear);
-  toShow.sort((a,b)=>a-b);
-  toShow.forEach(y=>{
-    const ring = ringForYear(y);
-    const era = eraFor(y);
-    L.polygon(ring, { color: era.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
-  });
+  // Показываем все контуры от основания (самый ранний год) ДО выбранного года.
+  // При «+» зоны добавляются, при «−» — закрываются: у основания — одна зона,
+  // у современности (2026) — все.
+  A.ERAS
+    .filter(e => e.year <= currentYear)
+    .sort((a,b) => a.year - b.year)
+    .forEach(e=>{
+      const ring = ringForYear(e.year);
+      L.polygon(ring, { color: e.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
+    });
   // Точка старого города (основание)
   L.circleMarker(A.CENTER, { radius:6, color:'#fff', weight:2, fillColor:'#8e44ad', fillOpacity:.95 })
     .bindPopup('<b>Ядро города</b><br>Район древнего основания (Ракóтис / порт)').addTo(growthLayer);
@@ -258,7 +255,6 @@ function yearIndex(y){ return YEARS.indexOf(y); }
 function setYearIndex(idx){
   idx = Math.max(0, Math.min(YEARS.length-1, idx));
   currentYear = YEARS[idx];
-  shownYears.add(currentYear);  // контур текущего года остаётся на карте
   render();
 }
 function addStep(d){
