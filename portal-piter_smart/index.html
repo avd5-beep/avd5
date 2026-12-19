@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Геопортал: моделирование затопления Санкт-Петербурга без КЗС</title>
+<title>Геопортал: моделирование наводнения Санкт-Петербурга без КЗС</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
   html, body { margin:0; padding:0; height:100%; font-family:'Segoe UI', Arial, sans-serif; }
@@ -59,12 +59,14 @@
   .toggleRow { margin-top:8px; font-size:12px; color:#455a64; }
   .toggleRow label { cursor:pointer; user-select:none; }
 
-  /* === Адаптация для смартфонов === */
+  /* === Адаптация для смартфонов (по образцу геопортала Александрия) === */
   @media (max-width: 720px) {
     #leftPanel {
-      top:auto; bottom:0; left:0; right:0; width:auto;
-      max-height:50vh; height:auto;
-      border-right:none; border-top:1px solid #cfd8dc;
+      top:0; bottom:auto; left:0; right:auto;
+      width:clamp(220px, 36vw, 380px);
+      height:min(62vh, 58vh); min-height:52vh;
+      max-height:calc(100vh - 16px);
+      border-right:1px solid #cfd8dc; border-top:none;
       overflow-y:auto; -webkit-overflow-scrolling:touch;
     }
     #leftPanel .inner { padding:14px 16px; }
@@ -103,7 +105,7 @@
 
 <div id="leftPanel">
   <div class="inner">
-    <h1>Моделирование затопления<br>Санкт-Петербурга без КЗС</h1>
+    <h1>Моделирование наводнения<br>Санкт-Петербурга без КЗС</h1>
     <div class="sub">Оценка зоны затопления при подъёме уровня воды в Невской губе (при отсутствии комплекса защитных сооружений).</div>
 
     <div class="section">
@@ -168,13 +170,23 @@
   let active = null;
 
   function initMap() {
-  const map = L.map('map', { zoomControl: true, attributionControl: true })
+  const map = L.map('map', { zoomControl: false, attributionControl: true })
     .setView([59.93, 30.10], 11);
-  // фон: OpenStreetMap
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // зум +/− справа сверху (как в геопортале Александрия), чтобы не перекрывать панель
+  L.control.zoom({ position: 'topright' }).addTo(map);
+  L.control.scale({ metric:true, imperial:false }).addTo(map);
+  // фоны (подложки): OpenStreetMap + Esri спутник; выбор спрасправа сверху
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
     attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+  });
+  const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: '&copy; Esri, Maxar, Earthstar Geographics'
+  });
+  const baseLayers = { 'OpenStreetMap': osm, 'Спутник Esri': esri };
+  osm.addTo(map);
+  L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
   // водный оверлей (показывается/скрывается по уровню)
   const [nw, se] = CONFIG.bounds;
   (function addOverlays(){

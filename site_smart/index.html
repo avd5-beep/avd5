@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Геопорталы · мобильная версия</title>
+<style>
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; font-family:'Segoe UI', system-ui, sans-serif; background:#0b1524; }
+
+  /* Основная область с iframe (портал) на весь экран */
+  #frame-wrap { position:absolute; inset:0; }
+  #frame { width:100%; height:100%; border:0; background:#0b1524; }
+
+  /* Затемнение под меню, когда раскрыто */
+  #scrim {
+    position:fixed; inset:0; z-index:1190;
+    background:rgba(4,12,22,.45); display:none;
+  }
+  #scrim.show { display:block; }
+
+  /* ===== Сворачивающееся меню — серый квадратик со стрелкой ===== */
+  #menu-toggle {
+    position:fixed; top:12px; left:12px; z-index:1200;
+    width:48px; height:48px; border-radius:10px;
+    background:#4a4a4a; border:1px solid #666;
+    box-shadow:0 2px 10px rgba(0,0,0,.4);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background .15s;
+  }
+  #menu-toggle:hover { background:#5a5a5a; }
+  #menu-toggle .chev {
+    width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent;
+    border-top:11px solid #fff; transition:transform .2s;
+  }
+  #menu-toggle.open .chev { transform:rotate(180deg); }
+
+  /* ===== Выпадающий список порталов ===== */
+  #menu-panel {
+    position:fixed; top:70px; left:12px; z-index:1200;
+    width:min(80vw, 340px); max-height:calc(100vh - 90px);
+    background:rgba(24,32,46,.96); border:1px solid rgba(120,170,220,.35);
+    border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.5);
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:8px; display:none;
+  }
+  #menu-panel.show { display:block; }
+
+  #menu-panel .header {
+    padding:10px 12px 8px; color:#cfe0f0; font-size:12px; text-transform:uppercase;
+    letter-spacing:.6px; color:#7fb3e0; border-bottom:1px solid #2a3b55; margin-bottom:4px;
+  }
+
+  .portal-item {
+    display:flex; align-items:center; gap:10px;
+    padding:13px 12px; margin:3px 0; border-radius:9px;
+    color:#dfe9f5; text-decoration:none; cursor:pointer; font-size:14px;
+    transition:background .12s;
+    border:1px solid transparent;
+  }
+  .portal-item:hover { background:#1c2c44; }
+  .portal-item.active { background:#2e6db4; color:#fff; border-color:#3c83cf; }
+  .portal-item .num {
+    width:24px; height:24px; border-radius:50%; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background:#2a3b55; color:#9fc4e8; font-size:12px; font-weight:700;
+  }
+  .portal-item.active .num { background:#0b3d66; color:#fff; }
+  .portal-item .name { flex:1; line-height:1.2; }
+</style>
+</head>
+<body>
+
+  <div id="frame-wrap"><iframe id="frame" title="геопортал"></iframe></div>
+
+  <div id="scrim"></div>
+
+  <!-- Серый квадратик со стрелкой (сворачиваемое меню) -->
+  <button id="menu-toggle" aria-label="Меню геопорталов"><span class="chev"></span></button>
+
+  <!-- Выпадающий список порталов -->
+  <nav id="menu-panel">
+    <div class="header">Геопорталы</div>
+    <div id="portals"></div>
+  </nav>
+
+<script src="app.js"></script>
+</body>
+</html>

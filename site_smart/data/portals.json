@@ -1,0 +1,28 @@
+{
+  "portals": [
+    {
+      "id": "baikal",
+      "name": "Озеро Байкал",
+      "dir": "../baikal-portal_smart",
+      "entry": "index.html"
+    },
+    {
+      "id": "piter",
+      "name": "Наводнение Санкт-Петербурга",
+      "dir": "../portal-piter_smart",
+      "entry": "index.html"
+    },
+    {
+      "id": "tigr",
+      "name": "Маршрут тигра Амур",
+      "dir": "../tigr-30_smart",
+      "entry": "index.html"
+    },
+    {
+      "id": "alexandria",
+      "name": "Динамика урбанизации Александрии",
+      "dir": "../alexandria_smart",
+      "entry": "index.html"
+    }
+  ]
+}

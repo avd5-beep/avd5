@@ -71,12 +71,14 @@
     margin-left: 4px;
   }
 
-  /* === Адаптация для смартфонов === */
+  /* === Адаптация для смартфонов (по образцу геопортала Александрия) === */
   @media (max-width: 720px) {
     #panel {
-      left:8px; right:8px; top:auto; bottom:8px;
-      width:auto; max-width:none;
-      max-height:50vh; height:auto;
+      top:0; left:0; right:auto; bottom:auto;
+      width:clamp(220px, 36vw, 380px);
+      height:min(62vh, 58vh); min-height:52vh;
+      max-height:calc(100vh - 16px);
+      border-radius:0;
       padding:12px;
       overflow-y:auto; -webkit-overflow-scrolling:touch;
     }
@@ -490,7 +492,9 @@ document.getElementById('map').appendChild(st);
 function status(t){ st.textContent = t; }
 
 function initMap(){
-  map = L.map('map', { center:[53.0, 95.0], zoom:4 });
+  map = L.map('map', { center:[53.0, 95.0], zoom:4, zoomControl:false });
+  // зум +/− справа сверху (как в геопортале Александрия), чтобы не перекрывать панель
+  L.control.zoom({ position:'topright' }).addTo(map);
 
   // Плитки: несколько провайдеров; при ошибке загрузки — автопереключение
   const PROVIDERS = [
