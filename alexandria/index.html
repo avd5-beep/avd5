@@ -61,6 +61,17 @@
   .legend span{ display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:5px; border-radius:2px; }
 
   .hint { font-size:11px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
+  .leaflet-attribution-flag { display:none !important; }
+
+  /* Подписи достопримечательностей на карте */
+  .landmark-label {
+    background:rgba(10,24,40,.85); color:#fff; font-size:11px; font-weight:600;
+    border:1px solid rgba(155,89,182,.6); border-radius:5px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  .landmark-label::before { content:''; }
 </style>
 </head>
 <body>
@@ -197,11 +208,21 @@ zoneLayer.addTo(map);
 landmarkLayer.addTo(map);
 dilapLayer.addTo(map);
 
+// Набор годов, чьи контуры уже были показаны (накапливаются при движении «−»).
+const shownYears = new Set();
+
 function renderGrowth() {
   growthLayer.clearLayers();
-  const ring = ringForYear(currentYear);
-  const era = eraFor(currentYear);
-  L.polygon(ring, { color: era.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
+  // Показываем ВСЕ накопленные контуры + текущий, от самого раннего к позднему,
+  // чтобы при движении назад предыдущие контуры не исчезали с карты.
+  const toShow = Array.from(shownYears).sort((a,b)=>a-b);
+  if (!toShow.includes(currentYear)) toShow.push(currentYear);
+  toShow.sort((a,b)=>a-b);
+  toShow.forEach(y=>{
+    const ring = ringForYear(y);
+    const era = eraFor(y);
+    L.polygon(ring, { color: era.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
+  });
   // Точка старого города (основание)
   L.circleMarker(A.CENTER, { radius:6, color:'#fff', weight:2, fillColor:'#8e44ad', fillOpacity:.95 })
     .bindPopup('<b>Ядро города</b><br>Район древнего основания (Ракóтис / порт)').addTo(growthLayer);
@@ -237,6 +258,7 @@ function yearIndex(y){ return YEARS.indexOf(y); }
 function setYearIndex(idx){
   idx = Math.max(0, Math.min(YEARS.length-1, idx));
   currentYear = YEARS[idx];
+  shownYears.add(currentYear);  // контур текущего года остаётся на карте
   render();
 }
 function addStep(d){
@@ -271,8 +293,11 @@ function renderLandmarks(){
   landmarkLayer.clearLayers();
   if (document.getElementById('lg_landmarks').checked){
     A.LANDMARKS.forEach(m=>{
-      L.circleMarker([m.lat, m.lon], { radius:8, color:'#fff', weight:1.5, fillColor:'#9b59b6', fillOpacity:.9 })
-        .bindPopup(`<b>${m.icon} ${m.name}</b><br>${m.desc}`).addTo(landmarkLayer);
+      const marker = L.circleMarker([m.lat, m.lon], { radius:8, color:'#fff', weight:1.5, fillColor:'#9b59b6', fillOpacity:.9 })
+        .bindPopup(`<b>${m.icon} ${m.name}</b><br>${m.desc}`);
+      // Постоянная подпись на карте (краткое название)
+      marker.bindTooltip(m.name, { permanent:true, direction:'right', offset:[8,0], className:'landmark-label' });
+      marker.addTo(landmarkLayer);
     });
   }
 }
