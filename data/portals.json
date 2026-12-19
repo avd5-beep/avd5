@@ -23,6 +23,24 @@
       "name": "Динамика разрастания Александрии",
       "dir": "alexandria",
       "entry": "index.html"
+    },
+    {
+      "id": "baikal-portal-smart",
+      "name": "Расширение озера Байкал (смартфон)",
+      "dir": "baikal-portal_smart",
+      "entry": "index.html"
+    },
+    {
+      "id": "portal-piter-smart",
+      "name": "Затопление Санкт-Петербурга (смартфон)",
+      "dir": "portal-piter_smart",
+      "entry": "index.html"
+    },
+    {
+      "id": "tigr-30-smart",
+      "name": "Маршрут амурского тигра (смартфон)",
+      "dir": "tigr-30_smart",
+      "entry": "index.html"
     }
   ]
 }

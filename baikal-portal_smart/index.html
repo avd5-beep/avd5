@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Геопортал · Расширение озера Байкал</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background:#0b1524; color:#e6eef7; }
+
+  #map { position:absolute; inset:0; }
+
+  #panel {
+    position:absolute; top:12px; left:12px; width:320px; z-index:1000;
+    background:rgba(10,22,40,.9); border:1px solid rgba(120,170,220,.35);
+    backdrop-filter:blur(6px); border-radius:14px; padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45); color:#eef4fb;
+    max-height:calc(100vh - 24px); overflow:auto;
+  }
+  #panel h1 { margin:0 0 4px; font-size:19px; line-height:1.2; }
+  #panel .sub { margin:0 0 14px; font-size:12px; color:#9fb6d0; }
+  #panel h2 { margin:16px 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0; }
+
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .step-label { font-size:12px; color:#b9cde4; min-width:118px; }
+
+  .btn {
+    width:42px; height:42px; border:none; cursor:pointer; border-radius:10px;
+    font-size:24px; font-weight:700; color:#dff0ff; background:#1f4a75;
+    transition:.12s; display:flex; align-items:center; justify-content:center;
+  }
+  .btn:hover:not(:disabled){ background:#2c6ba3; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn.neg{ background:#5a2a2a; }
+  .btn.neg:hover:not(:disabled){ background:#8a3d3d; }
+
+  #stepval { font-size:13px; color:#cfe3f7; min-width:70px; }
+
+  #ageval { font-size:30px; font-weight:800; color:#ffd47a; letter-spacing:.5px; line-height:1.05; }
+  #ageval small{ font-size:13px; font-weight:500; color:#c8d8ea; }
+
+  .stat { margin-top:6px; }
+  .stat .lbl{ font-size:11px; color:#9fb6d0; }
+  .stat .val{ font-size:15px; font-weight:700; color:#eaf3ff; }
+
+  #epochVal{ font-size:15px; font-weight:700; color:#8ce0b0; }
+  #widthVal{ font-size:15px; font-weight:700; color:#e0b0ff; }
+
+  select, input[type=range]{ width:100%; accent-color:#3a86c8; margin-top:2px; }
+  select{ background:#132a44; color:#dbe9f7; border:1px solid #2c527c; border-radius:6px; padding:4px; }
+  .range-wrap{ margin-top:4px; }
+
+  #progress { height:12px; background:#1a2c44; border-radius:8px; overflow:hidden; margin-top:6px; }
+  #progress > div { height:100%; width:0%; background:linear-gradient(90deg,#ff6b5e,#ffd47a); transition:width .15s; }
+
+  #statusMsg { margin-top:10px; font-size:12.5px; line-height:1.35; color:#cfe0f2; }
+
+  .legend { font-size:11px; color:#b1c4d9; margin-top:8px; }
+  .legend span{ display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:4px; border-radius:2px; }
+
+  .hint { font-size:11px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  /* === Адаптация для смартфонов === */
+  @media (max-width: 720px) {
+    #panel {
+      left:8px; right:8px; top:auto; bottom:8px;
+      width:auto; max-width:none;
+      max-height:50vh; height:auto;
+      padding:12px;
+      overflow-y:auto; -webkit-overflow-scrolling:touch;
+    }
+    #panel h1 { font-size:17px; }
+    #panel .sub { font-size:11px; margin-bottom:8px; }
+    #panel h2 { font-size:12px; margin:12px 0 6px; }
+    .btn { width:40px; height:40px; font-size:22px; }
+    .row { margin-bottom:8px; }
+    .range-wrap { margin-top:2px; }
+  }
+
+  /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
+  .leaflet-attribution-flag { display:none !important; }
+</style>
+</head>
+<body>
+
+  <div id="panel">
+    <h1>Расширение озера Байкал</h1>
+    <p class="sub">Модель раздвижения литосферных плит<br>и затопления рифта водой (2 см/год)</p>
+
+    <h2>Шаг (тыс. лет)</h2>
+    <div class="row">
+      <select id="stepsel">
+        <option value="100">100 тыс. лет</option>
+        <option value="500" selected>500 тыс. лет</option>
+        <option value="1000">1 000 тыс. лет</option>
+        <option value="5000">5 000 тыс. лет</option>
+      </select>
+    </div>
+
+    <h2>Управление временем</h2>
+    <div class="row">
+      <button class="btn neg" id="minus" title="− шаг">−</button>
+      <span id="stepval">500</span>
+      <button class="btn" id="plus" title="+ шаг">+</button>
+    </div>
+
+    <h2>Возраст модели (тыс. лет)</h2>
+    <div id="ageval">0 <small>тыс. лет</small></div>
+
+    <h2>Состояние рифта</h2>
+    <div class="stat"><div class="lbl">Геологическая эпоха</div><div class="val" id="epochVal">Голоцен</div></div>
+    <div class="stat"><div class="lbl">Эпох пройдено</div><div class="val" id="eraCount">0</div></div>
+    <div class="stat"><div class="lbl">Полное раскрытие (ширина)</div><div class="val" id="widthVal">0 км</div></div>
+
+    <div class="range-wrap">
+      <label class="step-label">Возраст (тыс. лет)</label>
+      <input type="range" id="slider" min="0" max="20000" value="0" step="50">
+    </div>
+
+    <h2>Разделение Евразии</h2>
+    <div id="progress"><div id="bar"></div></div>
+    <div class="stat"><div class="lbl">Плиты раздвинуты на</div><div class="val" id="spreadVal">0 км</div></div>
+    <div id="statusMsg">Евразия — единый континент. Идёт раскрытие Байкальского рифта.</div>
+
+    <div class="legend">
+      <div><span style="background:#4fb3ff"></span>Коридор рифта (соединяет океаны)</div>
+      <div><span style="background:#1f7fbf"></span>Озеро Байкал (открытые геоданные OSM)</div>
+      <div><span style="background:#c9a544"></span>Граница западного материка</div>
+      <div><span style="background:#8f6fd0"></span>Граница восточного материка</div>
+      <div><span style="background:#f2c97b"></span>Ось рифта (расхождение)</div>
+    </div>
+
+    <div class="hint">За 1 млн лет раскрытие ≈ 20 км. Чтобы рифт соединил Северный Ледовитый и Индийский океаны и разделил Евразию, нужно ~400 км — это ≈ 20 млн лет (20 000 тыс. лет).</div>
+  </div>
+
+  <div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="baikal-simplified.js"></script>
+<script src="baikal-fault.js"></script>
+
+<script>
+// =============================================================
+//  Геопортал: расширение озера Байкал / раздвижение плит
+//  Растровая подложка: OpenStreetMap, Esri World Imagery (открытые геоданные)
+//  Модель: плиты расходятся на 2 см/год; рифт (разлом) заполняется водой.
+// =============================================================
+
+// ---- Параметры модели ------------------------------------------
+const SPREAD_CM_PER_YEAR = 2;              // см/год (раздвижение плит)
+const SPREAD_KM_PER_YEAR = SPREAD_CM_PER_YEAR / 100000;  // 0.00002 км/год
+let stepKy = 500;                          // шаг по умолчанию, тыс. лет
+
+// Ширина раскрытия, при которой Евразия «разделяется» рифтом (км).
+// Водный коридор тянется от Индийского океана (юг) до Северного Ледовитого
+// (север) и разделяет Евразию на два материка. Ширины ~400 км достаточно,
+// чтобы рифт стал морем и расчленил континент (условный порог).
+const MAX_SPREAD_KM = 400;
+// Время до разделения (тыс. лет) = 400 / 0.00002 / 1000 = 20000 (20 млн лет)
+const MAX_AGE_KY = MAX_SPREAD_KM / SPREAD_KM_PER_YEAR / 1000; // = 20000
+
+// Центр Байкальской рифтовой зоны.
+const CENTER = [53.5, 108.0];
+
+// ОСЬ РАЗЛОМА — модельная полилиния вдоль понижений рельефа (SRTM/ETOPO).
+// Идёт от Индийского океана (юг) через центр Байкала до Северного Ледовитого (север).
+// Загружена из baikal-fault.js (window.BAIKAL_FAULT).
+const RIFT_AXIS = (typeof BAIKAL_FAULT !== 'undefined' && BAIKAL_FAULT.length)
+  ? BAIKAL_FAULT
+  : [[6.0,108.0],[30.0,108.0],[53.5,108.0],[66.0,108.0],[78.0,108.0]];
+
+// Направление оси (вдоль коридора: север-юг) и перпендикуляр (запад-восток).
+const AXIS_VEC = { lat: 1.0, lon: 0.0 };   // вдоль коридора
+const NORM_VEC = { lat: 0.0, lon: 1.0 };   // поперёк коридора (запад-восток)
+
+// Геологические эпохи по возрасту (тыс. лет) — условная шкала для демонстрации.
+// Разделение (~30 млн лет) укладывается в кайнозой: добавляем эпохи.
+const ERAS = [
+  { upTo: 100,     name: 'Голоцен' },
+  { upTo: 2600,    name: 'Плейстоцен (будущее)' },
+  { upTo: 5300,    name: 'Плиоцен (гипотетическое)' },
+  { upTo: 12500,   name: 'Миоцен (далёкое будущее)' },
+  { upTo: 20000,   name: 'Олигоцен (раскол континента)' },
+  { upTo: Infinity, name: 'Новая эпоха — материк разделён' },
+];
+
+let ageKy = 0;
+
+// ---- Инициализация карты ---------------------------------------
+const map = L.map('map', { zoomControl: true }).setView(CENTER, 6);
+
+// ---- Открытые растровые подложки (без API-ключа) -----------------
+// Обычно работают: OpenStreetMap, Esri Street, OpenTopoMap, Esri Imagery.
+// Если какой-то источник блокирует тайлы (403/троттлинг), карта сама
+// переключится на следующий доступный (см. фолбэк ниже).
+function makeBasemap(name, url, opts) {
+  return { name: name, tile: L.tileLayer(url, opts) };
+}
+const basemaps = [
+  makeBasemap('OpenStreetMap', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, subdomains: 'abc', attribution: '© OpenStreetMap contributors' }),
+  makeBasemap('Esri Street Map', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors' }),
+  makeBasemap('OpenTopoMap', 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17, subdomains: 'abc', attribution: '© OpenTopoMap (CC-BY-SA)' }),
+  makeBasemap('Спутник Esri', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: '© Esri, Maxar, Earthstar Geographics' }),
+];
+const baseIndex = 0;
+let activeBase = basemaps[baseIndex];
+activeBase.tile.addTo(map);
+
+const layerControl = L.control.layers(
+  Object.fromEntries(basemaps.map(b => [b.name, b.tile])),
+  null,
+  { position: 'topright' }
+).addTo(map);
+
+// Фолбэк: если текущий слой отдаёт ошибки тайлов, переключаемся на следующий.
+let errorCount = 0;
+function switchBasemap() {
+  const curIdx = basemaps.indexOf(activeBase);
+  const nextIdx = (curIdx + 1) % basemaps.length;
+  const prev = activeBase;
+  activeBase = basemaps[nextIdx];
+  map.removeLayer(prev.tile);
+  activeBase.tile.addTo(map);
+  document.getElementById('statusMsg').innerHTML += '<br>⚠ Подложка недоступна — переключено на «' + activeBase.name + '»';
+}
+function onTileError() {
+  errorCount++;
+  if (errorCount >= 3) {
+    errorCount = 0;
+    switchBasemap();
+  }
+}
+basemaps.forEach(b => { b.tile.on('tileerror', onTileError); });
+
+// ---- Реальное озеро Байкал поверх растровой подложки -------------
+// Контур взят из открытых данных OpenStreetMap (Nominatim, ODbL).
+fetch('baikal.geojson')
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(geojson => {
+    L.geoJSON(geojson, {
+      style: { color:'#1f7fbf', weight:1.5, fillColor:'#2f9fd8', fillOpacity:0.55 },
+    }).addTo(map);
+  })
+  .catch(err => console.warn('Не удалось загрузить контур озера Байкал:', err));
+
+// ---- Слои модели ----
+const plateLayer = L.layerGroup();   // границы плит (для обозначения оси)
+const waterLayer = L.layerGroup();   // вода озера (расширенная)
+const continentLayer = L.layerGroup();  // два материковых блока Евразии
+const riftLayer = L.layerGroup();   // ось рифта (направление раскрытия)
+// Слои модели добавляем на карту ПОВЕРХ подложки и реального озера.
+plateLayer.addTo(map);
+waterLayer.addTo(map);
+continentLayer.addTo(map);
+riftLayer.addTo(map);
+
+// ---- Математика расширения (вкрест оси и вдоль оси север/юг) ----
+// Смещение точки [lat,lon] на вектор в метрах.
+function offsetMeters(lat, lon, dLatM, dLonM) {
+  const kmPerDegLat = 111.0 * 1000;
+  const kmPerDegLon = 111.0 * 1000 * Math.cos(lat * Math.PI / 180);
+  return [ lat + dLatM / kmPerDegLat, lon + dLonM / kmPerDegLon ];
+}
+
+// Коридор воды вдоль линии разлома: от Индийского океана (юг) через Байкал
+// до Северного Ледовитого (север). Ширина растёт с раскрытием, борт
+// смещается перпендикулярно линии (по локальной нормали к сегменту).
+function corridorWater(halfKm) {
+  const west = [], east = [];
+  for (let k = 0; k < RIFT_AXIS.length; k++) {
+    const [lat, lon] = RIFT_AXIS[k];
+    west.push(shiftCrossAt(k, lat, lon, halfKm, 'west'));   // западный борт
+    east.push(shiftCrossAt(k, lat, lon, halfKm, 'east'));   // восточный борт
+  }
+  return [].concat(west, east.reverse());
+}
+
+// Расширенная вода = реальное озеро (прозрачный слой) + коридор.
+function expandedWaterShapes(halfKm) {
+  return {
+    lake: BAIKAL_RING,
+    corridor: halfKm > 0 ? corridorWater(halfKm) : null,
+  };
+}
+
+// ---- Континентальные блоки ----
+// Каждый полигон Евразии разбивается по оси Байкала на ЗАПАДНУЮ и
+// ВОСТОЧНУЮ половины; при раскрытии половины раздвигаются в обе стороны.
+// ---- Континентальные блоки ----
+// Загружаем контур Евразии (Natural Earth, открытые данные).
+let eurasiaFeatures = null;    // GeoJSON FeatureCollection (полигоны)
+let eurasiaParts = [];         // [{ring}] ring=[ [lat,lon], ... ] (внешние контуры)
+
+// ---- Математический разрез полигона вдоль ЛИНИИ РАЗЛОМА ----
+// Позиция точки относительно полилинии: значение (знак) — «запад»/«восток»
+// относительно ближайшего сегмента разлома. Знак = знак векторного
+// произведения с локальной нормалью; в масштабе листа берём ближайший сегмент.
+const C1 = { lat: 53.5, lon: 108.0 };   // центральная точка оси
+function axisValue(lat, lon) {
+  // Находим ближайший сегмент полилинии и возвращаем знак (вкрест) по нему.
+  let best = null;
+  for (let k = 0; k < RIFT_AXIS.length - 1; k++) {
+    const a = RIFT_AXIS[k], b = RIFT_AXIS[k+1];
+    const dLat = b[0] - a[0], dLon = b[1] - a[1];
+    const len = Math.hypot(dLat, dLon) || 1;
+    // точка относительно сегмента
+    const relLat = lat - a[0], relLon = lon - a[1];
+    const proj = dLat * relLat + dLon * relLon;
+    const t = Math.max(0, Math.min(1, proj / (len*len)));
+    const px = a[0] + t*dLat, py = a[1] + t*dLon;
+    const dx = lat - px, dy = lon - py;
+    const dist = Math.hypot(dx, dy);
+    if (best === null || dist < best.dist) {
+      best = { dist: dist, k: k };
+    }
+  }
+  // знак: векторное произведение (сегмент x точка-центр) по нормали
+  const k = best.k;
+  const a = RIFT_AXIS[k], b = RIFT_AXIS[k+1];
+  const dLat = b[0] - a[0], dLon = b[1] - a[1];
+  return dLat * (lon - a[1]) - dLon * (lat - a[0]);  // >0 восток, <0 запад
+}
+function isInside(lat, lon, /* sign: keep */ keepEast) {
+  const v = axisValue(lat, lon);
+  return keepEast ? v >= 0 : v < 0;
+}
+// Классический Sutherland–Hodgman: обрезает замкнутый полигон (массив
+// [lat,lon]) полуплоскостью и возвращает один результирующий полигон.
+function clipPolygon(ring, keepEast) {
+  if (ring.length < 3) return [];
+  var input = ring.slice();
+  var output = [];
+  for (var i = 0; i < input.length; i++) {
+    var cur = input[i];
+    var nxt = input[(i + 1) % input.length];
+    var curIn = isInside(cur[0], cur[1], keepEast);
+    var nxtIn = isInside(nxt[0], nxt[1], keepEast);
+    if (curIn && nxtIn) {
+      output.push(nxt);
+    } else if (curIn && !nxtIn) {
+      var va = axisValue(cur[0], cur[1]);
+      var vb = axisValue(nxt[0], nxt[1]);
+      var t = va / (va - vb);
+      output.push([
+        cur[0] + t * (nxt[0] - cur[0]),
+        cur[1] + t * (nxt[1] - cur[1])
+      ]);
+    } else if (!curIn && nxtIn) {
+      var va2 = axisValue(cur[0], cur[1]);
+      var vb2 = axisValue(nxt[0], nxt[1]);
+      var t2 = va2 / (va2 - vb2);
+      output.push([
+        cur[0] + t2 * (nxt[0] - cur[0]),
+        cur[1] + t2 * (nxt[1] - cur[1])
+      ]);
+      output.push(nxt);
+    }
+    // оба снаружи — ничего
+  }
+  return output.length >= 3 ? output : [];
+}
+
+// Локальная нормаль к линии разлома в точке k (по соседним сегментам).
+// Возвращает {dLat, dLon} — единичный перпендикуляр в градусной мере.
+function localNormal(k) {
+  const n = RIFT_AXIS.length;
+  const a = RIFT_AXIS[Math.max(0, k-1)];
+  const b = RIFT_AXIS[Math.min(n-1, k+1)];
+  let dLat = b[0] - a[0];
+  let dLon = b[1] - a[1];
+  // перпендикуляр: (dLon, -dLat) нормализованный
+  let nLat = dLon, nLon = -dLat;
+  const len = Math.hypot(nLat, nLon) || 1;
+  return { dLat: nLat/len, dLon: nLon/len };
+}
+
+// Сдвиг точки вкрест оси на заданное расстояние (в км) с знаком стороны.
+// Запад — в МИНУС (на запад от линии), восток — в ПЛЮС. Использует локальную
+// нормаль к линии разлома в точке index.
+function shiftCrossAt(index, lat, lon, halfKm, side) {
+  const norm = localNormal(index);
+  const sgn = side === 'west' ? -1 : 1;
+  const meters = halfKm * 1000 * sgn;
+  return offsetMeters(lat, lon,
+    norm.dLat * meters,
+    norm.dLon * meters);
+}
+
+function drawContinent(halfKm) {
+  continentLayer.clearLayers();
+  if (!eurasiaFeatures) return;
+
+  // Кэш: заполним eurasiaParts один раз при загрузке.
+  if (eurasiaParts.length === 0) {
+    for (const feat of eurasiaFeatures.features) {
+      const g = feat.geometry;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      for (const poly of polys) {
+        // exterior ring -> [ [lat,lon], ... ]
+        const ring = poly[0].map(([lon, lat]) => [lat, lon]);
+        eurasiaParts.push({ ring: ring });
+      }
+    }
+  }
+
+  const westShapes = [], eastShapes = [];
+  eurasiaParts.forEach(part => {
+    const ring = part.ring;
+    const westPiece = clipPolygon(ring, false);
+    const eastPiece = clipPolygon(ring, true);
+    if (westPiece.length >= 3) westShapes.push(westPiece);
+    if (eastPiece.length >= 3) eastShapes.push(eastPiece);
+  });
+
+  // Западный и восточный борта коридора — тонкие цветные линии границ
+  // материков, отодвигающиеся от линии разлома с раскрытием (по локальной
+  // нормали к сегменту). Подложка остаётся видимой.
+  const westEdge = [], eastEdge = [];
+  for (let k = 0; k < RIFT_AXIS.length; k++) {
+    const [lat, lon] = RIFT_AXIS[k];
+    westEdge.push(shiftCrossAt(k, lat, lon, halfKm, 'west'));
+    eastEdge.push(shiftCrossAt(k, lat, lon, halfKm, 'east'));
+  }
+  L.polyline(westEdge, { color:'#c9a544', weight:2.5, dashArray:'6 4' }).addTo(continentLayer);
+  L.polyline(eastEdge, { color:'#8f6fd0', weight:2.5, dashArray:'6 4' }).addTo(continentLayer);
+}
+
+// Загружаем Евразию.
+fetch('eurasia.geojson')
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(geojson => {
+    eurasiaFeatures = geojson;
+    eurasiaParts = [];
+    render();
+  })
+  .catch(err => console.warn('Не удалось загрузить контур Евразии:', err));
+
+function eraFor(ky) {
+  for (const e of ERAS) if (ky < e.upTo) return e;
+  return ERAS[ERAS.length - 1];
+}
+
+function eraIndex(ky) {
+  let idx = 0;
+  for (let i = 0; i < ERAS.length; i++) if (ky >= ERAS[i].upTo && i < ERAS.length - 1) idx = i + 1;
+  return idx;
+}
+
+// ---- Отрисовка ----
+function render() {
+  const spreadKm = ageKy * 1000 * SPREAD_KM_PER_YEAR;
+  const halfKm = spreadKm / 2;
+
+  plateLayer.clearLayers();
+  waterLayer.clearLayers();
+  continentLayer.clearLayers();
+  riftLayer.clearLayers();
+
+  // Ось рифта и границы материков показываем только при раскрытии.
+  if (spreadKm > 0.05) {
+    L.polyline(RIFT_AXIS, { color:'#f2c97b', weight:4, dashArray:'8 6' }).addTo(riftLayer);
+    drawContinent(halfKm);
+  }
+
+  // Вода: реальное озеро (базовый слой) + коридор рифта, растущий по модели.
+  const shapes = expandedWaterShapes(halfKm);
+  // Реальное озеро — всегда видно.
+  L.polygon(shapes.lake.map(([lat, lon]) => [lat, lon]),
+    { color:'#1f7fbf', weight:1.5, fillColor:'#2f9fd8', fillOpacity:0.45 }).addTo(waterLayer);
+  // Коридор (соединение океанов) — рисуем при раскрытии.
+  if (shapes.corridor) {
+    L.polygon(shapes.corridor, { color:'#4fb3ff', weight:2, fillColor:'#4fb3ff', fillOpacity:0.45 }).addTo(waterLayer);
+  }
+
+  const spreadKmV = spreadKm.toFixed(1);
+  document.getElementById('widthVal').textContent = spreadKmV + ' км';
+  document.getElementById('spreadVal').textContent = spreadKmV + ' км';
+  document.getElementById('ageval').innerHTML = ageKy + ' <small>тыс. лет</small>';
+  document.getElementById('stepval').textContent = stepKy;
+
+  const era = eraFor(ageKy);
+  const eIdx = eraIndex(ageKy);
+  document.getElementById('epochVal').textContent = era.name;
+  document.getElementById('eraCount').textContent = eIdx;
+
+  const pct = Math.min(100, (spreadKm / MAX_SPREAD_KM) * 100);
+  document.getElementById('bar').style.width = pct.toFixed(1) + '%';
+
+  const status = document.getElementById('statusMsg');
+  if (pct >= 100) {
+    status.textContent = 'Достигнуто разделение Евразии: водный коридор соединяет Северный Ледовитый и Индийский океаны. Материк расчленён на два блока (' + spreadKmV + ' км).';
+  } else {
+    status.textContent = 'Евразия — единый континент. Рифт расширяется на ' + spreadKmV + ' км (' + pct.toFixed(1) + ' %). До соединения океанов осталось ' + Math.max(0, (MAX_AGE_KY - ageKy)).toFixed(0) + ' тыс. лет.';
+  }
+
+  document.getElementById('slider').value = ageKy;
+}
+
+// ---- Управление ----
+function setAge(newKy) {
+  ageKy = Math.max(0, Math.min(MAX_AGE_KY, newKy));
+  if (ageKy % 1 !== 0) ageKy = Math.round(ageKy);
+  render();
+}
+
+function addStep(delta) {
+  setAge(ageKy + delta * stepKy);
+}
+
+const plusBtn = document.getElementById('plus');
+const minusBtn = document.getElementById('minus');
+plusBtn.addEventListener('click', () => addStep(1));
+minusBtn.addEventListener('click', () => addStep(-1));
+
+document.getElementById('stepsel').addEventListener('change', (e) => {
+  stepKy = parseInt(e.target.value, 10);
+  document.getElementById('stepval').textContent = stepKy;
+});
+
+document.getElementById('slider').addEventListener('input', (e) => {
+  setAge(parseInt(e.target.value, 10));
+});
+
+// Первичная отрисовка
+render();
+</script>
+</body>
+</html>
