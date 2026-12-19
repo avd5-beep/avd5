@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Геопортал · Александрия (smart)</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; color:#eef3f9; }
+  #map { position:absolute; inset:0; }
+
+  /* ===== Мобильный сайдбар (около 1/3 экрана) ===== */
+  #panel {
+    position:absolute; top:0; left:0; bottom:0;
+    /* ~1/3 ширины экрана, но не уже 220px и не шире 380px —
+       чтобы влезал контент и карта оставалась видимой */
+    width:clamp(220px, 36vw, 380px);
+    z-index:1000;
+    background:rgba(10,24,40,.94); border-right:1px solid rgba(120,170,220,.35);
+    backdrop-filter:blur(6px);
+    color:#eef4fb;
+    display:flex; flex-direction:column;
+    box-shadow:4px 0 20px rgba(0,0,0,.35);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  #panel h1 { margin:14px 14px 4px; font-size:18px; line-height:1.2; }
+  #panel .sub { margin:0 14px 10px; font-size:11px; color:#9fb6d0; }
+
+  /* Вкладки */
+  .tabs {
+    display:flex; gap:4px; margin:0 14px 10px; padding:3px;
+    background:rgba(255,255,255,.06); border-radius:10px;
+  }
+  .tab {
+    flex:1; padding:8px 4px; text-align:center; cursor:pointer;
+    font-size:11px; font-weight:700; color:#9fb6d0;
+    border-radius:8px; border:none; background:transparent;
+    transition:.15s; line-height:1.15;
+  }
+  .tab.active { background:#2c6ba3; color:#fff; }
+  .tab:hover:not(.active){ background:rgba(46,109,180,.25); color:#dbe9f7; }
+
+  .tabpane { display:none; padding:0 14px 16px; }
+  .tabpane.active { display:block; }
+
+  #panel h2 { margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0; }
+
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .step-label { font-size:12px; color:#b9cde4; min-width:0; }
+  .btn {
+    width:44px; height:44px; border:none; cursor:pointer; border-radius:10px;
+    font-size:24px; font-weight:700; color:#dff0ff; background:#1f4a75;
+    transition:.12s; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  }
+  .btn:hover:not(:disabled){ background:#2c6ba3; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn.neg{ background:#5a2a2a; }
+  .btn.neg:hover:not(:disabled){ background:#8a3d3d; }
+
+  #stepval { font-size:12px; color:#cfe3f7; flex:1; text-align:center; }
+  #yearval { font-size:24px; font-weight:800; color:#ffd47a; line-height:1.05; margin:6px 0; }
+  #yearval small{ font-size:12px; font-weight:500; color:#c8d8ea; }
+
+  .stat { margin-top:6px; }
+  .stat .lbl{ font-size:11px; color:#9fb6d0; }
+  .stat .val{ font-size:14px; font-weight:700; color:#eaf3ff; }
+  #popVal{ font-size:16px; font-weight:800; color:#8ce0b0; }
+  #eraVal{ font-size:13px; font-weight:600; color:#7fb3e0; }
+
+  input[type=range]{ width:100%; accent-color:#3a86c8; margin-top:2px; }
+  .range-wrap{ margin-top:8px; }
+
+  .layers { margin-top:2px; }
+  .layers label {
+    display:flex; align-items:center; gap:8px; padding:9px 4px; margin:1px 0;
+    border-radius:6px; cursor:pointer; font-size:13px; color:#dbe9f7;
+  }
+  .layers label:hover { background:rgba(46,109,180,.18); }
+  .layers input { width:17px; height:17px; accent-color:#3a86c8; flex:0 0 auto; }
+  .layers .sw { width:13px; height:13px; border-radius:3px; display:inline-block; flex:0 0 auto; }
+
+  .legend { font-size:11px; color:#b1c4d9; margin-top:2px; }
+  .legend div{ display:flex; align-items:center; margin:4px 0; }
+  .legend span{ display:inline-block; width:13px; height:13px; vertical-align:-1px; margin-right:6px; border-radius:2px; flex:0 0 auto; }
+
+  .hint { font-size:10px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
+  .leaflet-attribution-flag { display:none !important; }
+
+  /* Подписи достопримечательностей на карте */
+  .landmark-label {
+    background:rgba(10,24,40,.85); color:#fff; font-size:11px; font-weight:600;
+    border:1px solid rgba(155,89,182,.6); border-radius:5px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+
+  /* Легче нажимать на мобильном: компактнее атрибуция/зум */
+  .leaflet-control-zoom a { font-size:18px; line-height:30px; width:30px; height:30px; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Александрия</h1>
+  <p class="sub">Динамика разрастания города (331 до н.э. → 2026)</p>
+
+  <!-- Вкладки -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="time">Время</button>
+    <button class="tab" data-tab="layers">Слои</button>
+    <button class="tab" data-tab="legend">Легенда</button>
+  </div>
+
+  <!-- Вкладка 1: Управление временем -->
+  <div class="tabpane active" id="tab-time">
+    <h2>Управление временем</h2>
+    <div class="row">
+      <button class="btn neg" id="minus" title="Предыдущая дата">−</button>
+      <span id="stepval">шаг</span>
+      <button class="btn" id="plus" title="Следующая дата">+</button>
+    </div>
+
+    <h2>Период</h2>
+    <div id="yearval">2026</div>
+    <div class="stat"><div class="lbl">Население (оценка)</div><div class="val" id="popVal">5,2 млн</div></div>
+    <div class="stat"><div class="lbl">Эпоха</div><div class="val" id="eraVal">Современность</div></div>
+
+    <div class="range-wrap">
+      <label class="step-label">Год</label>
+      <input type="range" id="slider" min="0" max="12" value="12" step="1">
+    </div>
+
+    <div class="hint">«+» — следующая дата, «−» — предыдущая. Контуры города накапливаются от основания к выбранному году.</div>
+  </div>
+
+  <!-- Вкладка 2: Управление слоями -->
+  <div class="tabpane" id="tab-layers">
+    <h2>Слои на карте</h2>
+    <div class="layers" id="layers">
+      <label><input type="checkbox" id="lg_rich"><span class="sw" style="background:#2ecc71"></span>Богатые районы</label>
+      <label><input type="checkbox" id="lg_middle"><span class="sw" style="background:#f1c40f"></span>Средний класс</label>
+      <label><input type="checkbox" id="lg_poor"><span class="sw" style="background:#e67e22"></span>Бедные районы</label>
+      <label><input type="checkbox" id="lg_slums"><span class="sw" style="background:#c0392b"></span>Трущобы</label>
+      <label><input type="checkbox" id="lg_landmarks"><span class="sw" style="background:#9b59b6"></span>Достопримечательности</label>
+      <label><input type="checkbox" id="lg_dilap"><span class="sw" style="background:#7f8c8d"></span>Зоны аварийного жилья</label>
+    </div>
+  </div>
+
+  <!-- Вкладка 3: Легенда -->
+  <div class="tabpane" id="tab-legend">
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="alexandria-data.js"></script>
+<script>
+// ==============================
+//  АЛЕКСАНДРИЯ (smart) — мобильная версия
+// ==============================
+const A = window.ALEXANDRIA;
+
+// Точные года, для которых подготовлены контуры города.
+const YEARS = A.ERAS.map(e => e.year);
+
+// Возвращает точный контур города для заданного года (без интерполяции).
+function ringForYear(year) {
+  let best = A.ERAS[0];
+  for (const e of A.ERAS) {
+    if (Math.abs(e.year - year) < Math.abs(best.year - year)) best = e;
+  }
+  return best.ring.map(p => [p[0], p[1]]);
+}
+
+// Ближайшая эпоха (для цвета/названия).
+function eraFor(year) {
+  let best = A.ERAS[0];
+  for (const e of A.ERAS) {
+    if (Math.abs(e.year - year) < Math.abs(best.year - year)) best = e;
+  }
+  return best;
+}
+
+// Интерполяция населения между эпохами.
+function popForYear(year) {
+  const eras = A.ERAS;
+  if (year <= eras[0].year) return eras[0].pop;
+  if (year >= eras[eras.length-1].year) return eras[eras.length-1].pop;
+  for (let i = 0; i < eras.length-1; i++) {
+    if (year >= eras[i].year && year <= eras[i+1].year) {
+      const t = (year - eras[i].year) / (eras[i+1].year - eras[i].year);
+      return eras[i].pop + (eras[i+1].pop - eras[i].pop)*t;
+    }
+  }
+  return eras[eras.length-1].pop;
+}
+
+let currentYear = YEARS[YEARS.length - 1];
+
+// ---- Карта ----
+const map = L.map('map', { center:A.CENTER, zoom:12 });
+
+// Картофоны (несколько бесплатных сервисов + автопереключение)
+const PROVIDERS = [
+  { name:'Esri спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri, Maxar, Earthstar Geographics'} },
+  { name:'Esri улицы', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri'} },
+  { name:'CARTO светлая', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'CARTO Voyager', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'} },
+  { name:'OpenTopoMap', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opts:{maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'} }
+];
+const baseLayers = {};
+let activeIdx = -1, errCount = 0;
+const st = document.createElement('div');
+st.style.cssText = 'position:absolute;bottom:12px;left:auto;right:12px;transform:none;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:12px;font-size:10px;color:#333;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+st.textContent = 'Фон: загрузка…';
+document.getElementById('map').appendChild(st);
+function status(t){ st.textContent = t; }
+
+function switchBase(i){
+  if (activeIdx >= 0){ const old = baseLayers[PROVIDERS[activeIdx].name]; if (old) map.removeLayer(old); }
+  activeIdx = i; errCount = 0;
+  baseLayers[PROVIDERS[i].name].addTo(map);
+  status('Фон: ' + PROVIDERS[i].name);
+}
+PROVIDERS.forEach((p, i)=>{
+  const tl = L.tileLayer(p.url, p.opts);
+  tl.on('tileerror', ()=>{ if (i === activeIdx){ errCount++; if (errCount >= 3 && !tl._sw){ tl._sw=true; const n=(i+1)%PROVIDERS.length; status('Фон: '+p.name+' — недоступен, переключаюсь…'); setTimeout(()=>{ switchBase(n); tl._sw=false; }, 400); } } });
+  tl.on('tileload', ()=>{ if (i === activeIdx) errCount = 0; });
+  baseLayers[p.name] = tl;
+});
+switchBase(0);
+L.control.layers(baseLayers, null, { position:'topright' }).addTo(map);
+L.control.scale({ metric:true, imperial:false }).addTo(map);
+
+// ---- Слои (наши) ----
+const growthLayer  = L.layerGroup();
+const zoneLayer    = L.layerGroup();
+const landmarkLayer= L.layerGroup();
+const dilapLayer   = L.layerGroup();
+
+growthLayer.addTo(map);
+zoneLayer.addTo(map);
+landmarkLayer.addTo(map);
+dilapLayer.addTo(map);
+
+// ---- Функции отрисовки ----
+function renderGrowth() {
+  growthLayer.clearLayers();
+  A.ERAS
+    .filter(e => e.year <= currentYear)
+    .sort((a,b) => a.year - b.year)
+    .forEach(e=>{
+      const ring = ringForYear(e.year);
+      L.polygon(ring, { color: e.color, weight:2.5, fillColor:'#fff', fillOpacity:0.12 }).addTo(growthLayer);
+    });
+  L.circleMarker(A.CENTER, { radius:6, color:'#fff', weight:2, fillColor:'#8e44ad', fillOpacity:.95 })
+    .bindPopup('<b>Ядро города</b><br>Район древнего основания (Ракóтис / порт)').addTo(growthLayer);
+}
+
+function fmtPop(pop) {
+  if (pop >= 1000000) return (pop/1000000).toFixed(1).replace('.0','') + ' млн';
+  if (pop >= 1000) return Math.round(pop/1000) + ' тыс.';
+  return pop;
+}
+
+function updatePanel() {
+  const era = eraFor(currentYear);
+  const pop = popForYear(currentYear);
+  const y = currentYear;
+  document.getElementById('yearval').textContent = (y < 0 ? Math.abs(y) + ' до н.э.' : y);
+  document.getElementById('popVal').textContent = fmtPop(pop);
+  document.getElementById('eraVal').textContent = era.label;
+}
+
+function render() {
+  renderGrowth();
+  updatePanel();
+  const idx = yearIndex(currentYear);
+  const slider = document.getElementById('slider');
+  if (slider && idx >= 0) slider.value = idx;
+}
+
+// ---- Управление временем ----
+function yearIndex(y){ return YEARS.indexOf(y); }
+function setYearIndex(idx){
+  idx = Math.max(0, Math.min(YEARS.length-1, idx));
+  currentYear = YEARS[idx];
+  render();
+}
+function addStep(d){
+  setYearIndex(yearIndex(currentYear) + d);
+}
+
+document.getElementById('plus').addEventListener('click', ()=>addStep(1));
+document.getElementById('minus').addEventListener('click', ()=>addStep(-1));
+const slider = document.getElementById('slider');
+slider.min = 0;
+slider.max = YEARS.length - 1;
+slider.step = 1;
+slider.value = YEARS.length - 1;
+slider.addEventListener('input', (e)=>setYearIndex(parseInt(e.target.value, 10)));
+
+function renderZones(){
+  zoneLayer.clearLayers();
+  ['rich','middle','poor','slums'].forEach(id=>{
+    const el = document.getElementById('lg_' + id);
+    if (el.checked){
+      const z = A.ZONES.find(x=>x.id===id);
+      (z.rings || [z.ring]).forEach(ring=>{
+        L.polygon(ring, { color:z.color, weight:2, fillColor:z.color, fillOpacity:.3 })
+          .bindPopup(`<b>${z.name}</b><br>Стоимость: ~$${z.price}/м²<br>${z.note}`).addTo(zoneLayer);
+      });
+    }
+  });
+}
+
+function renderLandmarks(){
+  landmarkLayer.clearLayers();
+  if (document.getElementById('lg_landmarks').checked){
+    A.LANDMARKS.forEach(m=>{
+      const marker = L.circleMarker([m.lat, m.lon], { radius:8, color:'#fff', weight:1.5, fillColor:'#9b59b6', fillOpacity:.9 })
+        .bindPopup(`<b>${m.icon} ${m.name}</b><br>${m.desc}`);
+      marker.bindTooltip(m.name, { permanent:true, direction:'right', offset:[8,0], className:'landmark-label' });
+      marker.addTo(landmarkLayer);
+    });
+  }
+}
+
+function renderDilap(){
+  dilapLayer.clearLayers();
+  if (document.getElementById('lg_dilap').checked){
+    A.DILAPIDATED.forEach(d=>{
+      L.polygon(d.ring, { color:'#7f8c8d', weight:2, fillColor:'#7f8c8d', fillOpacity:.4 })
+        .bindPopup(`<b>${d.name}</b><br>${d.desc}`).addTo(dilapLayer);
+    });
+  }
+}
+
+function updateLayers(){
+  renderZones();
+  renderLandmarks();
+  renderDilap();
+}
+
+['rich','middle','poor','slums','landmarks','dilap'].forEach(k=>{
+  document.getElementById('lg_' + k).addEventListener('change', ()=>updateLayers());
+});
+
+// ---- Легенда ----
+function buildLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = '<h2>Контур города</h2>';
+  A.ERAS.forEach(e=>{
+    el.innerHTML += `<div><span style="background:${e.color}"></span>${e.label}</div>`;
+  });
+}
+
+// ---- Вкладки ----
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Инициализация ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  setYearIndex(YEARS.length - 1);
+  buildLegend();
+  map.fitBounds(L.latLngBounds(A.ERAS[A.ERAS.length-1].ring).pad(0.1));
+});
+</script>
+</body>
+</html>
