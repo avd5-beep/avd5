@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геопортал — искусственные острова Дубая</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script src="vendor/leaflet.js"></script>
+<script src="data.js?v=2025"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:Segoe UI,Arial,sans-serif;}
+  #map{position:absolute;top:0;left:0;right:0;bottom:0;}
+  /* верхняя панель */
+  #topbar{position:absolute;top:0;left:0;right:0;z-index:1000;background:rgba(0,0,0,.72);color:#fff;padding:8px 14px;display:flex;gap:16px;align-items:center;font-size:14px;}
+  #topbar b{font-size:16px;}
+  #topbar .hint{color:#bbb;font-size:12px;}
+  /* левая колонка меню — легенда + стоимость (прижаты к верху, чтобы влезло без наложений) */
+  #leftcol{position:absolute;top:52px;left:12px;z-index:1000;width:320px;display:flex;flex-direction:column;gap:10px;}
+  #leftcol .card{background:rgba(255,255,255,.96);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3);padding:10px;font-size:13px;color:#222;}
+  #leftcol h4{margin:0 0 8px;font-size:13px;color:#333;}
+  /* подложка — раскрывающийся список, вверху справа */
+  #bgmenu{position:absolute;top:52px;right:12px;z-index:1000;background:rgba(255,255,255,.96);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3);padding:10px;font-size:13px;color:#222;width:220px;}
+  #bgmenu h4{margin:0 0 8px;font-size:13px;color:#333;}
+  #bgSel{width:100%;padding:5px;font-size:13px;border:1px solid #aaa;border-radius:6px;background:#fff;}
+  /* зум (вправо-вверх) — ниже панели фона, чтобы не перекрывать её */
+  .leaflet-top.leaflet-right{margin-top:128px;}
+  /* центральная панель таймлайна */
+  #timeline{position:absolute;left:12px;bottom:18px;z-index:1000;background:rgba(0,0,0,.75);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;min-width:300px;box-shadow:0 4px 18px rgba(0,0,0,.4);}
+  #timeline .tlbtns{display:flex;gap:10px;justify-content:center;align-items:center;}
+  #timeline button{font-size:22px;font-weight:700;width:46px;height:46px;border:none;border-radius:8px;background:#2f9e44;color:#fff;cursor:pointer;}
+  #timeline button:hover{background:#2b8a3e;}
+  #timeline button:disabled{background:#555;cursor:default;}
+  #yearLbl{font-size:34px;font-weight:800;min-width:80px;}
+  #yearWrap{text-align:center;}
+  #yearSub{font-size:12px;color:#c9e9d0;}
+  #areaBox{margin-top:8px;background:rgba(255,255,255,.12);border-radius:8px;padding:10px;}
+  #areaGain{font-size:26px;font-weight:700;color:#ffd43b;}
+  #areaTotal{font-size:13px;color:#d0d0d0;}
+  #areaLbl{font-size:12px;color:#bbb;}
+  /* панель стоимости */
+  #costPanel .row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #eee;font-size:13.5px;}
+  #costPanel .row b{text-align:right;white-space:nowrap;}
+  #costPanel .note{font-size:11px;color:#777;margin-top:8px;line-height:1.4;}
+  #legend{padding:0;}
+  #legend .item{display:flex;align-items:center;gap:6px;margin:3px 0;}
+  #legend .sw{width:16px;height:10px;border:1px solid #888;border-radius:2px;display:inline-block;}
+  /* подписи островов на спутнике */
+  .islandLabel{
+    background:rgba(0,0,0,.62); color:#fff; font-size:12px; font-weight:700;
+    padding:2px 7px; border-radius:4px; border:1px solid #fff;
+    white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.9);
+  }
+  .islandLabel::before{content:'';}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="topbar">
+  <b>Геопортал · Искусственные острова Дубая</b>
+  <span class="hint">Ретроспектива строительства · 2001–2025</span>
+  <span class="hint" style="margin-left:auto;color:#ffd43b">Все показатели — оценочные (демо-модель)</span>
+</div>
+
+<div id="leftcol">
+  <div class="card" id="legend">
+    <h4>Острова (тип)</h4>
+    <div id="legendItems"></div>
+  </div>
+
+  <div class="card" id="costPanel">
+    <h4>Стоимость · Прибыль</h4>
+    <div class="row"><span>Инфраструктура государства (накопительно)</span><b id="infraVal">—</b></div>
+    <div class="row"><span>Коммерциализация (накопительно)</span><b id="revVal">—</b></div>
+    <div class="row"><span>Прибыль застройщика (накопительно)</span><b id="devProfit">—</b></div>
+    <div class="row"><span>Прибыль государства (накопительно)</span><b id="stateProfit">—</b></div>
+    <div class="row"><span>Итоговая прибыль</span><b id="totalProfit">—</b></div>
+    <div class="note">Инфраструктура = намыв + гос. объекты (острова без коммерч. недвижимости — только затраты). Прибыль — нарастающим итогом с этапа коммерческой застройки.</div>
+  </div>
+</div>
+
+<div id="bgmenu">
+  <h4>Фоновая подложка</h4>
+  <select id="bgSel" title="Фоновая подложка">
+    <option value="google" selected>Спутник Google</option>
+    <option value="esri">Esri World Imagery</option>
+    <option value="carto">CARTO Light</option>
+    <option value="hydda">Hydda (гибрид)</option>
+  </select>
+</div>
+
+<div id="timeline">
+  <div class="tlbtns">
+    <button id="prevBtn" title="На 1 год назад">−</button>
+    <div id="yearWrap">
+      <div id="yearLbl">2001</div>
+      <div id="yearSub">год</div>
+    </div>
+    <button id="nextBtn" title="На 1 год вперёд">+</button>
+  </div>
+  <div id="areaBox">
+    <div id="areaLbl">Прирост новой площади земли</div>
+    <div id="areaGain">+0 га</div>
+    <div id="areaTotal">Всего: <span id="areaTot">0</span> га</div>
+  </div>
+</div>
+
+<script>
+var map = L.map('map', {zoomControl:true}).setView([25.20, 55.19], 12);
+map.setMaxZoom(18);
+L.control.zoom({position:'topright'}).addTo(map);
+map.removeControl(map.zoomControl);
+
+// ---------- фоны ----------
+var BASEMAPS = {
+  google: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {maxZoom:20, attribution:'© Google'}),
+  esri: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'© Esri'}),
+  carto: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {maxZoom:20, attribution:'© CARTO'}),
+  hydda: L.tileLayer('https://{s}.tile.openstreetmap.de/vfr/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OpenStreetMap.de'})
+};
+
+var oldLayer = null;
+function setBasemap(key){
+  if(oldLayer) map.removeLayer(oldLayer);
+  var tl = BASEMAPS[key];
+  if(!tl) return;
+  map.addLayer(tl);
+  oldLayer = tl;
+}
+setBasemap(document.getElementById('bgSel').value || 'google');
+document.getElementById('bgSel').addEventListener('change', function(){ setBasemap(this.value); });
+
+// ---------- данные островов ----------
+var islandGroup = L.layerGroup().addTo(map);
+var islandLabelsGroup = L.layerGroup().addTo(map);
+
+var YEAR = YEAR_MIN;
+function terrainFillFor(id, year){
+  // если год до start — 0; иначе линейный прогресс до fill
+  var isl = ISLANDS.find(function(i){ return i.id===id; });
+  if(year < isl.start) return 0;
+  var span = isl.fill - isl.start;
+  if(span===0) return 1.0;
+  return Math.min(1.0, (year - isl.start)/span);
+}
+function currentArea(isl, year){
+  var f = terrainFillFor(isl.id, year);
+  return isl.area_ha * f;
+}
+
+function buildEntries(){
+  var entries = {};
+  ISLANDS.forEach(function(isl){
+    var rings = [];
+    if(isl.type==='palm'){
+      rings = palmPolygons(isl.center, isl.scaleKm, isl.rot)
+        .map(function(r){ return {ring:r, appear:isl.start}; });
+    } else if(isl.type==='cluster'){
+      rings = clusterPolys(isl.center, isl.scaleKm, isl.fill)
+        .filter(function(p){ return p.appear <= isl.fill; })
+        .map(function(p){ return {ring:p.ring, appear:p.appear}; });
+    } else {
+      var poly = blobPolygon(isl.center, isl.scaleKm, isl.kx||1, isl.ky||1, isl.rot);
+      rings = [{ring:poly, appear:isl.start}];
+    }
+    entries[isl.id] = {island:isl, rings:rings};
+  });
+  return entries;
+}
+
+var ENTRIES = buildEntries();
+
+function clearMap(){
+  islandGroup.clearLayers();
+  islandLabelsGroup.clearLayers();
+}
+
+function addIsland(isl, rings, year){
+  var f = terrainFillFor(isl.id, year);
+  if(f===0) return;
+  var labelAdded = false;
+  rings.forEach(function(ringObj){
+    var ring = ringObj.ring;
+    // для кластера: показываем только те островки, чей год появления <= год
+    if(ringObj.appear != null && year < ringObj.appear) return;
+    var latlngs = ring.map(function(ll){ return L.latLng(ll[0], ll[1]); });
+    var poly = L.polygon(latlngs, {color:isl.color, weight:2, fillColor:isl.color, fillOpacity:0.72+0.28*f});
+    poly.bindPopup('<b>'+isl.name+'</b><br>'+isl.note);
+    islandGroup.addLayer(poly);
+    // одна подпись на остров в центре
+    if(!labelAdded){
+      var b = L.latLngBounds(latlngs);
+      var ic = L.marker(b.getCenter(), {icon:L.divIcon({className:'', html:'<div class="islandLabel">'+isl.name+'</div>', iconSize:[120,20], iconAnchor:[60,10]}), interactive:false});
+      islandLabelsGroup.addLayer(ic);
+      labelAdded = true;
+    }
+  });
+}
+
+function update(){
+  clearMap();
+  var totalArea = 0;
+  ISLANDS.forEach(function(isl){
+    var e = ENTRIES[isl.id];
+    addIsland(isl, e.rings, YEAR);
+    totalArea += currentArea(isl, YEAR);
+  });
+
+  // площадь
+  document.getElementById('yearLbl').textContent = YEAR;
+  var prevTotal = 0;
+  ISLANDS.forEach(function(isl){ prevTotal += currentArea(isl, YEAR-1); });
+  var gain = Math.max(0, totalArea - prevTotal);
+  document.getElementById('areaGain').textContent = '+'+gain.toFixed(0)+' га';
+  document.getElementById('areaTot').textContent = totalArea.toFixed(0);
+
+  document.getElementById('prevBtn').disabled = (YEAR <= YEAR_MIN);
+  document.getElementById('nextBtn').disabled = (YEAR >= YEAR_MAX);
+  document.getElementById('areaLbl').textContent = 'Прирост новой площади земли (к ' + YEAR + ' г.)';
+
+  updateCost();
+}
+
+// ---------- стоимость/прибыль ----------
+function updateCost(){
+  var infra=0, rev=0, devP=0, stateP=0;
+  ISLANDS.forEach(function(isl){
+    var a = currentArea(isl, YEAR);
+    // затраты государства на инфраструктуру (НАКОПИТЕЛЬНО): весь намыв + гос. объекты
+    infra += a * COST.infraCostPerHa;
+    if(isl.com != null && YEAR >= isl.com){
+      // коммерческая площадь (накопительно)
+      var cArea = a * COST.commercialShare;
+      var cRev = cArea * COST.pricePerHa;
+      rev += cRev;
+      var profit = cRev - (a * COST.infraCostPerHa);
+      devP += profit * COST.devShare;
+      stateP += profit * COST.stateShare;
+    }
+  });
+  var totalP = devP+stateP;
+  document.getElementById('infraVal').textContent = fmt(infra);
+  document.getElementById('revVal').textContent = fmt(rev);
+  document.getElementById('devProfit').textContent = fmt(devP);
+  document.getElementById('stateProfit').textContent = fmt(stateP);
+  document.getElementById('totalProfit').textContent = fmt(totalP);
+}
+
+function fmt(v){
+  if(v>=1e9) return (v/1e9).toFixed(2)+' млрд $';
+  if(v>=1e6) return (v/1e6).toFixed(0)+' млн $';
+  return Math.round(v)+' $';
+}
+
+// ---------- легенда ----------
+var legend = document.getElementById('legendItems');
+ISLANDS.forEach(function(isl){
+  var d=document.createElement('div'); d.className='item';
+  d.innerHTML='<span class="sw" style="background:'+isl.color+'"></span> '+isl.name;
+  legend.appendChild(d);
+});
+
+// ---------- кнопки ----------
+document.getElementById('prevBtn').addEventListener('click', function(){ if(YEAR>YEAR_MIN){YEAR--; update();} });
+document.getElementById('nextBtn').addEventListener('click', function(){ if(YEAR<YEAR_MAX){YEAR++; update();} });
+
+update();
+</script>
+</body>
+</html>

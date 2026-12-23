@@ -23,6 +23,12 @@
       "name": "Динамика урбанизации Александрии",
       "dir": "../alexandria_smart",
       "entry": "index.html"
+    },
+    {
+      "id": "dubai",
+      "name": "Искусственные острова Дубаи",
+      "dir": "../dubai-portal_smart",
+      "entry": "index.html"
     }
   ]
 }
