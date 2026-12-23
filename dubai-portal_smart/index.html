@@ -25,7 +25,8 @@
   /* зум (вправо-вверх) — ниже панели фона, чтобы не перекрывать её */
   .leaflet-top.leaflet-right{margin-top:128px;}
   /* центральная панель таймлайна */
-  #timeline{position:absolute;left:12px;bottom:18px;z-index:1000;background:rgba(0,0,0,.75);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;min-width:300px;box-shadow:0 4px 18px rgba(0,0,0,.4);}
+  #timeline{position:absolute;left:12px;bottom:18px;z-index:1000;background:rgba(0,0,0,.75);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;min-width:300px;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:move;user-select:none;}
+  #timeline.dragging{opacity:.85;box-shadow:0 6px 24px rgba(0,0,0,.55);}
   #timeline .tlbtns{display:flex;gap:10px;justify-content:center;align-items:center;}
   #timeline button{font-size:22px;font-weight:700;width:46px;height:46px;border:none;border-radius:8px;background:#2f9e44;color:#fff;cursor:pointer;}
   #timeline button:hover{background:#2b8a3e;}
@@ -264,6 +265,39 @@ ISLANDS.forEach(function(isl){
 // ---------- кнопки ----------
 document.getElementById('prevBtn').addEventListener('click', function(){ if(YEAR>YEAR_MIN){YEAR--; update();} });
 document.getElementById('nextBtn').addEventListener('click', function(){ if(YEAR<YEAR_MAX){YEAR++; update();} });
+
+// ---------- перетаскивание панели таймлайна левой кнопкой мыши ----------
+(function(){
+  var tl = document.getElementById('timeline');
+  var dragging = false, sx=0, sy=0, ox=0, oy=0;
+  // делегируем mousedown на document, чтобы гарантированно поймать клик по панели
+  // (в т.ч. по вложенным кнопкам, не прерывая их click).
+  document.addEventListener('mousedown', function(e){
+    if(e.button!==0) return;
+    if(!tl.contains(e.target)) return;      // клик вне панели — не перетаскиваем
+    var rect = tl.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY;
+    // переводим bottom-позиционирование в top, чтобы перетаскивание было стабильным
+    tl.style.bottom = 'auto';
+    tl.style.top = rect.top + 'px';
+    ox = rect.left; oy = rect.top;
+    dragging = true;
+    tl.classList.add('dragging');
+    e.preventDefault();                    // не даём выделять текст/перетаскивать карту
+    e.stopPropagation();
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!dragging) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    tl.style.left = (ox + dx) + 'px';
+    tl.style.top  = (oy + dy) + 'px';
+  });
+  document.addEventListener('mouseup', function(){
+    if(!dragging) return;
+    dragging = false;
+    tl.classList.remove('dragging');
+  });
+})();
 
 update();
 </script>
