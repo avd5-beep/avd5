@@ -19,3 +19,6 @@ Thumbs.db
 
 # Локальная версия
 *.exe
+
+# Лигренок: локальная сессия
+ligrenok/data/session.json

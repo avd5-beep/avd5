@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лигренок — фото по городам мира</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script src="vendor/leaflet.js"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:'Segoe UI',system-ui,Arial,sans-serif;}
+  #map{position:absolute;top:0;left:0;right:0;bottom:0;}
+  /* верхняя панель */
+  #topbar{
+    position:absolute;top:0;left:0;right:0;z-index:1200;
+    background:rgba(16,22,40,.92); color:#fff; padding:8px 16px;
+    display:flex; gap:16px; align-items:center; font-size:14px;
+  }
+  #topbar b{font-size:17px; color:#ffd43b;}
+  #topbar .hint{color:#b9c6dc; font-size:12px;}
+  #topbar .spacer{margin-left:auto;}
+  #loginBtn{
+    background:#2e6db4; color:#fff; border:1px solid #3c83cf; border-radius:8px;
+    padding:5px 12px; cursor:pointer; font-size:13px;
+  }
+  #loginBtn:hover{background:#1f4a75;}
+  #adminPanel{display:none; align-items:center; gap:8px;}
+  #adminPanel .ok{color:#7ce38b; font-size:13px;}
+  #adminPanel button{background:#3a4556; color:#fff; border:none; border-radius:8px; padding:5px 10px; cursor:pointer;}
+
+  /* легенда снизу слева */
+  #legend{
+    position:absolute; left:12px; bottom:18px; z-index:1200;
+    background:rgba(255,255,255,.96); border-radius:10px; box-shadow:0 2px 12px rgba(0,0,0,.3);
+    padding:10px 14px; font-size:12px; color:#222; max-width:260px;
+  }
+  #legend h4{margin:0 0 6px; font-size:13px;}
+  #legend .row{display:flex; align-items:center; gap:7px; margin:4px 0;}
+  #legend .sw-foto{width:26px;height:26px;border-radius:6px;background:#f59f00;}
+  #legend .sw-city{width:14px;height:14px;border-radius:50%;background:#1c7ed6;border:2px solid #fff;box-shadow:0 0 0 1px #999;}
+  #legend .muted{color:#777; font-size:11px;}
+
+  /* условный знак — мордочка лигра (SVG), используется как divIcon */
+  .ligrenok-icon{width:34px;height:34px;display:block;}
+  .city-label{
+    background:rgba(0,0,0,.72); color:#fff; font-size:11px; font-weight:600;
+    padding:2px 6px; border-radius:4px; white-space:nowrap;
+    border:1px solid rgba(255,255,255,.35);
+  }
+  .city-label.has-photo{background:rgba(21,120,90,.92); border-color:#3ad29b;}
+
+  /* контекстное меню (ПКМ) */
+  #ctxMenu{
+    position:absolute; z-index:3000; min-width:170px;
+    background:rgba(24,32,46,.97); border:1px solid rgba(120,170,220,.4);
+    border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); padding:5px;
+    display:none;
+  }
+  #ctxMenu.show{display:block;}
+  #ctxMenu .title{color:#9fc4e8; font-size:11px; padding:6px 10px 3px;}
+  #ctxMenu button{
+    display:block; width:100%; text-align:left; background:none; color:#e6eef8;
+    border:none; border-radius:6px; padding:8px 10px; cursor:pointer; font-size:13px;
+  }
+  #ctxMenu button:hover{background:#1e3a5f;}
+  #ctxMenu button:disabled{opacity:.45; cursor:default;}
+
+  /* галерея */
+  #gallery{
+    position:fixed; inset:0; z-index:4000; background:rgba(0,0,0,.88); display:none;
+    align-items:center; justify-content:center; flex-direction:column;
+  }
+  #gallery.show{display:flex;}
+  #galTitle{color:#fff; font-size:18px; font-weight:700; margin-bottom:8px;}
+  #galCount{color:#a9b7cc; font-size:13px; margin-bottom:14px;}
+  #galImgBox{max-width:88vw; max-height:78vh; background:#000; border-radius:10px; padding:6px;}
+  #galImgBox img{max-width:88vw; max-height:78vh; border-radius:8px; display:block; transition:transform .2s; cursor:zoom-in;}
+  #galImgBox img.big{transform:scale(1.6); cursor:zoom-out;}
+  #galNav{display:flex; gap:14px; margin-top:16px; align-items:center;}
+  #galNav button{width:46px;height:46px;border-radius:50%;border:none;background:#2e6db4;color:#fff;font-size:22px;cursor:pointer;}
+  #galNav button:hover{background:#1f4a75;}
+  #galNav button:disabled{background:#4a5568;cursor:default;}
+  #galClose{margin-top:16px; background:#3a4556; color:#fff; border:none; border-radius:8px; padding:8px 18px; cursor:pointer;}
+
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:5000;
+    background:rgba(20,26,40,.95); color:#fff; padding:10px 18px; border-radius:10px;
+    font-size:13px; display:none; box-shadow:0 6px 22px rgba(0,0,0,.5);
+  }
+  #toast.show{display:block;}
+
+  #loginModal{
+    position:fixed; inset:0; z-index:6000; background:rgba(0,0,0,.7); display:none;
+    align-items:center; justify-content:center;
+  }
+  #loginModal.show{display:flex;}
+  #loginBox{background:#fff; border-radius:12px; padding:22px; width:280px; color:#222;}
+  #loginBox h3{margin:0 0 14px; font-size:16px;}
+  #loginBox label{font-size:12px; color:#555; display:block; margin:8px 0 3px;}
+  #loginBox input{width:100%; padding:7px; border:1px solid #bbb; border-radius:6px;}
+  #loginBox .err{color:#c0392b; font-size:12px; margin-top:8px; display:none;}
+  #loginBox .btns{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
+  #loginBox .btns button{padding:7px 14px; border:none; border-radius:6px; cursor:pointer;}
+  #loginBtn2{background:#2e6db4; color:#fff;}
+  #cancelBtn{background:#ccc; color:#333;}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="topbar">
+  <b>Лигренок</b>
+  <span class="hint">фото талисмана СГУГиТ по городам мира</span>
+  <span class="spacer"></span>
+  <span id="adminPanel">
+    <span class="ok">Администратор: avd5</span>
+    <button id="logoutBtn">Выйти</button>
+  </span>
+  <button id="loginBtn">Вход</button>
+</div>
+
+<div id="legend">
+  <h4>Условные обозначения</h4>
+  <div class="row"><span class="sw-city"></span> Крупный город</div>
+  <div class="row"><span class="sw-foto"></span><div>Есть фото Лигренка<br><span class="muted">клик — открыть галерею</span></div></div>
+  <div class="row muted" style="margin-top:6px;">ПКМ по городу — загрузить фото (админ)</div>
+</div>
+
+<div id="ctxMenu">
+  <div class="title" id="ctxCity">Город</div>
+  <button id="ctxUpload">📷 Загрузить фотографию</button>
+  <button id="ctxView" disabled>Открыть галерею</button>
+</div>
+
+<div id="gallery">
+  <div id="galTitle"></div>
+  <div id="galCount"></div>
+  <div id="galImgBox"><img id="galImg" alt="фото"></div>
+  <div id="galNav">
+    <button id="galPrev">‹</button>
+    <button id="galNext">›</button>
+  </div>
+  <button id="galClose">Закрыть</button>
+</div>
+
+<div id="loginModal">
+  <div id="loginBox">
+    <h3>Вход администратора</h3>
+    <label>Логин</label><input id="loginUser" type="text" autocomplete="username">
+    <label>Пароль</label><input id="loginPass" type="password" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <div class="btns">
+      <button id="cancelBtn">Отмена</button>
+      <button id="loginBtn2">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
