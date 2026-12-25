@@ -1,1362 +1,198 @@
 {
   "cities": [
-    {
-      "id": "moscow",
-      "name": "Москва",
-      "lat": 55.7558,
-      "lon": 37.6173,
-      "country": "Россия"
-    },
-    {
-      "id": "spb",
-      "name": "Санкт-Петербург",
-      "lat": 59.9343,
-      "lon": 30.3351,
-      "country": "Россия"
-    },
-    {
-      "id": "novosibirsk",
-      "name": "Новосибирск",
-      "lat": 55.0084,
-      "lon": 82.9357,
-      "country": "Россия"
-    },
-    {
-      "id": "ekaterinburg",
-      "name": "Екатеринбург",
-      "lat": 56.8389,
-      "lon": 60.6057,
-      "country": "Россия"
-    },
-    {
-      "id": "kazan",
-      "name": "Казань",
-      "lat": 55.7558,
-      "lon": 49.1222,
-      "country": "Россия"
-    },
-    {
-      "id": "nizhny",
-      "name": "Нижний Новгород",
-      "lat": 56.2965,
-      "lon": 43.9361,
-      "country": "Россия"
-    },
-    {
-      "id": "chelyabinsk",
-      "name": "Челябинск",
-      "lat": 55.1644,
-      "lon": 61.4368,
-      "country": "Россия"
-    },
-    {
-      "id": "omsk",
-      "name": "Омск",
-      "lat": 54.9885,
-      "lon": 73.3242,
-      "country": "Россия"
-    },
-    {
-      "id": "samara",
-      "name": "Самара",
-      "lat": 53.1959,
-      "lon": 50.1002,
-      "country": "Россия"
-    },
-    {
-      "id": "rostov",
-      "name": "Ростов-на-Дону",
-      "lat": 47.2357,
-      "lon": 39.7015,
-      "country": "Россия"
-    },
-    {
-      "id": "ufa",
-      "name": "Уфа",
-      "lat": 54.7388,
-      "lon": 55.9721,
-      "country": "Россия"
-    },
-    {
-      "id": "krasnoyarsk",
-      "name": "Красноярск",
-      "lat": 56.0153,
-      "lon": 92.8932,
-      "country": "Россия"
-    },
-    {
-      "id": "voronezh",
-      "name": "Воронеж",
-      "lat": 51.6606,
-      "lon": 39.2003,
-      "country": "Россия"
-    },
-    {
-      "id": "perm",
-      "name": "Пермь",
-      "lat": 58.0105,
-      "lon": 56.2502,
-      "country": "Россия"
-    },
-    {
-      "id": "volgograd",
-      "name": "Волгоград",
-      "lat": 48.708,
-      "lon": 44.5133,
-      "country": "Россия"
-    },
-    {
-      "id": "krasnodar",
-      "name": "Краснодар",
-      "lat": 45.0355,
-      "lon": 38.9753,
-      "country": "Россия"
-    },
-    {
-      "id": "saratov",
-      "name": "Саратов",
-      "lat": 51.5923,
-      "lon": 45.9605,
-      "country": "Россия"
-    },
-    {
-      "id": "tyumen",
-      "name": "Тюмень",
-      "lat": 57.1522,
-      "lon": 65.5272,
-      "country": "Россия"
-    },
-    {
-      "id": "tolyatti",
-      "name": "Тольятти",
-      "lat": 53.5078,
-      "lon": 49.4204,
-      "country": "Россия"
-    },
-    {
-      "id": "izhevsk",
-      "name": "Ижевск",
-      "lat": 56.8527,
-      "lon": 53.2115,
-      "country": "Россия"
-    },
-    {
-      "id": "barnaul",
-      "name": "Барнаул",
-      "lat": 53.3548,
-      "lon": 83.7698,
-      "country": "Россия"
-    },
-    {
-      "id": "ulyanovsk",
-      "name": "Ульяновск",
-      "lat": 54.3142,
-      "lon": 48.4031,
-      "country": "Россия"
-    },
-    {
-      "id": "irkutsk",
-      "name": "Иркутск",
-      "lat": 52.287,
-      "lon": 104.2807,
-      "country": "Россия"
-    },
-    {
-      "id": "khabarovsk",
-      "name": "Хабаровск",
-      "lat": 48.4802,
-      "lon": 135.084,
-      "country": "Россия"
-    },
-    {
-      "id": "vladivostok",
-      "name": "Владивосток",
-      "lat": 43.1155,
-      "lon": 131.8855,
-      "country": "Россия"
-    },
-    {
-      "id": "yakutsk",
-      "name": "Якутск",
-      "lat": 62.0273,
-      "lon": 129.7322,
-      "country": "Россия"
-    },
-    {
-      "id": "murmansk",
-      "name": "Мурманск",
-      "lat": 68.9585,
-      "lon": 33.0827,
-      "country": "Россия"
-    },
-    {
-      "id": "arkhangelsk",
-      "name": "Архангельск",
-      "lat": 64.5393,
-      "lon": 40.5172,
-      "country": "Россия"
-    },
-    {
-      "id": "kaliningrad",
-      "name": "Калининград",
-      "lat": 54.7104,
-      "lon": 20.4522,
-      "country": "Россия"
-    },
-    {
-      "id": "sochi",
-      "name": "Сочи",
-      "lat": 43.6028,
-      "lon": 39.7342,
-      "country": "Россия"
-    },
-    {
-      "id": "simferopol",
-      "name": "Симферополь",
-      "lat": 44.9521,
-      "lon": 34.1024,
-      "country": "Россия"
-    },
-    {
-      "id": "surgut",
-      "name": "Сургут",
-      "lat": 61.254,
-      "lon": 73.3962,
-      "country": "Россия"
-    },
-    {
-      "id": "kyiv",
-      "name": "Киев",
-      "lat": 50.4501,
-      "lon": 30.5234,
-      "country": "Украина"
-    },
-    {
-      "id": "minsk",
-      "name": "Минск",
-      "lat": 53.9006,
-      "lon": 27.559,
-      "country": "Беларусь"
-    },
-    {
-      "id": "astana",
-      "name": "Астана",
-      "lat": 51.1605,
-      "lon": 71.4704,
-      "country": "Казахстан"
-    },
-    {
-      "id": "almaty",
-      "name": "Алматы",
-      "lat": 43.2567,
-      "lon": 76.9286,
-      "country": "Казахстан"
-    },
-    {
-      "id": "tashkent",
-      "name": "Ташкент",
-      "lat": 41.2995,
-      "lon": 69.2401,
-      "country": "Узбекистан"
-    },
-    {
-      "id": "baku",
-      "name": "Баку",
-      "lat": 40.4093,
-      "lon": 49.8671,
-      "country": "Азербайджан"
-    },
-    {
-      "id": "tbilisi",
-      "name": "Тбилиси",
-      "lat": 41.7151,
-      "lon": 44.8271,
-      "country": "Грузия"
-    },
-    {
-      "id": "yerevan",
-      "name": "Ереван",
-      "lat": 40.1792,
-      "lon": 44.4991,
-      "country": "Армения"
-    },
-    {
-      "id": "vilnius",
-      "name": "Вильнюс",
-      "lat": 54.6872,
-      "lon": 25.2797,
-      "country": "Литва"
-    },
-    {
-      "id": "riga",
-      "name": "Рига",
-      "lat": 56.9496,
-      "lon": 24.1052,
-      "country": "Латвия"
-    },
-    {
-      "id": "tallinn",
-      "name": "Таллин",
-      "lat": 59.437,
-      "lon": 24.7536,
-      "country": "Эстония"
-    },
-    {
-      "id": "warsaw",
-      "name": "Варшава",
-      "lat": 52.2297,
-      "lon": 21.0122,
-      "country": "Польша"
-    },
-    {
-      "id": "krakow",
-      "name": "Краков",
-      "lat": 50.0647,
-      "lon": 19.945,
-      "country": "Польша"
-    },
-    {
-      "id": "prague",
-      "name": "Прага",
-      "lat": 50.0755,
-      "lon": 14.4378,
-      "country": "Чехия"
-    },
-    {
-      "id": "bratislava",
-      "name": "Братислава",
-      "lat": 48.1486,
-      "lon": 17.1077,
-      "country": "Словакия"
-    },
-    {
-      "id": "budapest",
-      "name": "Будапешт",
-      "lat": 47.4979,
-      "lon": 19.0402,
-      "country": "Венгрия"
-    },
-    {
-      "id": "bucharest",
-      "name": "Бухарест",
-      "lat": 44.4268,
-      "lon": 26.1025,
-      "country": "Румыния"
-    },
-    {
-      "id": "sofia",
-      "name": "София",
-      "lat": 42.6977,
-      "lon": 23.3219,
-      "country": "Болгария"
-    },
-    {
-      "id": "belgrade",
-      "name": "Белград",
-      "lat": 44.7866,
-      "lon": 20.4489,
-      "country": "Сербия"
-    },
-    {
-      "id": "zagreb",
-      "name": "Загреб",
-      "lat": 45.815,
-      "lon": 15.9819,
-      "country": "Хорватия"
-    },
-    {
-      "id": "athens",
-      "name": "Афины",
-      "lat": 37.9838,
-      "lon": 23.7275,
-      "country": "Греция"
-    },
-    {
-      "id": "istanbul",
-      "name": "Стамбул",
-      "lat": 41.0082,
-      "lon": 28.9784,
-      "country": "Турция"
-    },
-    {
-      "id": "ankara",
-      "name": "Анкара",
-      "lat": 39.9334,
-      "lon": 32.8597,
-      "country": "Турция"
-    },
-    {
-      "id": "beijing",
-      "name": "Пекин",
-      "lat": 39.9042,
-      "lon": 116.4074,
-      "country": "Китай"
-    },
-    {
-      "id": "shanghai",
-      "name": "Шанхай",
-      "lat": 31.2304,
-      "lon": 121.4737,
-      "country": "Китай"
-    },
-    {
-      "id": "guangzhou",
-      "name": "Гуанчжоу",
-      "lat": 23.1291,
-      "lon": 113.2644,
-      "country": "Китай"
-    },
-    {
-      "id": "shenzhen",
-      "name": "Шэньчжэнь",
-      "lat": 22.5431,
-      "lon": 114.0579,
-      "country": "Китай"
-    },
-    {
-      "id": "chengdu",
-      "name": "Чэнду",
-      "lat": 30.5728,
-      "lon": 104.0668,
-      "country": "Китай"
-    },
-    {
-      "id": "chongqing",
-      "name": "Чунцин",
-      "lat": 29.563,
-      "lon": 106.5516,
-      "country": "Китай"
-    },
-    {
-      "id": "tianjin",
-      "name": "Тяньцзинь",
-      "lat": 39.1256,
-      "lon": 117.2156,
-      "country": "Китай"
-    },
-    {
-      "id": "wuhan",
-      "name": "Ухань",
-      "lat": 30.5928,
-      "lon": 114.3055,
-      "country": "Китай"
-    },
-    {
-      "id": "xian",
-      "name": "Сиань",
-      "lat": 34.3416,
-      "lon": 108.9398,
-      "country": "Китай"
-    },
-    {
-      "id": "hangzhou",
-      "name": "Ханчжоу",
-      "lat": 30.2741,
-      "lon": 120.1551,
-      "country": "Китай"
-    },
-    {
-      "id": "nanjing",
-      "name": "Нанкин",
-      "lat": 32.0603,
-      "lon": 118.7969,
-      "country": "Китай"
-    },
-    {
-      "id": "hongkong",
-      "name": "Гонконг",
-      "lat": 22.3193,
-      "lon": 114.1694,
-      "country": "Китай"
-    },
-    {
-      "id": "tokyo",
-      "name": "Токио",
-      "lat": 35.6762,
-      "lon": 139.6503,
-      "country": "Япония"
-    },
-    {
-      "id": "osaka",
-      "name": "Осака",
-      "lat": 34.6937,
-      "lon": 135.5023,
-      "country": "Япония"
-    },
-    {
-      "id": "nagoya",
-      "name": "Нагоя",
-      "lat": 35.1815,
-      "lon": 136.9066,
-      "country": "Япония"
-    },
-    {
-      "id": "sapporo",
-      "name": "Саппоро",
-      "lat": 43.0618,
-      "lon": 141.3545,
-      "country": "Япония"
-    },
-    {
-      "id": "seoul",
-      "name": "Сеул",
-      "lat": 37.5665,
-      "lon": 126.978,
-      "country": "Южная Корея"
-    },
-    {
-      "id": "busan",
-      "name": "Пусан",
-      "lat": 35.1796,
-      "lon": 129.0756,
-      "country": "Южная Корея"
-    },
-    {
-      "id": "pyongyang",
-      "name": "Пхеньян",
-      "lat": 39.0392,
-      "lon": 125.7625,
-      "country": "КНДР"
-    },
-    {
-      "id": "delhi",
-      "name": "Дели",
-      "lat": 28.7041,
-      "lon": 77.1025,
-      "country": "Индия"
-    },
-    {
-      "id": "mumbai",
-      "name": "Мумбаи",
-      "lat": 19.076,
-      "lon": 72.8777,
-      "country": "Индия"
-    },
-    {
-      "id": "kolkata",
-      "name": "Калькутта",
-      "lat": 22.5726,
-      "lon": 88.3639,
-      "country": "Индия"
-    },
-    {
-      "id": "chennai",
-      "name": "Ченнаи",
-      "lat": 13.0827,
-      "lon": 80.2707,
-      "country": "Индия"
-    },
-    {
-      "id": "bengaluru",
-      "name": "Бангалор",
-      "lat": 12.9716,
-      "lon": 77.5946,
-      "country": "Индия"
-    },
-    {
-      "id": "hyderabad",
-      "name": "Хайдарабад",
-      "lat": 17.385,
-      "lon": 78.4867,
-      "country": "Индия"
-    },
-    {
-      "id": "karachi",
-      "name": "Карачи",
-      "lat": 24.8607,
-      "lon": 67.0011,
-      "country": "Пакистан"
-    },
-    {
-      "id": "lahore",
-      "name": "Лахор",
-      "lat": 31.5204,
-      "lon": 74.3587,
-      "country": "Пакистан"
-    },
-    {
-      "id": "dhaka",
-      "name": "Дакка",
-      "lat": 23.8103,
-      "lon": 90.4125,
-      "country": "Бангладеш"
-    },
-    {
-      "id": "bangkok",
-      "name": "Бангкок",
-      "lat": 13.7563,
-      "lon": 100.5018,
-      "country": "Таиланд"
-    },
-    {
-      "id": "ho_chi_minh",
-      "name": "Хошимин",
-      "lat": 10.8231,
-      "lon": 106.6297,
-      "country": "Вьетнам"
-    },
-    {
-      "id": "hanoi",
-      "name": "Ханой",
-      "lat": 21.0278,
-      "lon": 105.8342,
-      "country": "Вьетнам"
-    },
-    {
-      "id": "singapore",
-      "name": "Сингапур",
-      "lat": 1.3521,
-      "lon": 103.8198,
-      "country": "Сингапур"
-    },
-    {
-      "id": "kualalumpur",
-      "name": "Куала-Лумпур",
-      "lat": 3.139,
-      "lon": 101.6869,
-      "country": "Малайзия"
-    },
-    {
-      "id": "jakarta",
-      "name": "Джакарта",
-      "lat": -6.2088,
-      "lon": 106.8456,
-      "country": "Индонезия"
-    },
-    {
-      "id": "manila",
-      "name": "Манила",
-      "lat": 14.5995,
-      "lon": 120.9842,
-      "country": "Филиппины"
-    },
-    {
-      "id": "dubai",
-      "name": "Дубай",
-      "lat": 25.2048,
-      "lon": 55.2708,
-      "country": "ОАЭ"
-    },
-    {
-      "id": "abu_dhabi",
-      "name": "Абу-Даби",
-      "lat": 24.4539,
-      "lon": 54.3773,
-      "country": "ОАЭ"
-    },
-    {
-      "id": "doha",
-      "name": "Доха",
-      "lat": 25.2854,
-      "lon": 51.531,
-      "country": "Катар"
-    },
-    {
-      "id": "riyadh",
-      "name": "Эр-Рияд",
-      "lat": 24.7136,
-      "lon": 46.6753,
-      "country": "Саудовская Аравия"
-    },
-    {
-      "id": "tehran",
-      "name": "Тегеран",
-      "lat": 35.6892,
-      "lon": 51.389,
-      "country": "Иран"
-    },
-    {
-      "id": "baghdad",
-      "name": "Багдад",
-      "lat": 33.3152,
-      "lon": 44.3661,
-      "country": "Ирак"
-    },
-    {
-      "id": "jerusalem",
-      "name": "Иерусалим",
-      "lat": 31.7683,
-      "lon": 35.2137,
-      "country": "Израиль"
-    },
-    {
-      "id": "telaviv",
-      "name": "Тель-Авив",
-      "lat": 32.0853,
-      "lon": 34.7818,
-      "country": "Израиль"
-    },
-    {
-      "id": "london",
-      "name": "Лондон",
-      "lat": 51.5074,
-      "lon": -0.1278,
-      "country": "Великобритания"
-    },
-    {
-      "id": "manchester",
-      "name": "Манчестер",
-      "lat": 53.4808,
-      "lon": -2.2426,
-      "country": "Великобритания"
-    },
-    {
-      "id": "paris",
-      "name": "Париж",
-      "lat": 48.8566,
-      "lon": 2.3522,
-      "country": "Франция"
-    },
-    {
-      "id": "lyon",
-      "name": "Лион",
-      "lat": 45.764,
-      "lon": 4.8357,
-      "country": "Франция"
-    },
-    {
-      "id": "berlin",
-      "name": "Берлин",
-      "lat": 52.52,
-      "lon": 13.405,
-      "country": "Германия"
-    },
-    {
-      "id": "hamburg",
-      "name": "Гамбург",
-      "lat": 53.5511,
-      "lon": 9.9937,
-      "country": "Германия"
-    },
-    {
-      "id": "munich",
-      "name": "Мюнхен",
-      "lat": 48.1351,
-      "lon": 11.582,
-      "country": "Германия"
-    },
-    {
-      "id": "frankfurt",
-      "name": "Франкфурт",
-      "lat": 50.1109,
-      "lon": 8.6821,
-      "country": "Германия"
-    },
-    {
-      "id": "cologne",
-      "name": "Кёльн",
-      "lat": 50.9375,
-      "lon": 6.9603,
-      "country": "Германия"
-    },
-    {
-      "id": "madrid",
-      "name": "Мадрид",
-      "lat": 40.4168,
-      "lon": -3.7038,
-      "country": "Испания"
-    },
-    {
-      "id": "barcelona",
-      "name": "Барселона",
-      "lat": 41.3874,
-      "lon": 2.1686,
-      "country": "Испания"
-    },
-    {
-      "id": "valencia",
-      "name": "Валенсия",
-      "lat": 39.4699,
-      "lon": -0.3763,
-      "country": "Испания"
-    },
-    {
-      "id": "rome",
-      "name": "Рим",
-      "lat": 41.9028,
-      "lon": 12.4964,
-      "country": "Италия"
-    },
-    {
-      "id": "milan",
-      "name": "Милан",
-      "lat": 45.4642,
-      "lon": 9.19,
-      "country": "Италия"
-    },
-    {
-      "id": "naples",
-      "name": "Неаполь",
-      "lat": 40.8518,
-      "lon": 14.2681,
-      "country": "Италия"
-    },
-    {
-      "id": "venice",
-      "name": "Венеция",
-      "lat": 45.4408,
-      "lon": 12.3155,
-      "country": "Италия"
-    },
-    {
-      "id": "vienna",
-      "name": "Вена",
-      "lat": 48.2082,
-      "lon": 16.3738,
-      "country": "Австрия"
-    },
-    {
-      "id": "amsterdam",
-      "name": "Амстердам",
-      "lat": 52.3676,
-      "lon": 4.9041,
-      "country": "Нидерланды"
-    },
-    {
-      "id": "brussels",
-      "name": "Брюссель",
-      "lat": 50.8503,
-      "lon": 4.3517,
-      "country": "Бельгия"
-    },
-    {
-      "id": "zurich",
-      "name": "Цюрих",
-      "lat": 47.3769,
-      "lon": 8.5417,
-      "country": "Швейцария"
-    },
-    {
-      "id": "geneva",
-      "name": "Женева",
-      "lat": 46.2044,
-      "lon": 6.1432,
-      "country": "Швейцария"
-    },
-    {
-      "id": "stockholm",
-      "name": "Стокгольм",
-      "lat": 59.3293,
-      "lon": 18.0686,
-      "country": "Швеция"
-    },
-    {
-      "id": "oslo",
-      "name": "Осло",
-      "lat": 59.9139,
-      "lon": 10.7522,
-      "country": "Норвегия"
-    },
-    {
-      "id": "copenhagen",
-      "name": "Копенгаген",
-      "lat": 55.6761,
-      "lon": 12.5683,
-      "country": "Дания"
-    },
-    {
-      "id": "helsinki",
-      "name": "Хельсинки",
-      "lat": 60.1699,
-      "lon": 24.9384,
-      "country": "Финляндия"
-    },
-    {
-      "id": "reykjavik",
-      "name": "Рейкьявик",
-      "lat": 64.1466,
-      "lon": -21.9426,
-      "country": "Исландия"
-    },
-    {
-      "id": "dublin",
-      "name": "Дублин",
-      "lat": 53.3498,
-      "lon": -6.2603,
-      "country": "Ирландия"
-    },
-    {
-      "id": "lisbon",
-      "name": "Лиссабон",
-      "lat": 38.7223,
-      "lon": -9.1393,
-      "country": "Португалия"
-    },
-    {
-      "id": "newyork",
-      "name": "Нью-Йорк",
-      "lat": 40.7128,
-      "lon": -74.006,
-      "country": "США"
-    },
-    {
-      "id": "losangeles",
-      "name": "Лос-Анджелес",
-      "lat": 34.0522,
-      "lon": -118.2437,
-      "country": "США"
-    },
-    {
-      "id": "chicago",
-      "name": "Чикаго",
-      "lat": 41.8781,
-      "lon": -87.6298,
-      "country": "США"
-    },
-    {
-      "id": "houston",
-      "name": "Хьюстон",
-      "lat": 29.7604,
-      "lon": -95.3698,
-      "country": "США"
-    },
-    {
-      "id": "phoenix",
-      "name": "Финикс",
-      "lat": 33.4484,
-      "lon": -112.074,
-      "country": "США"
-    },
-    {
-      "id": "philadelphia",
-      "name": "Филадельфия",
-      "lat": 39.9526,
-      "lon": -75.1652,
-      "country": "США"
-    },
-    {
-      "id": "sanantonio",
-      "name": "Сан-Антонио",
-      "lat": 29.4241,
-      "lon": -98.4936,
-      "country": "США"
-    },
-    {
-      "id": "sandiego",
-      "name": "Сан-Диего",
-      "lat": 32.7157,
-      "lon": -117.1611,
-      "country": "США"
-    },
-    {
-      "id": "dallas",
-      "name": "Даллас",
-      "lat": 32.7767,
-      "lon": -96.797,
-      "country": "США"
-    },
-    {
-      "id": "sanfrancisco",
-      "name": "Сан-Франциско",
-      "lat": 37.7749,
-      "lon": -122.4194,
-      "country": "США"
-    },
-    {
-      "id": "seattle",
-      "name": "Сиэтл",
-      "lat": 47.6062,
-      "lon": -122.3321,
-      "country": "США"
-    },
-    {
-      "id": "miami",
-      "name": "Майами",
-      "lat": 25.7617,
-      "lon": -80.1918,
-      "country": "США"
-    },
-    {
-      "id": "boston",
-      "name": "Бостон",
-      "lat": 42.3601,
-      "lon": -71.0589,
-      "country": "США"
-    },
-    {
-      "id": "washington",
-      "name": "Вашингтон",
-      "lat": 38.9072,
-      "lon": -77.0369,
-      "country": "США"
-    },
-    {
-      "id": "atlanta",
-      "name": "Атланта",
-      "lat": 33.749,
-      "lon": -84.388,
-      "country": "США"
-    },
-    {
-      "id": "lasvegas",
-      "name": "Лас-Вегас",
-      "lat": 36.1699,
-      "lon": -115.1398,
-      "country": "США"
-    },
-    {
-      "id": "denver",
-      "name": "Денвер",
-      "lat": 39.7392,
-      "lon": -104.9903,
-      "country": "США"
-    },
-    {
-      "id": "toronto",
-      "name": "Торонто",
-      "lat": 43.6532,
-      "lon": -79.3832,
-      "country": "Канада"
-    },
-    {
-      "id": "montreal",
-      "name": "Монреаль",
-      "lat": 45.5017,
-      "lon": -73.5673,
-      "country": "Канада"
-    },
-    {
-      "id": "vancouver",
-      "name": "Ванкувер",
-      "lat": 49.2827,
-      "lon": -123.1207,
-      "country": "Канада"
-    },
-    {
-      "id": "ottawa",
-      "name": "Оттава",
-      "lat": 45.4215,
-      "lon": -75.6972,
-      "country": "Канада"
-    },
-    {
-      "id": "mexico",
-      "name": "Мехико",
-      "lat": 19.4326,
-      "lon": -99.1332,
-      "country": "Мексика"
-    },
-    {
-      "id": "guadalajara",
-      "name": "Гвадалахара",
-      "lat": 20.6597,
-      "lon": -103.3496,
-      "country": "Мексика"
-    },
-    {
-      "id": "monterrey",
-      "name": "Монтеррей",
-      "lat": 25.6866,
-      "lon": -100.3161,
-      "country": "Мексика"
-    },
-    {
-      "id": "havana",
-      "name": "Гавана",
-      "lat": 23.1136,
-      "lon": -82.3666,
-      "country": "Куба"
-    },
-    {
-      "id": "kingston",
-      "name": "Кингстон",
-      "lat": 17.9712,
-      "lon": -76.7928,
-      "country": "Ямайка"
-    },
-    {
-      "id": "portauprince",
-      "name": "Порт-о-Пренс",
-      "lat": 18.5944,
-      "lon": -72.3074,
-      "country": "Гаити"
-    },
-    {
-      "id": "santodomingo",
-      "name": "Санто-Доминго",
-      "lat": 18.4861,
-      "lon": -69.9312,
-      "country": "Доминикана"
-    },
-    {
-      "id": "bogota",
-      "name": "Богота",
-      "lat": 4.711,
-      "lon": -74.0721,
-      "country": "Колумбия"
-    },
-    {
-      "id": "medellin",
-      "name": "Медельин",
-      "lat": 6.2476,
-      "lon": -75.5658,
-      "country": "Колумбия"
-    },
-    {
-      "id": "caracas",
-      "name": "Каракас",
-      "lat": 10.4806,
-      "lon": -66.9036,
-      "country": "Венесуэла"
-    },
-    {
-      "id": "lima",
-      "name": "Лима",
-      "lat": -12.0464,
-      "lon": -77.0428,
-      "country": "Перу"
-    },
-    {
-      "id": "quito",
-      "name": "Кито",
-      "lat": -0.1807,
-      "lon": -78.4678,
-      "country": "Эквадор"
-    },
-    {
-      "id": "santiago",
-      "name": "Сантьяго",
-      "lat": -33.4489,
-      "lon": -70.6693,
-      "country": "Чили"
-    },
-    {
-      "id": "buenosaires",
-      "name": "Буэнос-Айрес",
-      "lat": -34.6037,
-      "lon": -58.3816,
-      "country": "Аргентина"
-    },
-    {
-      "id": "cordoba",
-      "name": "Кордова",
-      "lat": -31.4201,
-      "lon": -64.1888,
-      "country": "Аргентина"
-    },
-    {
-      "id": "montevideo",
-      "name": "Монтевидео",
-      "lat": -34.9011,
-      "lon": -56.1645,
-      "country": "Уругвай"
-    },
-    {
-      "id": "sao_paulo",
-      "name": "Сан-Паулу",
-      "lat": -23.5505,
-      "lon": -46.6333,
-      "country": "Бразилия"
-    },
-    {
-      "id": "rio",
-      "name": "Рио-де-Жанейро",
-      "lat": -22.9068,
-      "lon": -43.1729,
-      "country": "Бразилия"
-    },
-    {
-      "id": "brasilia",
-      "name": "Бразилиа",
-      "lat": -15.8267,
-      "lon": -47.9218,
-      "country": "Бразилия"
-    },
-    {
-      "id": "salvador",
-      "name": "Салвадор",
-      "lat": -12.9777,
-      "lon": -38.5016,
-      "country": "Бразилия"
-    },
-    {
-      "id": "fortaleza",
-      "name": "Форталеза",
-      "lat": -3.7172,
-      "lon": -38.5433,
-      "country": "Бразилия"
-    },
-    {
-      "id": "recife",
-      "name": "Ресифи",
-      "lat": -8.0476,
-      "lon": -34.877,
-      "country": "Бразилия"
-    },
-    {
-      "id": "belohorizonte",
-      "name": "Белу-Оризонти",
-      "lat": -19.9167,
-      "lon": -43.9345,
-      "country": "Бразилия"
-    },
-    {
-      "id": "cairo",
-      "name": "Каир",
-      "lat": 30.0444,
-      "lon": 31.2357,
-      "country": "Египет"
-    },
-    {
-      "id": "alexandria",
-      "name": "Александрия",
-      "lat": 31.2001,
-      "lon": 29.9187,
-      "country": "Египет"
-    },
-    {
-      "id": "lagos",
-      "name": "Лагос",
-      "lat": 6.5244,
-      "lon": 3.3792,
-      "country": "Нигерия"
-    },
-    {
-      "id": "kinshasa",
-      "name": "Киншаса",
-      "lat": -4.4419,
-      "lon": 15.2663,
-      "country": "ДР Конго"
-    },
-    {
-      "id": "nairobi",
-      "name": "Найроби",
-      "lat": -1.2921,
-      "lon": 36.8219,
-      "country": "Кения"
-    },
-    {
-      "id": "addisababa",
-      "name": "Аддис-Абеба",
-      "lat": 8.9806,
-      "lon": 38.7578,
-      "country": "Эфиопия"
-    },
-    {
-      "id": "casablanca",
-      "name": "Касабланка",
-      "lat": 33.5731,
-      "lon": -7.5898,
-      "country": "Марокко"
-    },
-    {
-      "id": "tunis",
-      "name": "Тунис",
-      "lat": 36.8065,
-      "lon": 10.1815,
-      "country": "Тунис"
-    },
-    {
-      "id": "algiers",
-      "name": "Алжир",
-      "lat": 36.7538,
-      "lon": 3.0588,
-      "country": "Алжир"
-    },
-    {
-      "id": "accra",
-      "name": "Аккра",
-      "lat": 5.6037,
-      "lon": -0.187,
-      "country": "Гана"
-    },
-    {
-      "id": "dakar",
-      "name": "Дакар",
-      "lat": 14.7167,
-      "lon": -17.4677,
-      "country": "Сенегал"
-    },
-    {
-      "id": "capedtown",
-      "name": "Кейптаун",
-      "lat": -33.9249,
-      "lon": 18.4241,
-      "country": "ЮАР"
-    },
-    {
-      "id": "johannesburg",
-      "name": "Йоханнесбург",
-      "lat": -26.2041,
-      "lon": 28.0473,
-      "country": "ЮАР"
-    },
-    {
-      "id": "durban",
-      "name": "Дурбан",
-      "lat": -29.8587,
-      "lon": 31.0218,
-      "country": "ЮАР"
-    },
-    {
-      "id": "pretoria",
-      "name": "Претория",
-      "lat": -25.7479,
-      "lon": 28.2293,
-      "country": "ЮАР"
-    },
-    {
-      "id": "sydney",
-      "name": "Сидней",
-      "lat": -33.8688,
-      "lon": 151.2093,
-      "country": "Австралия"
-    },
-    {
-      "id": "melbourne",
-      "name": "Мельбурн",
-      "lat": -37.8136,
-      "lon": 144.9631,
-      "country": "Австралия"
-    },
-    {
-      "id": "brisbane",
-      "name": "Брисбен",
-      "lat": -27.4698,
-      "lon": 153.0251,
-      "country": "Австралия"
-    },
-    {
-      "id": "perth",
-      "name": "Перт",
-      "lat": -31.9505,
-      "lon": 115.8605,
-      "country": "Австралия"
-    },
-    {
-      "id": "adelaide",
-      "name": "Аделаида",
-      "lat": -34.9285,
-      "lon": 138.6007,
-      "country": "Австралия"
-    },
-    {
-      "id": "auckland",
-      "name": "Окленд",
-      "lat": -36.8485,
-      "lon": 174.7633,
-      "country": "Новая Зеландия"
-    },
-    {
-      "id": "wellington",
-      "name": "Веллингтон",
-      "lat": -41.2865,
-      "lon": 174.7762,
-      "country": "Новая Зеландия"
-    },
-    {
-      "id": "honolulu",
-      "name": "Гонолулу",
-      "lat": 21.3069,
-      "lon": -157.8583,
-      "country": "США"
-    },
-    {
-      "id": "anchorage",
-      "name": "Анкоридж",
-      "lat": 61.2181,
-      "lon": -149.9003,
-      "country": "США"
-    }
+    {"id":"moscow","name":"Москва","lat":55.7558,"lon":37.6173,"country":"Россия"},
+    {"id":"spb","name":"Санкт-Петербург","lat":59.9343,"lon":30.3351,"country":"Россия"},
+    {"id":"novosibirsk","name":"Новосибирск","lat":55.0084,"lon":82.9357,"country":"Россия"},
+    {"id":"ekaterinburg","name":"Екатеринбург","lat":56.8389,"lon":60.6057,"country":"Россия"},
+    {"id":"kazan","name":"Казань","lat":55.7558,"lon":49.1222,"country":"Россия"},
+    {"id":"nizhny","name":"Нижний Новгород","lat":56.2965,"lon":43.9361,"country":"Россия"},
+    {"id":"chelyabinsk","name":"Челябинск","lat":55.1644,"lon":61.4368,"country":"Россия"},
+    {"id":"omsk","name":"Омск","lat":54.9885,"lon":73.3242,"country":"Россия"},
+    {"id":"samara","name":"Самара","lat":53.1959,"lon":50.1002,"country":"Россия"},
+    {"id":"rostov","name":"Ростов-на-Дону","lat":47.2357,"lon":39.7015,"country":"Россия"},
+    {"id":"ufa","name":"Уфа","lat":54.7388,"lon":55.9721,"country":"Россия"},
+    {"id":"krasnoyarsk","name":"Красноярск","lat":56.0153,"lon":92.8932,"country":"Россия"},
+    {"id":"voronezh","name":"Воронеж","lat":51.6606,"lon":39.2003,"country":"Россия"},
+    {"id":"perm","name":"Пермь","lat":58.0105,"lon":56.2502,"country":"Россия"},
+    {"id":"volgograd","name":"Волгоград","lat":48.708,"lon":44.5133,"country":"Россия"},
+    {"id":"krasnodar","name":"Краснодар","lat":45.0355,"lon":38.9753,"country":"Россия"},
+    {"id":"saratov","name":"Саратов","lat":51.5923,"lon":45.9605,"country":"Россия"},
+    {"id":"tyumen","name":"Тюмень","lat":57.1522,"lon":65.5272,"country":"Россия"},
+    {"id":"tolyatti","name":"Тольятти","lat":53.5078,"lon":49.4204,"country":"Россия"},
+    {"id":"izhevsk","name":"Ижевск","lat":56.8527,"lon":53.2115,"country":"Россия"},
+    {"id":"barnaul","name":"Барнаул","lat":53.3548,"lon":83.7698,"country":"Россия"},
+    {"id":"ulyanovsk","name":"Ульяновск","lat":54.3142,"lon":48.4031,"country":"Россия"},
+    {"id":"irkutsk","name":"Иркутск","lat":52.287,"lon":104.2807,"country":"Россия"},
+    {"id":"khabarovsk","name":"Хабаровск","lat":48.4802,"lon":135.084,"country":"Россия"},
+    {"id":"vladivostok","name":"Владивосток","lat":43.1155,"lon":131.8855,"country":"Россия"},
+    {"id":"yakutsk","name":"Якутск","lat":62.0273,"lon":129.7322,"country":"Россия"},
+    {"id":"murmansk","name":"Мурманск","lat":68.9585,"lon":33.0827,"country":"Россия"},
+    {"id":"arkhangelsk","name":"Архангельск","lat":64.5393,"lon":40.5172,"country":"Россия"},
+    {"id":"kaliningrad","name":"Калининград","lat":54.7104,"lon":20.4522,"country":"Россия"},
+    {"id":"sochi","name":"Сочи","lat":43.6028,"lon":39.7342,"country":"Россия"},
+    {"id":"simferopol","name":"Симферополь","lat":44.9521,"lon":34.1024,"country":"Россия"},
+    {"id":"surgut","name":"Сургут","lat":61.254,"lon":73.3962,"country":"Россия"},
+    {"id":"kyiv","name":"Киев","lat":50.4501,"lon":30.5234,"country":"Украина"},
+    {"id":"minsk","name":"Минск","lat":53.9006,"lon":27.559,"country":"Беларусь"},
+    {"id":"astana","name":"Астана","lat":51.1605,"lon":71.4704,"country":"Казахстан"},
+    {"id":"almaty","name":"Алматы","lat":43.2567,"lon":76.9286,"country":"Казахстан"},
+    {"id":"tashkent","name":"Ташкент","lat":41.2995,"lon":69.2401,"country":"Узбекистан"},
+    {"id":"baku","name":"Баку","lat":40.4093,"lon":49.8671,"country":"Азербайджан"},
+    {"id":"tbilisi","name":"Тбилиси","lat":41.7151,"lon":44.8271,"country":"Грузия"},
+    {"id":"yerevan","name":"Ереван","lat":40.1792,"lon":44.4991,"country":"Армения"},
+    {"id":"vilnius","name":"Вильнюс","lat":54.6872,"lon":25.2797,"country":"Литва"},
+    {"id":"riga","name":"Рига","lat":56.9496,"lon":24.1052,"country":"Латвия"},
+    {"id":"tallinn","name":"Таллин","lat":59.437,"lon":24.7536,"country":"Эстония"},
+    {"id":"warsaw","name":"Варшава","lat":52.2297,"lon":21.0122,"country":"Польша"},
+    {"id":"krakow","name":"Краков","lat":50.0647,"lon":19.945,"country":"Польша"},
+    {"id":"prague","name":"Прага","lat":50.0755,"lon":14.4378,"country":"Чехия"},
+    {"id":"bratislava","name":"Братислава","lat":48.1486,"lon":17.1077,"country":"Словакия"},
+    {"id":"budapest","name":"Будапешт","lat":47.4979,"lon":19.0402,"country":"Венгрия"},
+    {"id":"bucharest","name":"Бухарест","lat":44.4268,"lon":26.1025,"country":"Румыния"},
+    {"id":"sofia","name":"София","lat":42.6977,"lon":23.3219,"country":"Болгария"},
+    {"id":"belgrade","name":"Белград","lat":44.7866,"lon":20.4489,"country":"Сербия"},
+    {"id":"zagreb","name":"Загреб","lat":45.815,"lon":15.9819,"country":"Хорватия"},
+    {"id":"athens","name":"Афины","lat":37.9838,"lon":23.7275,"country":"Греция"},
+    {"id":"istanbul","name":"Стамбул","lat":41.0082,"lon":28.9784,"country":"Турция"},
+    {"id":"ankara","name":"Анкара","lat":39.9334,"lon":32.8597,"country":"Турция"},
+    {"id":"beijing","name":"Пекин","lat":39.9042,"lon":116.4074,"country":"Китай"},
+    {"id":"shanghai","name":"Шанхай","lat":31.2304,"lon":121.4737,"country":"Китай"},
+    {"id":"guangzhou","name":"Гуанчжоу","lat":23.1291,"lon":113.2644,"country":"Китай"},
+    {"id":"shenzhen","name":"Шэньчжэнь","lat":22.5431,"lon":114.0579,"country":"Китай"},
+    {"id":"chengdu","name":"Чэнду","lat":30.5728,"lon":104.0668,"country":"Китай"},
+    {"id":"chongqing","name":"Чунцин","lat":29.563,"lon":106.5516,"country":"Китай"},
+    {"id":"tianjin","name":"Тяньцзинь","lat":39.1256,"lon":117.2156,"country":"Китай"},
+    {"id":"wuhan","name":"Ухань","lat":30.5928,"lon":114.3055,"country":"Китай"},
+    {"id":"xian","name":"Сиань","lat":34.3416,"lon":108.9398,"country":"Китай"},
+    {"id":"hangzhou","name":"Ханчжоу","lat":30.2741,"lon":120.1551,"country":"Китай"},
+    {"id":"nanjing","name":"Нанкин","lat":32.0603,"lon":118.7969,"country":"Китай"},
+    {"id":"hongkong","name":"Гонконг","lat":22.3193,"lon":114.1694,"country":"Китай"},
+    {"id":"tokyo","name":"Токио","lat":35.6762,"lon":139.6503,"country":"Япония"},
+    {"id":"osaka","name":"Осака","lat":34.6937,"lon":135.5023,"country":"Япония"},
+    {"id":"nagoya","name":"Нагоя","lat":35.1815,"lon":136.9066,"country":"Япония"},
+    {"id":"sapporo","name":"Саппоро","lat":43.0618,"lon":141.3545,"country":"Япония"},
+    {"id":"seoul","name":"Сеул","lat":37.5665,"lon":126.978,"country":"Южная Корея"},
+    {"id":"busan","name":"Пусан","lat":35.1796,"lon":129.0756,"country":"Южная Корея"},
+    {"id":"pyongyang","name":"Пхеньян","lat":39.0392,"lon":125.7625,"country":"КНДР"},
+    {"id":"delhi","name":"Дели","lat":28.7041,"lon":77.1025,"country":"Индия"},
+    {"id":"mumbai","name":"Мумбаи","lat":19.076,"lon":72.8777,"country":"Индия"},
+    {"id":"kolkata","name":"Калькутта","lat":22.5726,"lon":88.3639,"country":"Индия"},
+    {"id":"chennai","name":"Ченнаи","lat":13.0827,"lon":80.2707,"country":"Индия"},
+    {"id":"bengaluru","name":"Бангалор","lat":12.9716,"lon":77.5946,"country":"Индия"},
+    {"id":"hyderabad","name":"Хайдарабад","lat":17.385,"lon":78.4867,"country":"Индия"},
+    {"id":"karachi","name":"Карачи","lat":24.8607,"lon":67.0011,"country":"Пакистан"},
+    {"id":"lahore","name":"Лахор","lat":31.5204,"lon":74.3587,"country":"Пакистан"},
+    {"id":"dhaka","name":"Дакка","lat":23.8103,"lon":90.4125,"country":"Бангладеш"},
+    {"id":"bangkok","name":"Бангкок","lat":13.7563,"lon":100.5018,"country":"Таиланд"},
+    {"id":"ho_chi_minh","name":"Хошимин","lat":10.8231,"lon":106.6297,"country":"Вьетнам"},
+    {"id":"hanoi","name":"Ханой","lat":21.0278,"lon":105.8342,"country":"Вьетнам"},
+    {"id":"singapore","name":"Сингапур","lat":1.3521,"lon":103.8198,"country":"Сингапур"},
+    {"id":"kualalumpur","name":"Куала-Лумпур","lat":3.139,"lon":101.6869,"country":"Малайзия"},
+    {"id":"jakarta","name":"Джакарта","lat":-6.2088,"lon":106.8456,"country":"Индонезия"},
+    {"id":"manila","name":"Манила","lat":14.5995,"lon":120.9842,"country":"Филиппины"},
+    {"id":"dubai","name":"Дубай","lat":25.2048,"lon":55.2708,"country":"ОАЭ"},
+    {"id":"abu_dhabi","name":"Абу-Даби","lat":24.4539,"lon":54.3773,"country":"ОАЭ"},
+    {"id":"doha","name":"Доха","lat":25.2854,"lon":51.531,"country":"Катар"},
+    {"id":"riyadh","name":"Эр-Рияд","lat":24.7136,"lon":46.6753,"country":"Саудовская Аравия"},
+    {"id":"tehran","name":"Тегеран","lat":35.6892,"lon":51.389,"country":"Иран"},
+    {"id":"baghdad","name":"Багдад","lat":33.3152,"lon":44.3661,"country":"Ирак"},
+    {"id":"jerusalem","name":"Иерусалим","lat":31.7683,"lon":35.2137,"country":"Израиль"},
+    {"id":"telaviv","name":"Тель-Авив","lat":32.0853,"lon":34.7818,"country":"Израиль"},
+    {"id":"london","name":"Лондон","lat":51.5074,"lon":-0.1278,"country":"Великобритания"},
+    {"id":"manchester","name":"Манчестер","lat":53.4808,"lon":-2.2426,"country":"Великобритания"},
+    {"id":"paris","name":"Париж","lat":48.8566,"lon":2.3522,"country":"Франция"},
+    {"id":"lyon","name":"Лион","lat":45.764,"lon":4.8357,"country":"Франция"},
+    {"id":"berlin","name":"Берлин","lat":52.52,"lon":13.405,"country":"Германия"},
+    {"id":"hamburg","name":"Гамбург","lat":53.5511,"lon":9.9937,"country":"Германия"},
+    {"id":"munich","name":"Мюнхен","lat":48.1351,"lon":11.582,"country":"Германия"},
+    {"id":"frankfurt","name":"Франкфурт","lat":50.1109,"lon":8.6821,"country":"Германия"},
+    {"id":"cologne","name":"Кёльн","lat":50.9375,"lon":6.9603,"country":"Германия"},
+    {"id":"madrid","name":"Мадрид","lat":40.4168,"lon":-3.7038,"country":"Испания"},
+    {"id":"barcelona","name":"Барселона","lat":41.3874,"lon":2.1686,"country":"Испания"},
+    {"id":"valencia","name":"Валенсия","lat":39.4699,"lon":-0.3763,"country":"Испания"},
+    {"id":"rome","name":"Рим","lat":41.9028,"lon":12.4964,"country":"Италия"},
+    {"id":"milan","name":"Милан","lat":45.4642,"lon":9.19,"country":"Италия"},
+    {"id":"naples","name":"Неаполь","lat":40.8518,"lon":14.2681,"country":"Италия"},
+    {"id":"venice","name":"Венеция","lat":45.4408,"lon":12.3155,"country":"Италия"},
+    {"id":"vienna","name":"Вена","lat":48.2082,"lon":16.3738,"country":"Австрия"},
+    {"id":"amsterdam","name":"Амстердам","lat":52.3676,"lon":4.9041,"country":"Нидерланды"},
+    {"id":"brussels","name":"Брюссель","lat":50.8503,"lon":4.3517,"country":"Бельгия"},
+    {"id":"zurich","name":"Цюрих","lat":47.3769,"lon":8.5417,"country":"Швейцария"},
+    {"id":"geneva","name":"Женева","lat":46.2044,"lon":6.1432,"country":"Швейцария"},
+    {"id":"stockholm","name":"Стокгольм","lat":59.3293,"lon":18.0686,"country":"Швеция"},
+    {"id":"oslo","name":"Осло","lat":59.9139,"lon":10.7522,"country":"Норвегия"},
+    {"id":"copenhagen","name":"Копенгаген","lat":55.6761,"lon":12.5683,"country":"Дания"},
+    {"id":"helsinki","name":"Хельсинки","lat":60.1699,"lon":24.9384,"country":"Финляндия"},
+    {"id":"reykjavik","name":"Рейкьявик","lat":64.1466,"lon":-21.9426,"country":"Исландия"},
+    {"id":"dublin","name":"Дублин","lat":53.3498,"lon":-6.2603,"country":"Ирландия"},
+    {"id":"lisbon","name":"Лиссабон","lat":38.7223,"lon":-9.1393,"country":"Португалия"},
+    {"id":"newyork","name":"Нью-Йорк","lat":40.7128,"lon":-74.006,"country":"США"},
+    {"id":"losangeles","name":"Лос-Анджелес","lat":34.0522,"lon":-118.2437,"country":"США"},
+    {"id":"chicago","name":"Чикаго","lat":41.8781,"lon":-87.6298,"country":"США"},
+    {"id":"houston","name":"Хьюстон","lat":29.7604,"lon":-95.3698,"country":"США"},
+    {"id":"phoenix","name":"Финикс","lat":33.4484,"lon":-112.074,"country":"США"},
+    {"id":"philadelphia","name":"Филадельфия","lat":39.9526,"lon":-75.1652,"country":"США"},
+    {"id":"sanantonio","name":"Сан-Антонио","lat":29.4241,"lon":-98.4936,"country":"США"},
+    {"id":"sandiego","name":"Сан-Диего","lat":32.7157,"lon":-117.1611,"country":"США"},
+    {"id":"dallas","name":"Даллас","lat":32.7767,"lon":-96.797,"country":"США"},
+    {"id":"sanfrancisco","name":"Сан-Франциско","lat":37.7749,"lon":-122.4194,"country":"США"},
+    {"id":"seattle","name":"Сиэтл","lat":47.6062,"lon":-122.3321,"country":"США"},
+    {"id":"miami","name":"Майами","lat":25.7617,"lon":-80.1918,"country":"США"},
+    {"id":"boston","name":"Бостон","lat":42.3601,"lon":-71.0589,"country":"США"},
+    {"id":"washington","name":"Вашингтон","lat":38.9072,"lon":-77.0369,"country":"США"},
+    {"id":"atlanta","name":"Атланта","lat":33.749,"lon":-84.388,"country":"США"},
+    {"id":"lasvegas","name":"Лас-Вегас","lat":36.1699,"lon":-115.1398,"country":"США"},
+    {"id":"denver","name":"Денвер","lat":39.7392,"lon":-104.9903,"country":"США"},
+    {"id":"toronto","name":"Торонто","lat":43.6532,"lon":-79.3832,"country":"Канада"},
+    {"id":"montreal","name":"Монреаль","lat":45.5017,"lon":-73.5673,"country":"Канада"},
+    {"id":"vancouver","name":"Ванкувер","lat":49.2827,"lon":-123.1207,"country":"Канада"},
+    {"id":"ottawa","name":"Оттава","lat":45.4215,"lon":-75.6972,"country":"Канада"},
+    {"id":"mexico","name":"Мехико","lat":19.4326,"lon":-99.1332,"country":"Мексика"},
+    {"id":"guadalajara","name":"Гвадалахара","lat":20.6597,"lon":-103.3496,"country":"Мексика"},
+    {"id":"monterrey","name":"Монтеррей","lat":25.6866,"lon":-100.3161,"country":"Мексика"},
+    {"id":"havana","name":"Гавана","lat":23.1136,"lon":-82.3666,"country":"Куба"},
+    {"id":"kingston","name":"Кингстон","lat":17.9712,"lon":-76.7928,"country":"Ямайка"},
+    {"id":"portauprince","name":"Порт-о-Пренс","lat":18.5944,"lon":-72.3074,"country":"Гаити"},
+    {"id":"santodomingo","name":"Санто-Доминго","lat":18.4861,"lon":-69.9312,"country":"Доминикана"},
+    {"id":"bogota","name":"Богота","lat":4.711,"lon":-74.0721,"country":"Колумбия"},
+    {"id":"medellin","name":"Медельин","lat":6.2476,"lon":-75.5658,"country":"Колумбия"},
+    {"id":"caracas","name":"Каракас","lat":10.4806,"lon":-66.9036,"country":"Венесуэла"},
+    {"id":"lima","name":"Лима","lat":-12.0464,"lon":-77.0428,"country":"Перу"},
+    {"id":"quito","name":"Кито","lat":-0.1807,"lon":-78.4678,"country":"Эквадор"},
+    {"id":"santiago","name":"Сантьяго","lat":-33.4489,"lon":-70.6693,"country":"Чили"},
+    {"id":"buenosaires","name":"Буэнос-Айрес","lat":-34.6037,"lon":-58.3816,"country":"Аргентина"},
+    {"id":"cordoba","name":"Кордова","lat":-31.4201,"lon":-64.1888,"country":"Аргентина"},
+    {"id":"montevideo","name":"Монтевидео","lat":-34.9011,"lon":-56.1645,"country":"Уругвай"},
+    {"id":"sao_paulo","name":"Сан-Паулу","lat":-23.5505,"lon":-46.6333,"country":"Бразилия"},
+    {"id":"rio","name":"Рио-де-Жанейро","lat":-22.9068,"lon":-43.1729,"country":"Бразилия"},
+    {"id":"brasilia","name":"Бразилиа","lat":-15.8267,"lon":-47.9218,"country":"Бразилия"},
+    {"id":"salvador","name":"Салвадор","lat":-12.9777,"lon":-38.5016,"country":"Бразилия"},
+    {"id":"fortaleza","name":"Форталеза","lat":-3.7172,"lon":-38.5433,"country":"Бразилия"},
+    {"id":"recife","name":"Ресифи","lat":-8.0476,"lon":-34.877,"country":"Бразилия"},
+    {"id":"belohorizonte","name":"Белу-Оризонти","lat":-19.9167,"lon":-43.9345,"country":"Бразилия"},
+    {"id":"cairo","name":"Каир","lat":30.0444,"lon":31.2357,"country":"Египет"},
+    {"id":"alexandria","name":"Александрия","lat":31.2001,"lon":29.9187,"country":"Египет"},
+    {"id":"lagos","name":"Лагос","lat":6.5244,"lon":3.3792,"country":"Нигерия"},
+    {"id":"kinshasa","name":"Киншаса","lat":-4.4419,"lon":15.2663,"country":"ДР Конго"},
+    {"id":"nairobi","name":"Найроби","lat":-1.2921,"lon":36.8219,"country":"Кения"},
+    {"id":"addisababa","name":"Аддис-Абеба","lat":8.9806,"lon":38.7578,"country":"Эфиопия"},
+    {"id":"casablanca","name":"Касабланка","lat":33.5731,"lon":-7.5898,"country":"Марокко"},
+    {"id":"tunis","name":"Тунис","lat":36.8065,"lon":10.1815,"country":"Тунис"},
+    {"id":"algiers","name":"Алжир","lat":36.7538,"lon":3.0588,"country":"Алжир"},
+    {"id":"accra","name":"Аккра","lat":5.6037,"lon":-0.187,"country":"Гана"},
+    {"id":"dakar","name":"Дакар","lat":14.7167,"lon":-17.4677,"country":"Сенегал"},
+    {"id":"capedtown","name":"Кейптаун","lat":-33.9249,"lon":18.4241,"country":"ЮАР"},
+    {"id":"johannesburg","name":"Йоханнесбург","lat":-26.2041,"lon":28.0473,"country":"ЮАР"},
+    {"id":"durban","name":"Дурбан","lat":-29.8587,"lon":31.0218,"country":"ЮАР"},
+    {"id":"pretoria","name":"Претория","lat":-25.7479,"lon":28.2293,"country":"ЮАР"},
+    {"id":"sydney","name":"Сидней","lat":-33.8688,"lon":151.2093,"country":"Австралия"},
+    {"id":"melbourne","name":"Мельбурн","lat":-37.8136,"lon":144.9631,"country":"Австралия"},
+    {"id":"brisbane","name":"Брисбен","lat":-27.4698,"lon":153.0251,"country":"Австралия"},
+    {"id":"perth","name":"Перт","lat":-31.9505,"lon":115.8605,"country":"Австралия"},
+    {"id":"adelaide","name":"Аделаида","lat":-34.9285,"lon":138.6007,"country":"Австралия"},
+    {"id":"auckland","name":"Окленд","lat":-36.8485,"lon":174.7633,"country":"Новая Зеландия"},
+    {"id":"wellington","name":"Веллингтон","lat":-41.2865,"lon":174.7762,"country":"Новая Зеландия"},
+    {"id":"honolulu","name":"Гонолулу","lat":21.3069,"lon":-157.8583,"country":"США"},
+    {"id":"anchorage","name":"Анкоридж","lat":61.2181,"lon":-149.9003,"country":"США"}
   ]
 }
