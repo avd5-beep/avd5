@@ -41,6 +41,12 @@
       "name": "Маршрут амурского тигра (смартфон)",
       "dir": "tigr-30_smart",
       "entry": "index.html"
+    },
+    {
+      "id": "ligrenok",
+      "name": "Лигренок — фото талисмана по городам мира",
+      "dir": "ligrenok",
+      "entry": "index.html"
     }
   ]
 }
