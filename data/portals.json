@@ -31,6 +31,12 @@
       "entry": "index.html"
     },
     {
+      "id": "brasilia",
+      "name": "Бразилиа — рост агломерации (смартфон)",
+      "dir": "brasilia",
+      "entry": "index.html"
+    },
+    {
       "id": "portal-piter-smart",
       "name": "Затопление Санкт-Петербурга (смартфон)",
       "dir": "portal-piter_smart",
@@ -46,12 +52,6 @@
       "id": "ligrenok",
       "name": "Лигренок — фото талисмана по городам мира",
       "dir": "ligrenok",
-      "entry": "index.html"
-    },
-    {
-      "id": "brasilia",
-      "name": "Бразилиа — рост агломерации (смартфон)",
-      "dir": "brasilia",
       "entry": "index.html"
     }
   ]
