@@ -29,6 +29,12 @@
       "name": "Искусственные острова Дубаи",
       "dir": "../dubai-portal_smart",
       "entry": "index.html"
+    },
+    {
+      "id": "brasilia",
+      "name": "Бразилиа — рост агломерации",
+      "dir": "../brasilia",
+      "entry": "index.html"
     }
   ]
 }
