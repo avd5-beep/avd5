@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Геопортал · Бразилиа (smart)</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; color:#eef3f9; }
+  #map { position:absolute; inset:0; }
+
+  /* ===== Мобильный сайдбар (~1/3 ширины, высота по шкале «год») ===== */
+  #panel {
+    position:absolute; top:0; left:0;
+    height:min(62vh, 58vh);
+    min-height:52vh;
+    max-height:calc(100vh - 16px);
+    width:clamp(220px, 36vw, 380px);
+    z-index:1000;
+    background:rgba(10,24,40,.94); border-right:1px solid rgba(120,170,220,.35);
+    backdrop-filter:blur(6px);
+    color:#eef4fb;
+    display:flex; flex-direction:column;
+    box-shadow:4px 0 20px rgba(0,0,0,.35);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  #panel h1 { margin:14px 14px 4px; font-size:18px; line-height:1.2; }
+  #panel .sub { margin:0 14px 10px; font-size:11px; color:#9fb6d0; }
+
+  /* Вкладки */
+  .tabs {
+    display:flex; gap:4px; margin:0 14px 10px; padding:3px;
+    background:rgba(255,255,255,.06); border-radius:10px;
+  }
+  .tab {
+    flex:1; padding:8px 4px; text-align:center; cursor:pointer;
+    font-size:11px; font-weight:700; color:#9fb6d0;
+    border-radius:8px; border:none; background:transparent;
+    transition:.15s; line-height:1.15;
+  }
+  .tab.active { background:#2c6ba3; color:#fff; }
+  .tab:hover:not(.active){ background:rgba(46,109,180,.25); color:#dbe9f7; }
+
+  .tabpane { display:none; padding:0 14px 16px; }
+  .tabpane.active { display:block; }
+
+  #panel h2 { margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0; }
+
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .step-label { font-size:12px; color:#b9cde4; min-width:0; }
+  .btn {
+    width:44px; height:44px; border:none; cursor:pointer; border-radius:10px;
+    font-size:24px; font-weight:700; color:#dff0ff; background:#1f4a75;
+    transition:.12s; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  }
+  .btn:hover:not(:disabled){ background:#2c6ba3; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn.neg{ background:#5a2a2a; }
+  .btn.neg:hover:not(:disabled){ background:#8a3d3d; }
+
+  #stepval { font-size:12px; color:#cfe3f7; flex:1; text-align:center; }
+  #yearval { font-size:24px; font-weight:800; color:#ffd47a; line-height:1.05; margin:6px 0; }
+  #yearval small{ font-size:12px; font-weight:500; color:#c8d8ea; }
+
+  .stat { margin-top:6px; }
+  .stat .lbl{ font-size:11px; color:#9fb6d0; }
+  .stat .val{ font-size:14px; font-weight:700; color:#eaf3ff; }
+  #popVal{ font-size:16px; font-weight:800; color:#8ce0b0; }
+  #eraVal{ font-size:13px; font-weight:600; color:#7fb3e0; }
+
+  input[type=range]{ width:100%; accent-color:#3a86c8; margin-top:2px; }
+  .range-wrap{ margin-top:8px; }
+
+  select {
+    width:100%; padding:8px; margin:2px 0 10px; border-radius:8px;
+    background:#173a5e; color:#eaf3ff; border:1px solid rgba(120,170,220,.4);
+    font-size:13px; -webkit-appearance:none; appearance:none;
+  }
+  select:focus { outline:none; border-color:#3a86c8; }
+
+  .legend { font-size:11px; color:#b1c4d9; margin-top:2px; }
+  .legend div{ display:flex; align-items:center; margin:4px 0; }
+  .legend span{ display:inline-block; width:13px; height:13px; vertical-align:-1px; margin-right:6px; border-radius:2px; flex:0 0 auto; }
+
+  .hint { font-size:10px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  .leaflet-attribution-flag { display:none !important; }
+
+  .landmark-label {
+    background:rgba(10,24,40,.85); color:#fff; font-size:11px; font-weight:600;
+    border:1px solid rgba(155,89,182,.6); border-radius:5px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+
+  .leaflet-control-zoom a { font-size:18px; line-height:30px; width:30px; height:30px; }
+
+  #geo-interest {
+    position:absolute; right:12px; bottom:44px; z-index:1000;
+    background:rgba(10,24,40,.92); border:1px solid rgba(120,170,220,.5);
+    color:#ffd47a; padding:6px 12px; border-radius:16px;
+    font-size:12px; font-weight:700; text-decoration:none;
+    box-shadow:0 2px 8px rgba(0,0,0,.4); cursor:pointer;
+    transition:.15s; white-space:nowrap;
+  }
+  #geo-interest:hover { background:#1f4a75; color:#fff; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Бразилиа</h1>
+  <p class="sub">Рост агломерации Бразилиа (1957 → 2026)</p>
+
+  <!-- Вкладки -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="time">Время</button>
+    <button class="tab" data-tab="layers">Слои</button>
+    <button class="tab" data-tab="legend">Легенда</button>
+  </div>
+
+  <!-- Вкладка 1: Управление временем -->
+  <div class="tabpane active" id="tab-time">
+    <h2>Управление временем</h2>
+    <div class="row">
+      <button class="btn neg" id="minus" title="Предыдущий год">−</button>
+      <span id="stepval">шаг</span>
+      <button class="btn" id="plus" title="Следующий год">+</button>
+    </div>
+
+    <h2>Период</h2>
+    <div id="yearval">2026</div>
+    <div class="stat"><div class="lbl">Население (оценка)</div><div class="val" id="popVal">2,8 млн</div></div>
+    <div class="stat"><div class="lbl">Этап</div><div class="val" id="eraVal">Современность</div></div>
+
+    <div class="range-wrap">
+      <label class="step-label">Год</label>
+      <input type="range" id="slider" min="0" max="6" value="6" step="1">
+    </div>
+
+    <div class="hint">«+» — следующий год, «−» — предыдущий. Новая часть города «включается» на карте в год её заселения.</div>
+  </div>
+
+  <!-- Вкладка 2: Управление слоями -->
+  <div class="tabpane" id="tab-layers">
+    <h2>Тематика</h2>
+    <select id="mode">
+      <option value="year">Год заселения</option>
+      <option value="density">Плотность населения (чел/км²)</option>
+      <option value="income">Средний доход (R$/мес)</option>
+    </select>
+    <div class="layers" id="layers">
+      <label><input type="checkbox" id="lg_landmarks"><span class="sw" style="background:#9b59b6"></span>Достопримечательности</label>
+    </div>
+  </div>
+
+  <!-- Вкладка 3: Легенда -->
+  <div class="tabpane" id="tab-legend">
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<a id="geo-interest" href="https://max.ru/id5404105079_gos20" target="_blank" rel="noopener">Это геоинтересно</a>
+
+<script src="vendor/leaflet.js"></script>
+<script src="brasilia-data.js"></script>
+<script>
+const B = window.BRASILIA;
+
+// Точные годы, для которых построена модель агломерации.
+const YEARS = B.ERAS.map(e => e.year);
+
+// Население (интерполяция) для произвольного года.
+function popForYear(year) {
+  const eras = B.ERAS;
+  if (year <= eras[0].year) return eras[0].pop;
+  if (year >= eras[eras.length-1].year) return eras[eras.length-1].pop;
+  for (let i = 0; i < eras.length-1; i++) {
+    if (year >= eras[i].year && year <= eras[i+1].year) {
+      const t = (year - eras[i].year) / (eras[i+1].year - eras[i].year);
+      return eras[i].pop + (eras[i+1].pop - eras[i].pop)*t;
+    }
+  }
+  return eras[eras.length-1].pop;
+}
+function eraFor(year) {
+  let best = B.ERAS[0];
+  for (const e of B.ERAS) {
+    if (Math.abs(e.year - year) < Math.abs(best.year - year)) best = e;
+  }
+  return best;
+}
+
+let currentYear = YEARS[YEARS.length - 1];
+let currentMode = 'year';
+
+// ---- Карта ----
+const map = L.map('map', { center:B.CENTER, zoom:12, zoomControl:false });
+
+const PROVIDERS = [
+  { name:'Esri спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri, Maxar, Earthstar Geographics'} },
+  { name:'Esri улицы', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri'} },
+  { name:'CARTO светлая', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'CARTO Voyager', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'} },
+  { name:'OpenTopoMap', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opts:{maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'} }
+];
+const baseLayers = {};
+let activeIdx = -1, errCount = 0;
+const st = document.createElement('div');
+st.style.cssText = 'position:absolute;bottom:12px;left:auto;right:12px;transform:none;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:12px;font-size:10px;color:#333;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+st.textContent = 'Фон: загрузка…';
+document.getElementById('map').appendChild(st);
+function status(t){ st.textContent = t; }
+
+function switchBase(i){
+  if (activeIdx >= 0){ const old = baseLayers[PROVIDERS[activeIdx].name]; if (old) map.removeLayer(old); }
+  activeIdx = i; errCount = 0;
+  baseLayers[PROVIDERS[i].name].addTo(map);
+  status('Фон: ' + PROVIDERS[i].name);
+}
+PROVIDERS.forEach((p, i)=>{
+  const tl = L.tileLayer(p.url, p.opts);
+  tl.on('tileerror', ()=>{ if (i === activeIdx){ errCount++; if (errCount >= 3 && !tl._sw){ tl._sw=true; const n=(i+1)%PROVIDERS.length; status('Фон: '+p.name+' — недоступен, переключаюсь…'); setTimeout(()=>{ switchBase(n); tl._sw=false; }, 400); } } });
+  tl.on('tileload', ()=>{ if (i === activeIdx) errCount = 0; });
+  baseLayers[p.name] = tl;
+});
+switchBase(0);
+L.control.zoom({ position:'topright' }).addTo(map);
+L.control.layers(baseLayers, null, { position:'topright' }).addTo(map);
+L.control.scale({ metric:true, imperial:false }).addTo(map);
+
+// ---- Слои (наши) ----
+const districtLayer = L.layerGroup();
+const landmarkLayer = L.layerGroup();
+districtLayer.addTo(map);
+landmarkLayer.addTo(map);
+
+// ---- Цветовая шкала по тематике ----
+function colorFor(d, mode){
+  if (mode === 'year') return d.color;
+  if (mode === 'density'){
+    // 600 .. 3400 чел/км² -> зелёный..красный
+    const v = d.density;
+    return v < 900 ? '#2ecc71' : v < 1600 ? '#f1c40f' : v < 2400 ? '#e67e22' : '#e74c3c';
+  }
+  if (mode === 'income'){
+    // 1000 .. 11500 R$ -> красный..зелёный
+    const v = d.income;
+    return v < 1500 ? '#e74c3c' : v < 3000 ? '#e67e22' : v < 5000 ? '#f1c40f' : v < 8000 ? '#2ecc71' : '#16a085';
+  }
+  return d.color;
+}
+
+function districtStyle(d){
+  return { color:'#fff', weight:1.5, fillColor: colorFor(d, currentMode), fillOpacity:0.65 };
+}
+
+function showDistrictsForYear(){
+  districtLayer.clearLayers();
+  B.DISTRICTS
+    .filter(d => d.year <= currentYear)
+    .sort((a,b) => a.year - b.year)
+    .forEach(d => {
+      const poly = L.polygon(d.ring, districtStyle(d));
+      const m = currentMode;
+      let extra = '';
+      if (m === 'density') extra = '<br>Плотность: ' + d.density.toLocaleString('ru-RU') + ' чел/км²';
+      else if (m === 'income') extra = '<br>Доход: ~' + d.income.toLocaleString('ru-RU') + ' R$/мес';
+      poly.bindPopup('<b>' + d.name + '</b><br>Заселён: ' + d.year + '<br>Население: ' + d.pop.toLocaleString('ru-RU') + ' чел' + extra);
+      poly.addTo(districtLayer);
+    });
+}
+
+function fmtPop(pop) {
+  if (pop >= 1000000) return (pop/1000000).toFixed(1).replace('.0','') + ' млн';
+  if (pop >= 1000) return Math.round(pop/1000) + ' тыс.';
+  return pop;
+}
+
+function updatePanel() {
+  const era = eraFor(currentYear);
+  const pop = popForYear(currentYear);
+  document.getElementById('yearval').textContent = currentYear;
+  document.getElementById('popVal').textContent = fmtPop(pop);
+  document.getElementById('eraVal').textContent = era.label;
+}
+
+function render() {
+  showDistrictsForYear();
+  updatePanel();
+  const idx = yearIndex(currentYear);
+  const slider = document.getElementById('slider');
+  if (slider && idx >= 0) slider.value = idx;
+}
+
+// ---- Управление временем ----
+function yearIndex(y){ return YEARS.indexOf(y); }
+function setYearIndex(idx){
+  idx = Math.max(0, Math.min(YEARS.length-1, idx));
+  currentYear = YEARS[idx];
+  render();
+}
+function addStep(d){
+  setYearIndex(yearIndex(currentYear) + d);
+}
+
+document.getElementById('plus').addEventListener('click', ()=>addStep(1));
+document.getElementById('minus').addEventListener('click', ()=>addStep(-1));
+const slider = document.getElementById('slider');
+slider.min = 0;
+slider.max = YEARS.length - 1;
+slider.step = 1;
+slider.value = YEARS.length - 1;
+slider.addEventListener('input', (e)=>setYearIndex(parseInt(e.target.value, 10)));
+
+// ---- Тематика ----
+document.getElementById('mode').addEventListener('change', (e)=>{
+  currentMode = e.target.value;
+  showDistrictsForYear();
+  buildLegend();
+});
+
+// ---- Достопримечательности ----
+function renderLandmarks(){
+  landmarkLayer.clearLayers();
+  if (document.getElementById('lg_landmarks').checked){
+    B.LANDMARKS.forEach(m=>{
+      const marker = L.circleMarker([m.lat, m.lon], { radius:8, color:'#fff', weight:1.5, fillColor:'#9b59b6', fillOpacity:.9 })
+        .bindPopup('<b>' + m.icon + ' ' + m.name + '</b><br>' + m.desc);
+      marker.bindTooltip(m.name, { permanent:true, direction:'right', offset:[8,0], className:'landmark-label' });
+      marker.addTo(landmarkLayer);
+    });
+  }
+}
+document.getElementById('lg_landmarks').addEventListener('change', renderLandmarks);
+
+// ---- Легенда ----
+function buildLegend(){
+  const el = document.getElementById('legend');
+  let html = '';
+  if (currentMode === 'year'){
+    html += '<h2>Этап заселения</h2>';
+    B.ERAS.forEach(e=>{
+      html += '<div><span style="background:' + e.color + '"></span>' + e.label + ' (' + e.year + ')</div>';
+    });
+  } else if (currentMode === 'density'){
+    html += '<h2>Плотность населения</h2>';
+    html += '<div><span style="background:#2ecc71"></span>&lt; 900 чел/км²</div>';
+    html += '<div><span style="background:#f1c40f"></span>900–1600</div>';
+    html += '<div><span style="background:#e67e22"></span>1600–2400</div>';
+    html += '<div><span style="background:#e74c3c"></span>&gt; 2400 чел/км²</div>';
+  } else if (currentMode === 'income'){
+    html += '<h2>Средний доход</h2>';
+    html += '<div><span style="background:#e74c3c"></span>&lt; 1500 R$/мес</div>';
+    html += '<div><span style="background:#e67e22"></span>1500–3000</div>';
+    html += '<div><span style="background:#f1c40f"></span>3000–5000</div>';
+    html += '<div><span style="background:#2ecc71"></span>5000–8000</div>';
+    html += '<div><span style="background:#16a085"></span>&gt; 8000 R$/мес</div>';
+  }
+  el.innerHTML = html;
+}
+
+// ---- Вкладки ----
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Инициализация ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  setYearIndex(YEARS.length - 1);
+  buildLegend();
+  const bounds = L.latLngBounds(B.DISTRICTS.map(d => d.ring));
+  map.fitBounds(bounds.pad(0.12));
+});
+</script>
+</body>
+</html>

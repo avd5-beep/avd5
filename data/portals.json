@@ -47,6 +47,12 @@
       "name": "Лигренок — фото талисмана по городам мира",
       "dir": "ligrenok",
       "entry": "index.html"
+    },
+    {
+      "id": "brasilia",
+      "name": "Бразилиа — рост агломерации (смартфон)",
+      "dir": "brasilia",
+      "entry": "index.html"
     }
   ]
 }
