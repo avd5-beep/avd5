@@ -53,6 +53,12 @@
       "name": "Лигренок — фото талисмана по городам мира",
       "dir": "ligrenok",
       "entry": "index.html"
+    },
+    {
+      "id": "vulkany-rossii-5",
+      "name": "Вулканы России 5.0",
+      "dir": "vulkany-rossii",
+      "entry": "index.html"
     }
   ]
 }

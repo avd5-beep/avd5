@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геопортал · Активные вулканические зоны России 5.0</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; color:#eef3f9; }
+  #map { position:absolute; inset:0; }
+
+  #panel {
+    position:absolute; top:12px; left:12px; width:360px; z-index:1000;
+    background:rgba(10,24,40,.92); border:1px solid rgba(120,170,220,.35);
+    backdrop-filter:blur(6px); border-radius:14px; padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45); color:#eef4fb;
+    max-height:calc(100vh - 24px); overflow-y:auto;
+  }
+  #panel h1 { margin:0 0 4px; font-size:19px; line-height:1.2; }
+  #panel .sub { margin:0 0 12px; font-size:12px; color:#9fb6d0; }
+  #panel h2 { margin:16px 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0; }
+
+  .tabs { display:flex; gap:4px; margin:0 0 12px; padding:3px; background:rgba(255,255,255,.06); border-radius:10px; }
+  .tab { flex:1; padding:8px 4px; text-align:center; cursor:pointer; font-size:12px; font-weight:700; color:#9fb6d0; border-radius:8px; border:none; background:transparent; transition:.15s; }
+  .tab.active { background:#2c6ba3; color:#fff; }
+  .tab:hover:not(.active){ background:rgba(46,109,180,.25); color:#dbe9f7; }
+  .tabpane { display:none; }
+  .tabpane.active { display:block; }
+
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .step-label { font-size:12px; color:#b9cde4; min-width:120px; }
+  .btn {
+    width:44px; height:44px; border:none; cursor:pointer; border-radius:10px;
+    font-size:24px; font-weight:700; color:#dff0ff; background:#1f4a75;
+    transition:.12s; display:flex; align-items:center; justify-content:center;
+  }
+  .btn:hover:not(:disabled){ background:#2c6ba3; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn.neg{ background:#5a2a2a; }
+  .btn.neg:hover:not(:disabled){ background:#8a3d3d; }
+  .btn.calc { width:auto; padding:10px 16px; font-size:14px; background:#2e8f4e; }
+  .btn.calc:hover { background:#38ad5c; }
+
+  #stepval { font-size:13px; color:#cfe3f7; min-width:70px; }
+
+  .stat { margin-top:6px; }
+  .stat .lbl{ font-size:11px; color:#9fb6d0; }
+  .stat .val{ font-size:15px; font-weight:700; color:#eaf3ff; }
+  #vulkanName { font-size:17px; font-weight:800; color:#ff9f43; }
+  #dayCount { font-size:13px; font-weight:700; color:#ffd47a; }
+  #pepVal { font-size:16px; font-weight:800; color:#ff6b5e; }
+  #peopleInZone { font-size:15px; font-weight:800; color:#8ce0b0; }
+
+  .field { margin-bottom:10px; }
+  .field label { display:block; font-size:11px; color:#b9cde4; margin-bottom:3px; }
+  .field input, .field select { width:100%; padding:7px 9px; border-radius:7px; border:1px solid #2c527c; background:#132a44; color:#dbe9f7; font-size:13px; accent-color:#3a86c8; }
+  .field input:focus, .field select:focus { outline:none; border-color:#3a86c8; }
+
+  .wind-compass { margin:10px 0; }
+  .wind-compass label { display:block; font-size:11px; color:#b9cde4; margin-bottom:6px; }
+  .compass-wrap { position:relative; display:inline-block; }
+  .compass-wrap svg { display:block; cursor:pointer; }
+  .compass-wrap svg .seg { transition:fill .12s; }
+  .compass-wrap svg .seg:hover { opacity:.75; }
+  .compass-wrap svg .seg.active { stroke:#ffd47a; stroke-width:2.5; }
+  .compass-val { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:22px; font-weight:800; color:#ffd47a; pointer-events:none; }
+
+  .layers { margin-top:8px; }
+  .layers label { display:flex; align-items:center; gap:8px; padding:5px 4px; margin:1px 0; border-radius:6px; cursor:pointer; font-size:13px; color:#dbe9f7; }
+  .layers label:hover { background:rgba(46,109,180,.18); }
+  .layers input { width:15px; height:15px; accent-color:#3a86c8; }
+  .layers .sw { width:13px; height:13px; border-radius:3px; display:inline-block; }
+
+  .legend { font-size:11px; color:#b1c4d9; margin-top:8px; }
+  .legend div{ display:flex; align-items:center; margin:2px 0; }
+  .legend span{ display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:5px; border-radius:2px; }
+  .export-btns { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+  .export-btns .exp {
+    background:linear-gradient(180deg,#2a6fb8,#1b5a9e); color:#fff; border:1px solid rgba(120,180,235,.5);
+    border-radius:6px; padding:7px 10px; font-size:13px; font-weight:600; cursor:pointer; text-align:left;
+  }
+  .export-btns .exp:hover { background:linear-gradient(180deg,#347fc9,#2464ac); }
+  .export-btns .exp:active { transform:translateY(1px); }
+
+  /* Контекстное меню редактирования */
+  .ctx {
+    position:absolute; z-index:1200; background:rgba(18,32,52,.96); border:1px solid rgba(120,170,220,.55);
+    border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.5); min-width:210px; overflow:hidden;
+  }
+  .ctx .item { padding:8px 12px; font-size:13px; color:#dbe9f7; cursor:pointer; border-bottom:1px solid rgba(120,170,220,.15); }
+  .ctx .item:last-child { border-bottom:none; }
+  .ctx .item:hover { background:rgba(46,109,180,.35); }
+  .ctx .item.disabled { color:#7a8aa0; cursor:default; }
+  .ctx .item.disabled:hover { background:transparent; }
+  .ctx .ihead { padding:6px 12px; font-size:11px; color:#8fb4da; text-transform:uppercase; letter-spacing:.4px; background:rgba(46,109,180,.22); }
+
+  /* Направления редактирования (перетаскивание маркеров вулкана / узлов контура) */
+  body.editing-vulkan .leaflet-marker-icon, body.editing-vulkan .leaflet-div-icon, body.editing-vulkan .leaflet-interactive { cursor:move !important; }
+  body.editing-polygon .leaflet-interactive { cursor:move !important; }
+  .editing-hint {
+    position:absolute; z-index:1100; top:12px; left:50%; transform:translateX(-50%);
+    background:rgba(18,32,52,.95); color:#ffd47a; border:1px solid rgba(255,212,122,.5);
+    padding:6px 14px; border-radius:16px; font-size:12px; pointer-events:none;
+  }
+  .vulkan-drag span { display:inline-block; width:20px; height:20px; line-height:20px; text-align:center; font-size:22px; color:#ffd400; text-shadow:0 0 6px rgba(0,0,0,.8); }
+  .reserve-vertex span { display:inline-block; width:12px; height:12px; background:#e67e22; border:2px solid #fff; border-radius:50%; box-shadow:0 0 4px rgba(0,0,0,.6); cursor:move; }
+
+  .hint { font-size:11px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  .volc-card { background:rgba(19,42,68,.9); border:1px solid rgba(120,170,220,.25); border-radius:10px; padding:10px; margin:10px 0; }
+  .volc-card-title { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:#dbe9f7; margin-bottom:6px; }
+  .volc-card-title span { font-size:10px; color:#9fb6d0; }
+  .volc-card-chart svg { display:block; }
+  .volc-card-note { font-size:11px; color:#b9cde4; margin-top:6px; line-height:1.4; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .volc-card-note .danger { width:11px; height:11px; border-radius:2px; display:inline-block; }
+  .volc-card-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .volc-card-actions .btn.calc { width:auto; padding:7px 12px; font-size:12px; }
+  .volc-card-actions .btn.calc.forecast { background:#8a6d1f; }
+  .volc-card-actions .btn.calc.forecast:hover { background:#c39a2c; }
+  .volc-card-actions .btn.calc.build { background:#1f6b45; }
+  .volc-card-actions .btn.calc.build:hover { background:#2a9c60; }
+  .volc-card-actions .btn.calc.build[disabled] { opacity:.4; cursor:not-allowed; }
+  .forecast-info { margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(255,190,60,.10); border:1px solid rgba(255,190,60,.30); font-size:11px; color:#ffe0a0; line-height:1.45; }
+  .forecast-info b { color:#ffd47a; }
+  .volc-card.forecasted { border-color:#ffb84d; }
+
+  .rt-weather { margin-top:8px; padding:10px 12px; border-radius:8px; background:rgba(19,42,68,.9); border:1px solid rgba(120,170,220,.25); }
+  .rt-weather .rt-row { display:flex; justify-content:space-between; font-size:12px; margin:3px 0; color:#dbe9f7; }
+  .rt-weather .rt-row b { color:#ffd47a; }
+  .rt-weather .rt-src { font-size:10px; color:#8fa7c0; margin-top:6px; }
+  .rt-note { font-size:11px; color:#8fa7c0; margin-top:8px; line-height:1.35; }
+  #rt-date { font-size:13px; color:#ffd47a; }
+
+  .results-list { font-size:12px; color:#dbe9f7; }
+  .results-list div { padding:4px 0; border-bottom:1px solid #1c3050; }
+
+  /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
+  .leaflet-attribution-flag { display:none !important; }
+
+  /* Подписи объектов на карте */
+  .vulkan-label {
+    background:rgba(200,20,20,.92); color:#fff; font-size:11px; font-weight:700;
+    border-radius:4px; padding:1px 5px; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+    line-height:1.25;
+  }
+  .vulkan-label .hlabel { display:block; font-size:10px; font-weight:600; color:#ffe08a; text-align:center; }
+  .vulkan-label .wcountry { display:block; font-size:12px; font-weight:700; color:#ffffff; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.95); }
+  .vulkan-label .wcountry_sub { display:block; font-size:9px; font-weight:500; color:#e6e6e6; text-align:center; text-shadow:0 1px 1px rgba(0,0,0,.9); }
+  .settle-label {
+    background:rgba(255,255,255,.92); color:#10263b; font-size:10px; font-weight:600;
+    border:1px solid rgba(21,101,192,.45); border-radius:4px; padding:1px 5px; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .city-label {
+    background:rgba(142,68,173,.92); color:#fff; font-size:11px; font-weight:700;
+    border-radius:3px; padding:1px 6px; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  .city-tooltip { background:transparent; border:none; box-shadow:none; }
+  .retroash-label span {
+    background:rgba(60,60,60,.82); color:#cfcfcf; font-size:10px; font-weight:600;
+    border:1px solid rgba(160,160,160,.5); border-radius:3px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+
+  /* Интерактивная ссылка «Это геоинтересно» — правый нижний угол */
+  #geo-interest {
+    position:absolute; right:12px; bottom:44px; z-index:1000;
+    background:rgba(10,24,40,.92); border:1px solid rgba(120,170,220,.5);
+    color:#ffd47a; padding:6px 12px; border-radius:16px;
+    font-size:12px; font-weight:700; text-decoration:none;
+    box-shadow:0 2px 8px rgba(0,0,0,.4); cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  #geo-interest:hover { background:#1f4a75; color:#fff; }
+
+  /* ===== 3D-режим ===== */
+  #btn3d {
+    position:absolute; top:10px; right:210px; z-index:2100;
+    background:#1f4a75; color:#dff0ff; border:1px solid rgba(120,170,220,.5);
+    border-radius:8px; padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.4); transition:.15s; white-space:nowrap;
+  }
+  #btn3d:hover { background:#2c6ba3; color:#fff; }
+  #btn3d.on { background:#7b2f8f; color:#fff; }
+  #view3d { position:absolute; inset:0; z-index:900; display:none; background:#0b1a2b; }
+  #view3d canvas { position:absolute; inset:0; display:block; }
+  #view3d .hud {
+    position:absolute; left:50%; transform:translateX(-50%); top:12px; z-index:10;
+    background:rgba(10,24,40,.85); color:#dff0ff; padding:6px 16px; border-radius:14px;
+    font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.4); pointer-events:none;
+  }
+  #view3d .hint1 {
+    position:absolute; left:50%; transform:translateX(-50%); bottom:46px; z-index:10;
+    background:rgba(10,24,40,.75); color:#b9cde4; padding:4px 12px; border-radius:12px;
+    font-size:11px; pointer-events:none;
+  }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <h1>Активные вулканические зоны России 5.0</h1>
+  <p class="sub">Действующие и спящие вулканы, зоны риска, населённые пункты, заповедники (ООПТ, охранные зоны, федеральные ООПТ) и модель пеплопада</p>
+
+  <!-- Вкладки -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="model">Модель</button>
+    <button class="tab" data-tab="layers">Слои</button>
+    <button class="tab" data-tab="results">Результаты</button>
+  </div>
+  <!-- Второй ряд вкладок -->
+  <div class="tabs" id="tabs2" style="margin-top:6px">
+    <button class="tab" data-tab="analysis">Анализ активности</button>
+    <button class="tab" data-tab="realtime">Реальный режим</button>
+  </div>
+
+  <!-- Вкладка 1: Модель -->
+  <div class="tabpane active" id="tab-model">
+    <h2>Прогнозное извержение</h2>
+    <div class="stat"><div class="lbl">Выбранный вулкан</div><div class="val" id="vulkanName">—</div></div>
+    <div class="stat"><div class="lbl">Регион</div><div class="val" id="vulkanRegion">—</div></div>
+    <div class="stat"><div class="lbl">Высота вершины</div><div class="val" id="vulkanHeight">—</div></div>
+    <div class="stat"><div class="lbl">Мощность (индекс VEI, прогноз)</div><div class="val" id="vulkanPower">—</div></div>
+
+    <div class="field">
+      <label>Температура воздуха, °C</label>
+      <input type="number" id="in_temp" value="-4" step="1">
+    </div>
+    <div class="field">
+      <label>Скорость ветра, м/с</label>
+      <input type="number" id="in_wind" value="8" step="1" min="0">
+    </div>
+    <div class="field">
+      <label>Направление ветра</label>
+      <select id="in_dir">
+        <option value="С">Север (С)</option>
+        <option value="СВ">Северо-восток (СВ)</option>
+        <option value="В">Восток (В)</option>
+        <option value="ЮВ">Юго-восток (ЮВ)</option>
+        <option value="Ю">Юг (Ю)</option>
+        <option value="ЮЗ">Юго-запад (ЮЗ)</option>
+        <option value="З">Запад (З)</option>
+        <option value="СЗ" selected>Северо-запад (СЗ)</option>
+      </select>
+    </div>
+    <div class="wind-compass">
+      <label>Направление ветра — кликните по сектору</label>
+      <div class="compass-wrap">
+        <svg id="windCompass" viewBox="0 0 320 320" width="260" height="260"></svg>
+        <div id="windCompassVal" class="compass-val">СЗ</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Объём выброса, км³</label>
+      <input type="number" id="in_vol" value="0.3" step="0.1" min="0.01">
+    </div>
+    <div class="field">
+      <label>Продолжительность извержения, сут</label>
+      <input type="number" id="in_days" value="3" step="1" min="1">
+    </div>
+
+    <div class="row">
+      <button class="btn calc" id="btn_calc">Рассчитать зону пеплопада</button>
+    </div>
+
+    <h2>Зона пеплопада</h2>
+    <div class="row">
+      <button class="btn neg" id="minus" title="Меньше суток">−</button>
+      <span id="stepval">3</span>
+      <button class="btn" id="plus" title="Больше суток">+</button>
+    </div>
+    <div class="stat"><div class="lbl">Людей в зоне</div><div class="val" id="peopleInZone">—</div></div>
+    <div class="stat"><div class="lbl">Площадь зоны</div><div class="val" id="zoneArea">—</div></div>
+    <div class="stat"><div class="lbl">Площадь привулканической зоны</div><div class="val" id="proxArea">—</div></div>
+    <div class="stat"><div class="lbl">Высота подъёма эруптивной колонны (прогноз)</div><div class="val" id="columnHeight">—</div></div>
+
+    <h2>Выбросы в атмосферу</h2>
+    <div class="stat"><div class="lbl">Водяной пар (H₂O)</div><div class="val" id="emH2O">—</div></div>
+    <div class="stat"><div class="lbl">Углекислый газ (CO₂)</div><div class="val" id="emCO2">—</div></div>
+    <div class="stat"><div class="lbl">Соединения серы (SO₂-экв.)</div><div class="val" id="emSO2">—</div></div>
+    <div class="stat"><div class="lbl">Галогеноводороды (HF, HCl, HBr)</div><div class="val" id="emHal">—</div></div>
+    <div class="stat"><div class="lbl">Вулканический пепел</div><div class="val" id="emAsh">—</div></div>
+
+    <div class="hint">Выберите вулкан кликом на карте. Измените параметры и нажмите «Рассчитать». Клавиши «−»/«+» меняют продолжительность (сутки) и размер зоны пеплопада — площади и выбросы пересчитываются автоматически.</div>
+  </div>
+
+  <!-- Вкладка 2: Слои -->
+  <div class="tabpane" id="tab-layers">
+    <h2>Слои на карте</h2>
+    <div class="layers" id="layers">
+      <label><input type="checkbox" id="lg_vulk"><span class="sw" style="background:#e74c3c"></span>Вулканы</label>
+      <label><input type="checkbox" id="lg_world"><span class="sw" style="background:#ff8c00"></span>Все вулканы мира</label>
+      <label><input type="checkbox" id="lg_cities"><span class="sw" style="background:#8e44ad"></span>Города более 100 тыс. человек</label>
+      <label><input type="checkbox" id="lg_settle"><span class="sw" style="background:#2980b9"></span>Населённые пункты</label>
+      <label><input type="checkbox" id="lg_reserves"><span class="sw" style="background:#27ae60"></span>Заповедники</label>
+      <label><input type="checkbox" id="lg_oopt"><span class="sw" style="background:#1e8449"></span>ООПТ</label>
+      <label><input type="checkbox" id="lg_ohrannye"><span class="sw" style="background:#e67e22"></span>Охранные зоны</label>
+      <label><input type="checkbox" id="lg_fedoopt"><span class="sw" style="background:#8e44ad"></span>Федеральные ООПТ</label>
+      <label><input type="checkbox" id="lg_zouit"><span class="sw" style="background:#5b6ee1"></span>Зоны с особыми условиями (ЗОУИТ)</label>
+      <label><input type="checkbox" id="lg_z15"><span class="sw" style="background:#e74c3c"></span>Зона смертельной опасности (15 км)</label>
+      <label><input type="checkbox" id="lg_z50"><span class="sw" style="background:#e67e22"></span>Зона высокого риска (50 км)</label>
+      <label><input type="checkbox" id="lg_z150"><span class="sw" style="background:#f1c40f"></span>Зона пеплопадов (150 км)</label>
+      <label><input type="checkbox" id="lg_ash"><span class="sw" style="background:#f1c40f;border:1px dashed #000"></span>Зона пеплопада (модель)</label>
+      <label><input type="checkbox" id="lg_retroash"><span class="sw" style="background:#9e9e9e"></span>Зоны пеплопада ретроспектива</label>
+      <label><input type="checkbox" id="lg_ashtint"><span class="sw" style="background:#2f7ec4"></span>Интенсивность пеплопадов</label>
+      <select id="ashtint_level" style="margin-left:20px;font-size:12px;padding:2px 6px;">
+        <option value="all">Все зоны</option>
+        <option value="0">Слабая</option>
+        <option value="1">Умеренная</option>
+        <option value="2">Средняя</option>
+        <option value="3">Повышенная</option>
+        <option value="4">Высокая</option>
+        <option value="5">Максимальная</option>
+      </select>
+    </div>
+
+    <h2>Условные знаки</h2>
+    <div class="legend" id="legend"></div>
+
+    <h2>Экспорт данных</h2>
+    <div class="export-btns">
+      <button class="exp" id="exp_vulk_rf">Экспорт вулканов России</button>
+      <button class="exp" id="exp_vulk_world">Экспорт всех вулканов мира</button>
+      <button class="exp" id="exp_reserves">Экспорт заповедников</button>
+      <button class="exp" id="exp_settlements">Экспорт населённых пунктов (≤150 км)</button>
+    </div>
+  </div>
+
+  <!-- Вкладка 3: Результаты -->
+  <div class="tabpane" id="tab-results">
+    <h2>Характеристики извержения</h2>
+    <div class="results-list" id="result-params"><div>—</div></div>
+
+    <h2>Населённые пункты в опасной зоне</h2>
+    <div class="results-list" id="result-settlements"><div>—</div></div>
+
+    <h2>Людей в опасной зоне</h2>
+    <div class="stat"><div class="val" id="result-people">—</div></div>
+
+    <h2>Площадь зоны пеплопада</h2>
+    <div class="stat"><div class="val" id="result-area">—</div></div>
+    <h2>Площадь привулканической зоны</h2>
+    <div class="stat"><div class="val" id="result-prox-area">—</div></div>
+
+    <h2>Выбросы в атмосферу (тонн)</h2>
+    <div class="results-list" id="result-emissions"><div>—</div></div>
+
+    <div class="row">
+      <button class="btn calc" id="btn_export">Экспорт координат зоны пеплопада</button>
+    </div>
+    <div class="row">
+      <button class="btn calc" id="btn_export_prox">Экспорт привулканической зоны (SHP/GeoJSON)</button>
+    </div>
+    <div class="row">
+      <button class="btn calc" id="btn_report">Сформировать отчёт</button>
+    </div>
+  </div>
+
+  <!-- Вкладка 4: Анализ активности -->
+  <div class="tabpane" id="tab-analysis">
+    <h2>Анализ активности вулканов</h2>
+    <div class="hint">Графики показывают последние извержения: горизонтальная шкала — год, вертикальная — интенсивность (VEI) и примерный объём выбросов. Цвет точки/столбика — уровень опасности.</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0 4px">
+      <button class="btn calc" id="btn_show_all" style="flex:1;background:#2c6ba3">Показать остальные</button>
+    </div>
+    <div id="analysis-wrap"></div>
+  </div>
+
+  <!-- Вкладка 5: Режим реального времени -->
+  <div class="tabpane" id="tab-realtime">
+    <h2>Режим реального времени</h2>
+    <div class="stat"><div class="lbl">Текущие дата и время</div><div class="val" id="rt-date">—</div></div>
+    <div class="stat"><div class="lbl">Выбранный вулкан</div><div class="val" id="rt-vulkan">—</div></div>
+    <div id="rt-weather">
+      <div class="hint">Выберите вулкан на карте, чтобы увидеть реальные метеоусловия.</div>
+    </div>
+    <div class="stat"><div class="lbl">Высота подъёма эруптивной колонны (реальные условия)</div><div class="val" id="rt-columnHeight">—</div></div>
+    <div class="row">
+      <button class="btn calc" id="btn_rt_calc">Рассчитать зону пеплопада</button>
+    </div>
+    <div class="row">
+      <button class="btn calc" id="btn_rt_report" style="background:#2c6ba3">Сформировать отчёт (реальный режим)</button>
+    </div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<!-- Контекстное меню (для редактирования вулканов и заповедников) -->
+<div id="ctx" class="ctx" style="display:none"></div>
+
+<!-- 3D-режим: контейнер и кнопка переключения -->
+<div id="view3d"><div class="hud">3D · Рельеф SRTM + спутник · вулканы, зоны, НП</div><div class="hint1">Вращение — ЛКМ/зажмите, масштаб — колесо, панорама — ПКМ / Shift+ЛКМ</div></div>
+<button id="btn3d" title="Переключить в 3D">3D</button>
+
+<!-- Интерактивная ссылка на MAX-канал «Это геоинтересно» -->
+<a id="geo-interest" href="https://max.ru/id5404105079_gos20" target="_blank" rel="noopener">Это геоинтересно</a>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/docx.js"></script>
+<script src="ash_intensity.js?v=1"></script>
+<script src="vulkany-data.js?v=6"></script>
+<script>
+// ==============================
+//  ГЕОПОРТАЛ «Активные вулканические зоны России»
+// ==============================
+const V = window.VULKANY;
+
+// ---- Карта ----------------
+// zoomControl:false — отключаем зум слева сверху (перекрывал бы заголовок), затем добавим справа
+const map = L.map('map', { center:V.CENTER, zoom:5, zoomControl:false });
+
+// Картофоны (те же, что и в геопортале Александрия)
+const PROVIDERS = [
+  { name:'Esri спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri, Maxar, Earthstar Geographics'} },
+  { name:'Esri улицы', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri'} },
+  { name:'CARTO светлая', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'CARTO Voyager', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'} },
+  { name:'OpenTopoMap', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opts:{maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'} }
+];
+const baseLayers = {};
+let activeIdx = -1, errCount = 0;
+const st = document.createElement('div');
+st.style.cssText = 'position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:4px 10px;border-radius:14px;font-size:11px;color:#333;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+st.textContent = 'Фон: загрузка…';
+document.getElementById('map').appendChild(st);
+function status(t){ st.textContent = t; }
+
+function switchBase(i){
+  if (activeIdx >= 0){ const old = baseLayers[PROVIDERS[activeIdx].name]; if (old) map.removeLayer(old); }
+  activeIdx = i; errCount = 0;
+  baseLayers[PROVIDERS[i].name].addTo(map);
+  status('Фон: ' + PROVIDERS[i].name);
+}
+PROVIDERS.forEach((p, i)=>{
+  const tl = L.tileLayer(p.url, p.opts);
+  tl.on('tileerror', ()=>{ if (i === activeIdx){ errCount++; if (errCount >= 3 && !tl._sw){ tl._sw=true; const n=(i+1)%PROVIDERS.length; status('Фон: '+p.name+' — недоступен, переключаюсь…'); setTimeout(()=>{ switchBase(n); tl._sw=false; }, 400); } } });
+  tl.on('tileload', ()=>{ if (i === activeIdx) errCount = 0; });
+  baseLayers[p.name] = tl;
+});
+switchBase(0);
+L.control.zoom({ position:'topright' }).addTo(map);
+L.control.layers(baseLayers, null, { position:'topright' }).addTo(map);
+L.control.scale({ metric:true, imperial:false }).addTo(map);
+
+// ---- Слои (наши) ----------------
+const vulkanLayer = L.layerGroup();
+const worldVulkanLayer = L.layerGroup();
+const settleLayer = L.layerGroup();
+const reserveLayer = L.layerGroup();
+const ooptLayer = L.layerGroup();
+const ohrannyeLayer = L.layerGroup();
+const fedooptLayer = L.layerGroup();
+const zouitLayer = L.layerGroup();
+const zone15Layer = L.layerGroup();
+const zone50Layer = L.layerGroup();
+const zone150Layer = L.layerGroup();
+const ashLayer = L.layerGroup();
+const retroAshLayer = L.layerGroup();
+const ashIntensityLayer = L.layerGroup();
+const citiesLayer = L.layerGroup();
+const vulkanEditLayer = L.layerGroup();
+const reserveEditLayer = L.layerGroup();
+
+// При запуске активны только вулканы и НП; остальные слои добавляются на карту по чекбоксу.
+vulkanLayer.addTo(map);
+settleLayer.addTo(map);
+vulkanEditLayer.addTo(map);
+reserveEditLayer.addTo(map);
+// reserveLayer, zouitLayer, zone15Layer, zone50Layer, zone150Layer, ashLayer — НЕ добавляем по умолчанию;
+// они появляются, когда пользователь включает соответствующий чекбокс (см. renderZones / renderAll).
+
+// ---- Функции расстояния (км) ----
+function distKm(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+let selectedVulkan = null;
+let currentAsh = null; // { polygon, days, params, people }
+
+// ---- Вулканы ----
+function renderVulkany(){
+  vulkanLayer.clearLayers();
+  if (!document.getElementById('lg_vulk').checked) return;
+  V.VULKAN.forEach(v=>{
+    const m = L.circleMarker([v.lat, v.lon], { radius:9, color:'#fff', weight:2, fillColor:'#e74c3c', fillOpacity:.95 });
+    m.bindTooltip(v.name + '<br><span class="hlabel">' + v.h + ' м</span>', { permanent:true, direction:'right', offset:[10,0], className:'vulkan-label' });
+    m.on('click', ()=>selectVulkan(v));
+    m.on('contextmenu', (ev)=>openVulkanEdit(v, ev));
+    m.addTo(vulkanLayer);
+  });
+}
+
+// ---- Вулканы мира (отдельный слой) ----
+// Наполняем мир модели-полями, чтобы он вёл себя как вулканы России
+// (выбор вулкана, прогноз, зоны, отчёт). Значения — оценка по высоте/широте,
+// оператор может изменить их в форме «Модель».
+let _worldEnriched = false;
+function enrichWorldVolcanoes(){
+  if (_worldEnriched || !V.WORLD) return;
+  const DIRS = ['север','северо-восток','восток','юго-восток','юг','юго-запад','запад','северо-запад'];
+  V.WORLD.forEach((v, i)=>{
+    const h = v.h||2000;
+    v.region = v.country || 'Мир';
+    // VEI по высоте вершины (грубая оценка)
+    v.power = (h>=5500?8:(h>=4500?7:(h>=3500?6:(h>=2500?5:(h>=1500?4:(h>=800?3:2))))));
+    v.windSpeed = 8 + (i%5);
+    v.windDir = DIRS[(i*3)%8];
+    // Температура: холоднее в высоких горах и на больших широтах
+    v.temp = Math.round(25 - Math.abs(v.lat)*0.45 - h*0.006);
+  });
+  _worldEnriched = true;
+}
+function renderWorldVulkany(){
+  enrichWorldVolcanoes();
+  worldVulkanLayer.clearLayers();
+  if (!V.WORLD || !document.getElementById('lg_world').checked) return;
+  V.WORLD.forEach(v=>{
+    const m = L.circleMarker([v.lat, v.lon], { radius:8, color:'#fff', weight:1.5, fillColor:'#ff8c00', fillOpacity:.9 });
+    m.bindTooltip(v.name + '<br><span class="hlabel">' + v.h + ' м</span><br><span class="wcountry">' + (v.country||'') + '</span>', { permanent:true, direction:'right', offset:[10,0], className:'vulkan-label' });
+    m.on('click', ()=>selectVulkan(v));
+    m.on('contextmenu', (ev)=>openVulkanEdit(v, ev));
+    m.addTo(worldVulkanLayer);
+  });
+}
+
+function selectVulkan(v){
+  selectedVulkan = v;
+  document.getElementById('vulkanName').textContent = v.name;
+  document.getElementById('vulkanRegion').textContent = v.region;
+  document.getElementById('vulkanPower').textContent = v.power + ' (VEI, прогноз)';
+  document.getElementById('vulkanHeight').textContent = v.h + ' м';
+  document.getElementById('in_temp').value = v.temp;
+  document.getElementById('in_wind').value = v.windSpeed;
+  document.getElementById('in_dir').value = DIR_CODE[v.windDir] || 'СЗ';
+  if (typeof updateCompassActive === 'function') updateCompassActive();
+  document.getElementById('in_vol').value = 0.3;
+  document.getElementById('in_days').value = 3;
+  document.getElementById('stepval').textContent = '3';
+  // Показать вкладку «Модель»
+  activateTab('model');
+  map.setView([v.lat, v.lon], 8);
+}
+
+// ---- Населённые пункты ----
+function renderSettlements(){
+  settleLayer.clearLayers();
+  if (!document.getElementById('lg_settle').checked) return;
+  V.SETTLEMENTS.forEach(s=>{
+    let near = activeVolcanoes().some(v=>distKm(s.lat,s.lon,v.lat,v.lon) <= 150);
+    if (!near) return;
+    const m = L.circleMarker([s.lat, s.lon], { radius:6, color:'#fff', weight:1.5, fillColor:'#2980b9', fillOpacity:.9 });
+    // Постоянная подпись (всегда видна), размер зависит от населения
+    const popTxt = (s.pop>=1000 ? (s.pop/1000).toFixed(s.pop%1000===0?0:1) : s.pop);
+    const lbl = '<b>'+s.name+'</b><br><span style="font-size:10px;color:#2c6ba3">'+popTxt+' тыс. чел.</span>';
+    m.bindTooltip(lbl, { permanent:true, direction:'right', offset:[10,0], className:'settle-label', opacity:0.95 });
+    m.bindPopup('<b>'+s.name+'</b><br>Население: '+(s.pop/1000).toFixed(1)+' тыс. чел.');
+    m.addTo(settleLayer);
+  });
+}
+
+// ---- Крупные города (население более 100 тыс. человек) ----
+function renderCities(){
+  citiesLayer.clearLayers();
+  if (!document.getElementById('lg_cities').checked) return;
+  (V.CITIES||[]).forEach(c=>{
+    const m = L.marker([c.lat, c.lon], { icon: L.divIcon({ className:'city-label', html:'<b>'+c.name+'</b>', iconSize:[0,0] }) });
+    const popTxt = (c.pop/1000).toFixed(0);
+    m.bindTooltip('<b>'+c.name+'</b><br><span style="font-size:10px;color:#ffffff">'+popTxt+' тыс. чел.</span>', { permanent:true, direction:'right', offset:[8,-6], className:'city-label', opacity:0.95 });
+    m.bindPopup('<b>'+c.name+'</b><br>Население: '+popTxt+' тыс. чел.');
+    m.addTo(citiesLayer);
+  });
+}
+
+// ---- Заповедники ----
+// Реальные границы берутся из OSM (Overpass) по названию ООПТ; если окно
+// недоступно или у объекта нет контура — рисуем схематичный контур из V.RESERVES.
+let reserveOsmReq = 0;              // счётчик попыток для бэкоффа
+let reserveOsmChain = Promise.resolve();   // последовательная очередь — не спамим публичный Overpass
+const reserveOsmCache = {};         // id -> {geojson|null, done}
+function fetchReserveOsm(r){
+  if (reserveOsmCache[r.id]) return Promise.resolve(reserveOsmCache[r.id]);
+  const osmName = r.osm || r.name;
+  const ssKey = 'reserve_osm_' + r.id;
+  // sessionStorage: не перезапрашиваем Overpass при каждом отображении
+  try{
+    const ssj = sessionStorage.getItem(ssKey);
+    if (ssj){ const gj = JSON.parse(ssj); if (gj && gj.features && gj.features.length){ reserveOsmCache[r.id] = { geojson:gj, done:true }; return Promise.resolve(reserveOsmCache[r.id]); } }
+  }catch(e){}
+  const task = reserveOsmChain.then(async ()=>{
+    // после ожидания очереди кэш мог заполниться другим резервом того же id
+    if (reserveOsmCache[r.id]) return reserveOsmCache[r.id];
+    const eps = [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter'
+    ];
+    const q = '[out:json];rel[boundary=protected_area][name:"'+osmName+'"];out geom;';
+    for (const ep of eps){
+      for (let retry=0; retry<3; retry++){
+        await new Promise(res=>setTimeout(res, 700*(retry+1))); // небольшой бэкофф
+        try{
+          const ctrl = new AbortController();
+          const timer = setTimeout(()=>ctrl.abort(), 20000);
+          const resp = await fetch(ep + '?data=' + encodeURIComponent(q), { signal: ctrl.signal, headers:{'User-Agent':'vulkany-geoportal/1.0'} });
+          clearTimeout(timer);
+          if (!resp.ok) continue;
+          const j = await resp.json();
+          const rel = (j.elements||[]).find(e=>e.type==='relation');
+          if (rel && rel.members && rel.members.length){
+            const geojson = osmRelationToGeojson(rel);
+            if (geojson){
+              reserveOsmCache[r.id] = { geojson, done:true };
+              try{ sessionStorage.setItem(ssKey, JSON.stringify(geojson)); }catch(e){}
+              return reserveOsmCache[r.id];
+            }
+          }
+        }catch(e){ /* пробуем следующий endpoint */ }
+      }
+    }
+    reserveOsmCache[r.id] = { geojson:null, done:true };
+    return reserveOsmCache[r.id];
+  });
+  // очередь не должна «падать» из-за ошибки в одном элементе
+  reserveOsmChain = task.catch(()=>{});
+  return task;
+}
+// OSM relation (с членами-way, role outer/inner) → GeoJSON FeatureCollection
+function osmRelationToGeojson(rel){
+  function ringToCoords(member){ return member.geometry.map(p=>[p.lon, p.lat]); }
+  const outerWays = (rel.members||[]).filter(m=>m.type==='way' && (m.role||'outer')==='outer' && m.geometry && m.geometry.length);
+  const innerWays = (rel.members||[]).filter(m=>m.type==='way' && m.role==='inner' && m.geometry && m.geometry.length);
+  if (!outerWays.length) return null;
+  // Сборка замкнутых колец из цепочек way (каждый way уже имеет массив координат).
+  function buildRings(ways){
+    const coordsList = ways.map(ringToCoords);
+    const rings = [];
+    const used = new Array(coordsList.length).fill(false);
+    const near = (a,b)=> a && b && Math.abs(a[0]-b[0])<1e-9 && Math.abs(a[1]-b[1])<1e-9;
+    for (let i=0;i<coordsList.length;i++){
+      if (used[i]) continue;
+      let ring = coordsList[i].slice();
+      used[i] = true;
+      let closed = near(ring[0], ring[ring.length-1]);
+      // пока кольцо не замкнуто — присоединяем соседние way-цепи
+      while (!closed){
+        let added = false;
+        const last = ring[ring.length-1], first = ring[0];
+        for (let k=0;k<coordsList.length;k++){
+          if (used[k]) continue;
+          const c = coordsList[k];
+          const cf = c[0], cl = c[c.length-1];
+          if (near(cl, last)){ ring = ring.concat(c.slice(1)); used[k]=true; added=true; break; }
+          if (near(cf, last)){ ring = ring.concat(c.slice().reverse().slice(1)); used[k]=true; added=true; break; }
+          if (near(cl, first)){ ring = c.slice(0,-1).concat(ring); used[k]=true; added=true; break; }
+          if (near(cf, first)){ ring = c.slice().reverse().slice(0,-1).concat(ring); used[k]=true; added=true; break; }
+        }
+        if (!added) break;
+        closed = near(ring[0], ring[ring.length-1]);
+      }
+      if (closed) rings.push(ring);
+    }
+    return rings;
+  }
+  const outer = buildRings(outerWays);
+  const inner = buildRings(innerWays);
+  const polygons = outer.map(o=>({ type:'Polygon', coordinates: inner.length? [o].concat(inner) : [o] }));
+  return { type:'FeatureCollection', features:[{ type:'Feature', properties:{ name: rel.tags && rel.tags.name || '' }, geometry:{ type:'MultiPolygon', coordinates: polygons.map(p=>p.coordinates) } }] };
+}
+let reserveGeojsonLoaded = false;
+async function loadReserveGeojson(){
+  if (reserveGeojsonLoaded) return;
+  // Пробуем локальный файл реальных границ (несколько попыток — сеть/диск может
+  // быть не готов сразу). Только после успешной загрузки (или исчерпания попыток)
+  // помечаем загрузку завершённой, чтобы слой не оставался пустым навсегда.
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('zapovedniki.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){
+          window.__reserveGeojson = j;
+          ok = true;
+        }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  reserveGeojsonLoaded = true;
+}
+function renderReserves(){
+  reserveLayer.clearLayers();
+  if (!document.getElementById('lg_reserves').checked) return;
+  const gj = window.__reserveGeojson;
+  if (gj && gj.features && gj.features.length){
+    // Реальные границы заповедников из zapovedniki.geojson (.shp) — приоритет.
+    L.geoJSON(gj, {
+      style: { color:'#27ae60', weight:2, fillColor:'#27ae60', fillOpacity:.16 },
+      onEachFeature:(f, lyr)=>{
+        const nm = (f.properties && (f.properties.name||f.properties.nm)) || 'Заповедник';
+        lyr.bindPopup('<b>'+nm+'</b><br>ООПТ вокруг вулканов<br><span style="font-size:10px;color:#777">границы: официальные данные (SHP)</span>');
+        lyr.on('contextmenu', (ev)=>{ ev.originalEvent && ev.originalEvent.preventDefault(); openReserveEdit(f, lyr, ev); });
+      }
+    }).addTo(reserveLayer);
+    return;
+  }
+  // Если файл реальных границ не загрузился — слой остаётся пустым;
+  // схематичные контуры из V.RESERVES больше не рисуются (устаревший слой).
+}
+
+// ---- Зоны с особыми условиями использования территорий (ЗОУИТ) ----
+// Реальные границы берутся из файла zouit.geojson (лежит рядом с порталом).
+// Пока файла нет — рисуются схематичные контуры из V.ZOUIT.
+let zouitGeojsonLoaded = false;
+async function loadZouitGeojson(){
+  if (zouitGeojsonLoaded) return;
+  try{
+    const r = await fetch('zouit.geojson?ts=' + Date.now());
+    if (r.ok){ window.__zouitGeojson = await r.json(); }
+  }catch(e){ /* файла нет — остаёмся на схеме */ }
+  zouitGeojsonLoaded = true;
+}
+function renderZouit(){
+  zouitLayer.clearLayers();
+  if (!document.getElementById('lg_zouit').checked) return;
+  const gj = window.__zouitGeojson;
+  if (gj && gj.features && gj.features.length){
+    L.geoJSON(gj, {
+      style: { color:'#5b6ee1', weight:2, fillColor:'#5b6ee1', fillOpacity:.14 },
+      onEachFeature: (f, lyr)=>{
+        const p = f.properties || {};
+        const nm = p.name || p.objectName || p.nm || 'ЗОУИТ';
+        const tp = p.type || p.category || p.kind || 'Зона с особыми условиями использования территории';
+        lyr.bindPopup('<b>'+nm+'</b><br><span style="color:#5b6ee1">'+tp+'</span><br>Границы из официальных данных (НСПД/Росреестр)');
+      }
+    }).addTo(zouitLayer);
+    return;
+  }
+  (V.ZOUIT||[]).forEach(z=>{
+    L.polygon(z.ring, { color:z.color, weight:2, fillColor:z.color, fillOpacity:z.fill })
+      .bindPopup('<b>'+z.name+'</b><br><span style="color:#5b6ee1">'+z.type+'</span><br>Схематичный контур (не выгрузка из кадастра)')
+      .addTo(zouitLayer);
+  });
+}
+
+// ---- Новые слои заповедников (ООПТ, Охранные зоны, Федеральные ООПТ) ----
+// Полигональные объекты с прозрачной заливкой, разный цвет на слой.
+function buildReserveLayerStyle(color){
+  return { color: color, weight: 2, fillColor: color, fillOpacity: 0.18 };
+}
+
+// ООПТ (региональные/природные объекты) — из оopt.geojson
+let ooptLoaded = false;
+async function loadOoptGeojson(){
+  if (ooptLoaded) return;
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('oopt.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){ window.__ooptGeojson = j; ok = true; }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  ooptLoaded = true;
+}
+function renderOopt(){
+  ooptLayer.clearLayers();
+  if (!document.getElementById('lg_oopt').checked) return;
+  const gj = window.__ooptGeojson;
+  if (!gj || !gj.features || !gj.features.length){
+    loadOoptGeojson().then(function(){ if (document.getElementById('lg_oopt').checked) renderOopt(); });
+    return;
+  }
+  L.geoJSON(gj, {
+    style: buildReserveLayerStyle('#1e8449'),
+    onEachFeature:(f, lyr)=>{
+      const p = f.properties || {};
+      const nm = p.name || 'ООПТ';
+      let tip = '<b>'+nm+'</b>';
+      if (p.category) tip += '<br>Категория: ' + p.category;
+      if (p.sig) tip += '<br>Уровень: ' + p.sig;
+      if (p.subrf) tip += '<br>Субъект: ' + p.subrf;
+      if (p.area) tip += '<br>Площадь: ' + p.area + ' км²';
+      tip += '<br><span style="font-size:10px;color:#777">ООПТ (региональные и природные объекты, WGS84)</span>';
+      lyr.bindPopup(tip);
+    }
+  }).addTo(ooptLayer).bringToFront();
+}
+
+// Охранные зоны — из ohrannye_zony.geojson
+let ohrannyeLoaded = false;
+async function loadOhrannyeGeojson(){
+  if (ohrannyeLoaded) return;
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('ohrannye_zony.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){ window.__ohrannyeGeojson = j; ok = true; }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  ohrannyeLoaded = true;
+}
+function renderOhrannye(){
+  ohrannyeLayer.clearLayers();
+  if (!document.getElementById('lg_ohrannye').checked) return;
+  const gj = window.__ohrannyeGeojson;
+  if (!gj || !gj.features || !gj.features.length){
+    loadOhrannyeGeojson().then(function(){ if (document.getElementById('lg_ohrannye').checked) renderOhrannye(); });
+    return;
+  }
+  L.geoJSON(gj, {
+    style: buildReserveLayerStyle('#e67e22'),
+    onEachFeature:(f, lyr)=>{
+      const p = f.properties || {};
+      let tip = '<b>'+(p.name || 'Охранная зона')+'</b>';
+      if (p.type_zone) tip += '<br>Тип зоны: ' + p.type_zone;
+      if (p.type_boundary) tip += '<br>Тип границы: ' + p.type_boundary;
+      if (p.reg_numb_border) tip += '<br>Номер: ' + p.reg_numb_border;
+      if (p.description) tip += '<br><i>' + p.description + '</i>';
+      lyr.bindPopup(tip);
+    }
+  }).addTo(ohrannyeLayer).bringToFront();
+}
+
+// Федеральные ООПТ — из federalnye_oopt.geojson
+let fedooptLoaded = false;
+async function loadFedooptGeojson(){
+  if (fedooptLoaded) return;
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('federalnye_oopt.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){ window.__fedooptGeojson = j; ok = true; }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  fedooptLoaded = true;
+}
+function renderFedoopt(){
+  fedooptLayer.clearLayers();
+  if (!document.getElementById('lg_fedoopt').checked) return;
+  const gj = window.__fedooptGeojson;
+  if (!gj || !gj.features || !gj.features.length){
+    loadFedooptGeojson().then(function(){ if (document.getElementById('lg_fedoopt').checked) renderFedoopt(); });
+    return;
+  }
+  L.geoJSON(gj, {
+    style: buildReserveLayerStyle('#8e44ad'),
+    onEachFeature:(f, lyr)=>{
+      const p = f.properties || {};
+      let tip = '<b>'+(p.name || 'Федеральная ООПТ')+'</b>';
+      if (p.level) tip += '<br>Уровень: ' + p.level;
+      if (p.category) tip += '<br>Категория: ' + p.category;
+      if (p.region) tip += '<br>Регион: ' + p.region;
+      if (p.found_date) tip += '<br>Создано: ' + p.found_date;
+      lyr.bindPopup(tip);
+    }
+  }).addTo(fedooptLayer).bringToFront();
+}
+
+// ---- Зоны пеплопада ретроспектива (произошедшие извержения) ----
+// Полигональные объекты распространения пепла уже произошедших извержений.
+// Геометрия построена по той же математической модели, что и текущая зона
+// пеплопада (calcAshZone), но по задокументированным данным об извержениях
+// (год, VEI, объём) и типовым метеоусловиям региона/сезона. Серый цвет.
+let retroAshLoaded = false;
+async function loadRetroAshGeojson(){
+  if (retroAshLoaded) return;
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('retroash.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){ window.__retroAshGeojson = j; ok = true; }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  retroAshLoaded = true;
+}
+function renderRetroAsh(){
+  retroAshLayer.clearLayers();
+  if (!document.getElementById('lg_retroash').checked) return;
+  const list = (V.RETROASH || []);
+  if (!list.length) return;
+  list.forEach(item => {
+    if (!item || !item.ring || item.ring.length < 3) return;
+    const nm = item.name || (item.vulkan + ' · ' + item.year);
+    const lyr = L.polygon(item.ring, {
+      color:'#8a8a8a', weight:1.5, fillColor:'#9e9e9e', fillOpacity:0.20, dashArray:'4 3'
+    });
+    lyr.bindPopup('<b>' + nm + '</b><br>' +
+      '<span style="color:#777">Пеплопад ' + (item.year||'') + '</span>' +
+      (item.vol ? '<br>Объём выброса: ' + item.vol + ' км³' : '') +
+      (item.wind ? '<br>Ветер: ' + item.wind + ', ' + item.windSpeed + ' м/с' : '') +
+      (item.areaKm2 ? '<br>Площадь зоны: ' + item.areaKm2 + ' км²' : '') +
+      (item.note ? '<br><i>' + item.note + '</i>' : ''));
+    lyr.addTo(retroAshLayer);
+    // Подпись: название вулкана · год
+    const label = L.marker([item.ring[0][0], item.ring[0][1]], {
+      icon: L.divIcon({ className:'retroash-label', html: '<span>' + nm + '</span>', iconSize:[0,0] }),
+      interactive:false
+    });
+    label.addTo(retroAshLayer);
+  });
+}
+
+// ---- Интенсивность пеплопадов (наложение всех ретро-зон) ----
+// Слой «Интенсивность пеплопадов»: результат площадного наложения всех 51
+// зоны ретро-пеплопадов. Для каждой точки считается суммарная «толщина»
+// пепловых отложений (сумма vol/area по перекрывающимся зонам), затем
+// строится 4 вложенных уровня: слабые, умеренные, умеренно-интенсивные,
+// интенсивные. Данные берутся из ash_intensity.geojson [lon,lat].
+let ashIntensityLoaded = false;
+async function loadAshIntensityGeojson(){
+  // Сначала берём встроенные данные из ash_intensity.js (работает и по file://, т.к. <script> не блокируется CORS).
+  if (window.__ashIntensityGeojson && window.__ashIntensityGeojson.features && window.__ashIntensityGeojson.features.length){
+    ashIntensityLoaded = true;
+    return;
+  }
+  if (ashIntensityLoaded) return;
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++){
+    try{
+      const r = await fetch('ash_intensity.geojson?ts=' + Date.now());
+      if (r.ok){
+        const j = await r.json();
+        if (j && j.features && j.features.length){ window.__ashIntensityGeojson = j; ok = true; }
+      }
+    }catch(e){ /* попробуем ещё раз */ }
+    if (!ok && attempt < 2) await new Promise(res=>setTimeout(res, 300));
+  }
+  // кэш ставим только при успешной загрузке, чтобы при повторном включении слоя
+  // (если первая попытка упала) данные подтянулись заново
+  if (ok) ashIntensityLoaded = true;
+}
+function renderAshIntensity(){
+  ashIntensityLayer.clearLayers();
+  if (!document.getElementById('lg_ashtint').checked) return;
+  const gj = window.__ashIntensityGeojson;
+  if (!gj || !gj.features || !gj.features.length){
+    // данные ещё не загружены — подтянем и перерисуем
+    loadAshIntensityGeojson().then(function(){
+      if (document.getElementById('lg_ashtint').checked) renderAshIntensity();
+    });
+    return;
+  }
+  // выбранная градация (выпадающее меню)
+  const sel = document.getElementById('ashtint_level');
+  const filter = sel && sel.value !== 'all' ? sel.value : null;
+  let feats = gj.features;
+  if (filter !== null){
+    const lv = parseInt(filter, 10);
+    feats = feats.filter(ft => (ft.properties || {}).level === lv);
+  }
+  if (!feats.length) return;
+  // Цвета берём из свойств фичи (палитра от бледно-синего к тёмно-фиолетовому)
+  const gjson = { type:'FeatureCollection', features: feats };
+  L.geoJSON(gjson, {
+    style: function(ft){
+      const p = ft.properties || {};
+      const color = p.color || '#2f7ec4';
+      return { color: color, weight: 1.8, fillColor: color, fillOpacity: 0.72, opacity: 1 };
+    },
+    onEachFeature: function(ft, lyr){
+      const p = ft.properties || {};
+      const nm = p.intensity || 'Пеплопады';
+      lyr.bindPopup('<b>' + nm + '</b><br>' +
+        (p.areaKm2 ? 'Площадь: ' + p.areaKm2 + ' км²' : '') +
+        '<br><span style="color:#666">Число наложений зон пеплопадов (условная интенсивность)</span>');
+    }
+  }).addTo(ashIntensityLayer).bringToFront();
+}
+
+// ---- Зоны риска (радиусы) — три отдельных слоя ----
+let zonePolygons = [];
+// Список вулканов, для которых рисуем зоны: вулканы России + вулканы мира (при включённом слое)
+function activeVolcanoes(){
+  const list = (V.VULKAN||[]).slice();
+  enrichWorldVolcanoes();
+  if (document.getElementById('lg_world') && document.getElementById('lg_world').checked && V.WORLD) list.push.apply(list, V.WORLD);
+  return list;
+}
+function renderZones(){
+  zonePolygons = [];
+  const activeV = activeVolcanoes();
+  // 15 км
+  {
+    const group = zone15Layer; group.clearLayers();
+    if (document.getElementById('lg_z15').checked){
+      activeV.forEach(v=>{
+        const z = V.ZONES.find(zz=>zz.radius===15); const color = z ? z.color : '#e74c3c';
+        const poly = L.circle([v.lat, v.lon], { radius:15*1000, color, weight:1.5, fillColor:color, fillOpacity:.12 });
+        let people = 0; V.SETTLEMENTS.forEach(s=>{ if (distKm(v.lat,v.lon,s.lat,s.lon) <= 15) people += s.pop; });
+        poly.bindPopup('<b>Зона смертельной опасности — '+v.name+'</b><br>В выбранной зоне: '+people+' чел.');
+        poly.on('click', ()=>{ document.getElementById('peopleInZone').textContent = people + ' чел.'; });
+        poly.zRadius = 15; poly.vulkan = v; zonePolygons.push(poly);
+        poly.addTo(group);
+      });
+    }
+  }
+  // 50 км
+  {
+    const group = zone50Layer; group.clearLayers();
+    if (document.getElementById('lg_z50').checked){
+      activeV.forEach(v=>{
+        const z = V.ZONES.find(zz=>zz.radius===50); const color = z ? z.color : '#e67e22';
+        const poly = L.circle([v.lat, v.lon], { radius:50*1000, color, weight:1.5, fillColor:color, fillOpacity:.12 });
+        let people = 0; V.SETTLEMENTS.forEach(s=>{ if (distKm(v.lat,v.lon,s.lat,s.lon) <= 50) people += s.pop; });
+        poly.bindPopup('<b>Зона высокого риска — '+v.name+'</b><br>В выбранной зоне: '+people+' чел.');
+        poly.on('click', ()=>{ document.getElementById('peopleInZone').textContent = people + ' чел.'; });
+        poly.zRadius = 50; poly.vulkan = v; zonePolygons.push(poly);
+        poly.addTo(group);
+      });
+    }
+  }
+  // 150 км
+  {
+    const group = zone150Layer; group.clearLayers();
+    if (document.getElementById('lg_z150').checked){
+      activeV.forEach(v=>{
+        const z = V.ZONES.find(zz=>zz.radius===150); const color = z ? z.color : '#f1c40f';
+        const poly = L.circle([v.lat, v.lon], { radius:150*1000, color, weight:1.5, fillColor:color, fillOpacity:.12 });
+        let people = 0; V.SETTLEMENTS.forEach(s=>{ if (distKm(v.lat,v.lon,s.lat,s.lon) <= 150) people += s.pop; });
+        poly.bindPopup('<b>Зона пеплопадов — '+v.name+'</b><br>В выбранной зоне: '+people+' чел.');
+        poly.on('click', ()=>{ document.getElementById('peopleInZone').textContent = people + ' чел.'; });
+        poly.zRadius = 150; poly.vulkan = v; zonePolygons.push(poly);
+        poly.addTo(group);
+      });
+    }
+  }
+}
+
+// ---- Зона пеплопада ----
+function calcAshZone(){
+  if (!selectedVulkan) { alert('Сначала выберите вулкан на карте.'); return; }
+  const v = selectedVulkan;
+  const wind = parseFloat(document.getElementById('in_wind').value) || 8;
+  const dir = document.getElementById('in_dir').value;
+  const vol = parseFloat(document.getElementById('in_vol').value) || 0.3;
+  const days = parseInt(document.getElementById('in_days').value, 10) || 3;
+  // Модель дальности пеплопада: чем выше вулкан, тем выше эруптивная колонна,
+  // тем сильнее верхние ветры и тем дальше пепел уносится (ГИПОТЕЗА — подтверждается).
+  // heightFactor: от 0.8 (низкий вулкан) до ~2.0 (высокий, Эльбрус/Ключевская).
+  const baseRate = wind*3.6*2.2; // км/сут при базовой (средней) высоте
+  const hf = 0.8 + Math.min(1, (v.h||0)/5600)*1.2; // 0.8..2.0
+  const cap = 400 + hf*120;      // потолок тоже растёт с высотой
+  const rate = baseRate * hf;    // эффективная скорость разноса с высотой
+  const dayCap = cap/rate;       // сутки до максимального покрытия
+  let speedKm;
+  if (days*rate <= cap){ speedKm = days*rate; }
+  else { speedKm = cap + (days - dayCap)*rate*0.10; }
+  const widthKm = Math.min(120, vol * 160);
+  const azim = DIR_AZIMUTH[dir] || 0;
+  const start = L.latLng(v.lat, v.lon);
+  // Треугольная (острая) зона: вершина у вулкана, две стороны расходятся под углом, дальняя грань.
+  const halfAngle = Math.min(30, Math.max(14, 26 - vol*8)); // градусов по каждую сторону от азимута
+  const left  = destPoint(start, azim - halfAngle, speedKm);
+  const right = destPoint(start, azim + halfAngle, speedKm);
+  const ring = [ [start.lat,start.lng], [left.lat,left.lng], [right.lat,right.lng] ];
+  // ---- Проксимальное осаждение пепла (гипотеза) ----
+  // Часть пепла оседает вблизи вулкана. Радиус ограничен 1..5 км и растёт с высотой
+  // и продолжительностью (до предела).
+  const proxBase = 1.0 + Math.min(1,(v.h||0)/5600)*2.0;        // 1.0..3.0 км от высоты
+  const proxDays = Math.min(2.0, days*0.25);                    // + до 2 км от продолжительности
+  const proxRadius = Math.max(1.0, Math.min(5.0, proxBase + proxDays));
+  ashLayer.clearLayers();
+  currentAsh = { polygon:null, days:days, params:{ v:v, wind:wind, dir:dir, vol:vol }, people:0, proxRadius: proxRadius, mode: currentAsh && currentAsh.mode ? currentAsh.mode : 'forecast' };
+  const proxCircle = L.circle([v.lat, v.lon], { radius: proxRadius*1000, color:'#e8a13c', weight:2, fillColor:'#e8a13c', fillOpacity:.30 });
+  proxCircle.bindPopup('<b>Проксимальное осаждение пепла</b><br>Радиус: ' + proxRadius.toFixed(1) + ' км');
+  proxCircle.addTo(ashLayer);
+  const poly = L.polygon(ring, { color:'#f1c40f', weight:2, fillColor:'#f1c40f', fillOpacity:.28 }).addTo(ashLayer);
+  let people = 0;
+  V.SETTLEMENTS.forEach(s=>{ if (pointInPoly([s.lat,s.lon], ring)) people += s.pop; });
+  poly.bindPopup('<b>Зона пеплопада</b><br>Людей в зоне: '+people+' чел.');
+  poly.on('click', ()=>{ document.getElementById('peopleInZone').textContent = people + ' чел.'; });
+  currentAsh.polygon = poly;
+  currentAsh.people = people;
+  currentAsh.areaKm2 = polygonAreaKm2(ring);
+  // Площадь привулканической зоны (круг радиусом proxRadius) — π·r²
+  currentAsh.proxAreaKm2 = Math.PI * proxRadius * proxRadius;
+  // Выбросы в атмосферу (тонн): зависимость от объёма и продолжительности извержения
+  currentAsh.emissions = computeEmissions(vol, currentAsh.days);
+  // Высота подъёма эруптивной колонны (прогноз) — зависит от VEI, объёма и температуры воздуха
+  const tempC = parseFloat(document.getElementById('in_temp').value);
+  currentAsh.columnHeightKm = computeColumnHeight(v.power, vol, currentAsh.days, tempC);
+  currentAsh.columnTempC = tempC;
+  setEl('columnHeight', formatHeightM(currentAsh.columnHeightKm));
+  document.getElementById('peopleInZone').textContent = people + ' чел.';
+  const areaEl = document.getElementById('zoneArea');
+  if (areaEl) areaEl.textContent = currentAsh.areaKm2.toFixed(1) + ' км²';
+  const proxAreaEl = document.getElementById('proxArea');
+  if (proxAreaEl) proxAreaEl.textContent = currentAsh.proxAreaKm2.toFixed(1) + ' км²';
+  // Выбросы в меню «Модель»
+  if (currentAsh.emissions){
+    const em = currentAsh.emissions;
+    setEl('emH2O', formatTons(em.h2o));
+    setEl('emCO2', formatTons(em.co2));
+    setEl('emSO2', formatTons(em.so2));
+    setEl('emHal', formatTons(em.hal));
+    setEl('emAsh', formatTons(em.ash));
+  }
+  document.getElementById('stepval').textContent = days;
+  updateResults();
+}
+
+// Азимуты по направлениям ветра
+const DIR_AZIMUTH = { 'С':0, 'СВ':45, 'В':90, 'ЮВ':135, 'Ю':180, 'ЮЗ':225, 'З':270, 'СЗ':315 };
+// Текстовое название направления (из данных) → код в селекте
+const DIR_CODE = { 'север': 'С', 'северо-восток': 'СВ', 'восток': 'В', 'юго-восток': 'ЮВ', 'юг': 'Ю', 'юго-запад': 'ЮЗ', 'запад': 'З', 'северо-запад': 'СЗ' };
+
+// ---- Круг 12 сегментов направления ветра ----
+// 12 сегментов по 30°, направления: Ю(180) вниз, С(0) вверх, по часовой через СВ,В,ЮВ,Ю,ЮЗ,З,СЗ
+const WIND_DIRS_12 = ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ','С','СВ','В','ЮВ']; // не используется напрямую; сегменты по азимуту
+// Функция: азимут (град) → код направления (8 румбов)
+const AZIM_TO_DIR = {};
+Object.keys(DIR_AZIMUTH).forEach(k=>{ AZIM_TO_DIR[DIR_AZIMUTH[k]] = k; });
+
+function drawWindCompass(){
+  const svg = document.getElementById('windCompass');
+  if (!svg) return;
+  svg.innerHTML = '';
+  const cx = 160, cy = 160, R = 140;
+  const NS = 'http://www.w3.org/2000/svg';
+  // 12 сегментов по 30°
+  for (let i=0;i<12;i++){
+    const a0 = (i*30 - 90) * Math.PI/180; // начальный угол (0° = восток в SVG-координатах); повернём так, чтобы 0° был на север
+    const a1 = ((i+1)*30 - 90) * Math.PI/180;
+    const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0);
+    const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1);
+    const ax = cx + 16*Math.cos(a0), ay = cy + 16*Math.sin(a0);
+    const bx = cx + 16*Math.cos(a1), by = cy + 16*Math.sin(a1);
+    // центральный азимут сегмента (0=север), т.е. i*30; округляем до ближайшего румба (45°)
+    const midAzi = i*30;
+    const dir = AZIM_TO_DIR[ Math.round(midAzi/45)*45 ] || 'С';
+    const path = document.createElementNS(NS,'path');
+    path.setAttribute('d','M '+ax+' '+ay+' L '+x0+' '+y0+' A '+R+' '+R+' 0 0 1 '+x1+' '+y1+' L '+bx+' '+by+' Z');
+    path.setAttribute('fill', (i%2===0) ? '#1c3c5e' : '#16324f');
+    path.setAttribute('stroke','#2c527c');
+    path.setAttribute('stroke-width','1');
+    path.setAttribute('class','seg');
+    path.setAttribute('data-dir', dir);
+    if (dir === document.getElementById('in_dir').value) path.classList.add('active');
+    path.addEventListener('click', ()=>{
+      document.getElementById('in_dir').value = dir;
+      updateCompassActive();
+      document.getElementById('windCompassVal').textContent = dir;
+      if (selectedVulkan) calcAshZone();
+    });
+    svg.appendChild(path);
+  }
+  // подписи направлений по внешнему краю
+  const LABELS = [
+    ['С',0],['СВ',45],['В',90],['ЮВ',135],['Ю',180],['ЮЗ',225],['З',270],['СЗ',315]
+  ];
+  LABELS.forEach(([txt,deg])=>{
+    const a = (deg - 90) * Math.PI/180;
+    const t = document.createElementNS(NS,'text');
+    t.setAttribute('x', cx + (R+24)*Math.cos(a));
+    t.setAttribute('y', cy + (R+24)*Math.sin(a));
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('dominant-baseline','middle');
+    t.setAttribute('fill','#9fb6d0');
+    t.setAttribute('font-size','13');
+    t.setAttribute('font-weight','700');
+    t.textContent = txt;
+    svg.appendChild(t);
+  });
+  // стрелка в центре
+  const arrow = document.createElementNS(NS,'line');
+  arrow.setAttribute('x1', cx); arrow.setAttribute('y1', cy);
+  arrow.setAttribute('x2', cx); arrow.setAttribute('y2', cy - (R-10));
+  arrow.setAttribute('stroke','#ffd47a'); arrow.setAttribute('stroke-width','3');
+  arrow.setAttribute('id','compassArrow');
+  svg.appendChild(arrow);
+}
+
+function updateCompassActive(){
+  document.querySelectorAll('#windCompass .seg').forEach(s=>{
+    s.classList.toggle('active', s.dataset.dir === document.getElementById('in_dir').value);
+  });
+  const cur = document.getElementById('in_dir').value;
+  document.getElementById('windCompassVal').textContent = cur;
+  const deg = DIR_AZIMUTH[cur] || 0;
+  const a = (deg - 90) * Math.PI/180;
+  const arrow = document.getElementById('compassArrow');
+  if (arrow){
+    arrow.setAttribute('x2', 160 + (140-14)*Math.cos(a));
+    arrow.setAttribute('y2', 160 + (140-14)*Math.sin(a));
+  }
+}
+
+document.getElementById('in_dir').addEventListener('change', ()=>{
+  updateCompassActive();
+  if (selectedVulkan) calcAshZone();
+});
+
+// Точка на расстоянии d км от точки по азимуту
+function destPoint(latlng, azim, d){
+  const R = 6371;
+  const brng = azim * Math.PI/180;
+  const lat1 = latlng.lat*Math.PI/180, lon1 = latlng.lng*Math.PI/180;
+  const lat2 = Math.asin(Math.sin(lat1)*Math.cos(d/R) + Math.cos(lat1)*Math.sin(d/R)*Math.cos(brng));
+  const lon2 = lon1 + Math.atan2(Math.sin(brng)*Math.sin(d/R)*Math.cos(lat1), Math.cos(d/R)-Math.sin(lat1)*Math.sin(lat2));
+  return L.latLng(lat2*180/Math.PI, lon2*180/Math.PI);
+}
+
+function pointInPoly(pt, poly){
+  const x = pt[0], y = pt[1];
+  let inside = false;
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+    if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside;
+  }
+  return inside;
+}
+
+// Площадь сферического полигона (в км²) по формуле превышения сферы.
+// Вход: массив [ [lat, lon], ... ] (внешний контур без замыкания).
+function polygonAreaKm2(pts){
+  const R = 6371; // км
+  if (!pts || pts.length < 3) return 0;
+  let area = 0;
+  const n = pts.length;
+  for (let i=0; i<n; i++){
+    const p1 = pts[i], p2 = pts[(i+1)%n];
+    const phi1 = p1[0]*Math.PI/180, lam1 = p1[1]*Math.PI/180;
+    const phi2 = p2[0]*Math.PI/180, lam2 = p2[1]*Math.PI/180;
+    area += (lam2 - lam1) * (2 + Math.sin(phi1) + Math.sin(phi2));
+  }
+  return Math.abs(area * R * R / 2);
+}
+
+// ---- Выбросы в атмосферу (модель) ----
+// Оценка массы вулканических эмиссий по данным опубликованных измерений.
+// Используем объём выброса (км³) и продолжительность извержения (сутки):
+// масса на 1 км³ извергнутого материала × объём × коэффициент длительности.
+// Средние отношения для андезитовых/базальтовых извержений (по Oppenheimer, Andres,
+// HVO/IAVCEI, GVP, Witter et al. и др.), пересчитаны в тонны/км³ магмы.
+function computeEmissions(volKm3, days){
+  const vol = Math.max(0.01, isFinite(volKm3) ? volKm3 : 0.3);
+  const d = Math.max(1, Math.round(isFinite(days) ? days : 3));
+  // Удельные выбросы, т/км³
+  const h2oPerKm3 = 1.35e8;    // водяной пар (магма ~5% H₂O, плотность 2700 кг/м³)
+  const co2PerKm3 = 2.5e7;     // углекислый газ
+  const so2PerKm3 = 8.0e6;     // соединения серы (SO₂-эквивалент)
+  const halPerKm3 = 1.5e5;     // галогеноводороды (HF, HCl, HBr)
+  const ashPerKm3 = 2.5e9;     // вулканический пепел (твёрдые частицы)
+  // Коэффициент длительности: чем дольше извержение, тем (в разумных пределах) больше
+  // суммарный выброс. 1 сут → 1.0, 3 сут → ~1.24, 6 сут → ~1.6, 30 сут → 2.5 (потолок).
+  const baseScale = Math.min(2.5, Math.max(0.5, 1 + (d-1)*0.12));
+  return {
+    h2o: h2oPerKm3 * vol * baseScale,
+    co2: co2PerKm3 * vol * baseScale,
+    so2: so2PerKm3 * vol * baseScale,
+    hal: halPerKm3 * vol * baseScale,
+    ash: ashPerKm3 * vol * baseScale
+  };
+}
+function formatTons(v){
+  if (v == null || !isFinite(v)) return '—';
+  if (v >= 1e9) return (v/1e9).toFixed(2) + ' млрд т';
+  if (v >= 1e6) return (v/1e6).toFixed(1) + ' млн т';
+  if (v >= 1e3) return (v/1e3).toFixed(0) + ' тыс. т';
+  return Math.round(v) + ' т';
+}
+function setEl(id, val){
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ---- Высота подъёма эруптивной колонны (модель) ----
+// Базовая высота колонны зависит от мощности извержения (индекса VEI) — типовые
+// значения эксплозивных извержений. Дополнительно высота корректируется по объёму
+// выброса (на единицу времени) и по температуре окружающего воздуха: холодный воздух
+// усиливает плавучесть (конденсация/нагрев) и поднимает колонну выше, тёплый — снижает.
+const H_VEI_KM = { 1:2, 2:3.5, 3:6, 4:9, 5:13, 6:18, 7:25, 8:34 };
+function computeColumnHeight(vei, volKm3, days, tempC){
+  const base = H_VEI_KM[Math.round(vei)] || (vei>=6 ? 22 : (vei>=4 ? 10 : 5)); // км
+  const vol = Math.max(0.2, isFinite(volKm3) ? volKm3 : 0.3);
+  const volFactor = 1 + 0.25*Math.log2(vol/0.3);       // больше объёма за время → выше
+  const t = isFinite(tempC) ? tempC : 0;
+  const tempFactor = 1 - t*0.008;                        // холоднее → выше, теплее → ниже
+  const H = base * Math.max(0.6, volFactor) * Math.max(0.7, Math.min(1.25, tempFactor));
+  return H; // км
+}
+function formatHeightM(km){
+  if (km == null || !isFinite(km)) return '—';
+  return Math.round(km*1000).toLocaleString('ru-RU') + ' м';
+}
+
+// ---- Результаты ----
+function updateResults(){
+  const rp = document.getElementById('result-params');
+  if (currentAsh && currentAsh.params){
+    const p = currentAsh.params;
+    rp.innerHTML = '';
+    rp.innerHTML += '<div><b>Вулкан:</b> '+p.v.name+'</div>';
+    rp.innerHTML += '<div><b>Высота:</b> '+p.v.h+' м</div>';
+    rp.innerHTML += '<div><b>Мощность:</b> '+p.v.power+' (VEI, прогноз)</div>';
+    rp.innerHTML += '<div><b>Объём выброса:</b> '+p.vol+' км³</div>';
+    rp.innerHTML += '<div><b>Ветер:</b> '+p.dir+', '+p.wind+' м/с</div>';
+    rp.innerHTML += '<div><b>Продолжительность:</b> '+currentAsh.days+' сут</div>';
+    rp.innerHTML += '<div><b>Проксимальное осаждение:</b> '+(currentAsh.proxRadius||'—')+' км</div>';
+    if (currentAsh.columnHeightKm != null){
+      rp.innerHTML += '<div><b>Высота подъёма эруптивной колонны:</b> '+formatHeightM(currentAsh.columnHeightKm)+'</div>';
+    }
+    if (currentAsh.areaKm2 != null){
+      rp.innerHTML += '<div><b>Площадь зоны:</b> '+currentAsh.areaKm2.toFixed(1)+' км²</div>';
+    }
+    if (currentAsh.proxAreaKm2 != null){
+      rp.innerHTML += '<div><b>Площадь привулканической зоны:</b> '+currentAsh.proxAreaKm2.toFixed(1)+' км²</div>';
+    }
+    if (currentAsh.emissions){
+      const em = currentAsh.emissions;
+      rp.innerHTML += '<div><b>Водяной пар (H₂O):</b> '+formatTons(em.h2o)+'</div>';
+      rp.innerHTML += '<div><b>Углекислый газ (CO₂):</b> '+formatTons(em.co2)+'</div>';
+      rp.innerHTML += '<div><b>Соединения серы:</b> '+formatTons(em.so2)+'</div>';
+      rp.innerHTML += '<div><b>Галогеноводороды (HF, HCl, HBr):</b> '+formatTons(em.hal)+'</div>';
+      rp.innerHTML += '<div><b>Вулканический пепел (твёрдые частицы):</b> '+formatTons(em.ash)+'</div>';
+    }
+  } else {
+    rp.innerHTML = '<div>—</div>';
+  }
+  updateResultSettlements();
+}
+
+function updateResultSettlements(){
+  const rs = document.getElementById('result-settlements');
+  const rp = document.getElementById('result-people');
+  if (!currentAsh || !currentAsh.polygon){ rs.innerHTML = '<div>—</div>'; rp.textContent = '—'; return; }
+  const ring = currentAsh.polygon.getLatLngs();
+  // L.polygon возвращает [ [внешний контур] ], берём первый (внешний)
+  const coords = (ring && ring[0] ? ring[0] : ring).map(p=>[p.lat, p.lng]);
+  let people = 0, lines = '';
+  V.SETTLEMENTS.forEach(s=>{
+    if (pointInPoly([s.lat,s.lon], coords)){
+      people += s.pop;
+      lines += '<div>'+s.name+' — '+(s.pop/1000).toFixed(1)+' тыс. чел.</div>';
+    }
+  });
+  rs.innerHTML = lines || '<div>Нет населённых пунктов в зоне</div>';
+  rp.textContent = people + ' чел.';
+  const areaEl = document.getElementById('result-area');
+  if (areaEl && currentAsh.areaKm2 != null) areaEl.textContent = currentAsh.areaKm2.toFixed(1) + ' км²';
+  const proxAreaEl = document.getElementById('result-prox-area');
+  if (proxAreaEl && currentAsh.proxAreaKm2 != null) proxAreaEl.textContent = currentAsh.proxAreaKm2.toFixed(1) + ' км²';
+  // Выбросы на вкладке «Результаты»
+  const emEl = document.getElementById('result-emissions');
+  if (emEl){
+    if (currentAsh.emissions){
+      const em = currentAsh.emissions;
+      emEl.innerHTML = '';
+      emEl.innerHTML += '<div><b>Водяной пар (H₂O):</b> '+formatTons(em.h2o)+'</div>';
+      emEl.innerHTML += '<div><b>Углекислый газ (CO₂):</b> '+formatTons(em.co2)+'</div>';
+      emEl.innerHTML += '<div><b>Соединения серы:</b> '+formatTons(em.so2)+'</div>';
+      emEl.innerHTML += '<div><b>Галогеноводороды (HF, HCl, HBr):</b> '+formatTons(em.hal)+'</div>';
+      emEl.innerHTML += '<div><b>Вулканический пепел (твёрдые частицы):</b> '+formatTons(em.ash)+'</div>';
+    } else {
+      emEl.innerHTML = '<div>—</div>';
+    }
+  }
+}
+
+// ---- Экспорт границы зоны пеплопада ----
+function geoJsonOfAshZone(){
+  if (!currentAsh || !currentAsh.polygon) return null;
+  const ring = ((currentAsh.polygon.getLatLngs())[0] || []).map(p=>[p.lng, p.lat]); // [lon, lat]
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { name: 'Зона пеплопада' }
+    }]
+  };
+}
+
+async function exportAshZone(){
+  if (!currentAsh || !currentAsh.polygon){ alert('Сначала рассчитайте зону пеплопада.'); return; }
+  const gj = geoJsonOfAshZone();
+  if (!gj){ alert('Нет данных для экспорта.'); return; }
+  const isDesktop = window.pywebview && window.pywebview.api && window.pywebview.api.export_zone_shp;
+  if (isDesktop){
+    try{
+      const res = await window.pywebview.api.export_zone_shp(JSON.stringify(gj));
+      if (res && res.error){ alert('Ошибка экспорта SHP: '+res.error); }
+      else if (res){ alert('Координаты зоны пеплопада сохранены (SHP):\n'+res); }
+    }catch(e){ alert('Ошибка экспорта SHP: '+e); }
+    return;
+  }
+  // Веб-версия — скачивание GeoJSON с координатами границы
+  const blob = new Blob([JSON.stringify(gj, null, 2)], { type:'application/geo+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zona_peplopada.geojson';
+  a.click();
+}
+
+// ---- Экспорт привулканической зоны (круг проксимального осаждения) ----
+function geoJsonOfProxZone(){
+  if (!currentAsh || !currentAsh.params) return null;
+  const v = currentAsh.params.v;
+  const r = currentAsh.proxRadius;
+  if (r == null) return null;
+  // Строим окружность радиусом r км вокруг вулкана -> аппроксимируем многоугольником 64 точками
+  const pts = [];
+  const steps = 64;
+  for (let i=0; i<steps; i++){
+    const a = (i/steps) * 2 * Math.PI;
+    const p = destPoint(L.latLng(v.lat, v.lon), a*180/Math.PI, r);
+    pts.push([p.lng, p.lat]);
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [pts] },
+      properties: { name: 'Привулканическая зона пеплопада' }
+    }]
+  };
+}
+
+async function exportProxZone(){
+  if (!currentAsh || currentAsh.proxRadius == null){ alert('Сначала рассчитайте зону пеплопада.'); return; }
+  const gj = geoJsonOfProxZone();
+  if (!gj){ alert('Нет данных для экспорта привулканической зоны.'); return; }
+  const isDesktop = window.pywebview && window.pywebview.api && window.pywebview.api.export_zone_shp;
+  if (isDesktop){
+    try{
+      const res = await window.pywebview.api.export_zone_shp(JSON.stringify(gj), 'zona_privulkanicheskaya');
+      if (res && res.error){ alert('Ошибка экспорта SHP: '+res.error); }
+      else if (res){ alert('Привулканическая зона сохранена (SHP):\n'+res); }
+    }catch(e){ alert('Ошибка экспорта SHP: '+e); }
+    return;
+  }
+  const blob = new Blob([JSON.stringify(gj, null, 2)], { type:'application/geo+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zona_privulkanicheskaya.geojson';
+  a.click();
+}
+
+// ---- Экспорт данных (вулканы РФ, вулканы мира, заповедники, НП) в SHP ----
+// Общий помощник: превращает массив точечных/полигональных объектов в GeoJSON
+// FeatureCollection и отправляет в настольную версию (export_shp) либо скачивает .geojson.
+function fcProps(p){ return Object.assign({}, p); }
+function geoJsonPoints(features){
+  return {
+    type: 'FeatureCollection',
+    features: features.map(f=>{
+      const coords = f.geometry.coordinates; // [lon, lat]
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: coords },
+        properties: fcProps(f.properties)
+      };
+    })
+  };
+}
+function geoJsonFromLayerGroup(layerGroup, propsFn){
+  const feats = [];
+  layerGroup.eachLayer(l=>{
+    if (l.feature){ // GeoJSON слой (резервы/ЗОУИТ) — используем его geometry
+      const g = l.feature.geometry;
+      if (g) feats.push({ type:'Feature', geometry: g, properties: fcProps(propsFn ? propsFn(l.feature.properties) : (l.feature.properties||{})) });
+    } else if (l.getLatLngs){ // многоугольник
+      const rings = L.GeoJSON.coordsToLatLngs(l.getLatLngs(), 1);
+      const outer = (rings[0]||[]).map(pp=>[pp.lng, pp.lat]);
+      const props = propsFn ? propsFn(l) : {};
+      feats.push({ type:'Feature', geometry:{ type:'Polygon', coordinates:[outer] }, properties: fcProps(props) });
+    } else if (l.getLatLng){ // точка/маркер
+      const ll = l.getLatLng();
+      const props = propsFn ? propsFn(l) : {};
+      feats.push({ type:'Feature', geometry:{ type:'Point', coordinates:[ll.lng, ll.lat] }, properties: fcProps(props) });
+    }
+  });
+  return { type:'FeatureCollection', features: feats };
+}
+async function exportShp(gj, baseName){
+  const isDesktop = window.pywebview && window.pywebview.api && window.pywebview.api.export_shp;
+  if (isDesktop){
+    try{
+      const res = await window.pywebview.api.export_shp(JSON.stringify(gj), baseName);
+      if (res && res.error){ alert('Ошибка экспорта SHP: '+res.error); }
+      else if (res){ alert('Данные сохранены (SHP):\n'+res); }
+    }catch(e){ alert('Ошибка экспорта SHP: '+e); }
+    return;
+  }
+  const blob = new Blob([JSON.stringify(gj, null, 2)], { type:'application/geo+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = baseName + '.geojson';
+  a.click();
+}
+
+function exportVulkanyRF(){
+  enrichWorldVolcanoes();
+  const feats = (V.VULKAN||[]).map(v=>({
+    geometry:{ type:'Point', coordinates:[v.lon, v.lat] },
+    properties:{ name:v.name, region:v.region||'', height:v.h, power:v.power||'', temp:v.temp||'' }
+  }));
+  exportShp({ type:'FeatureCollection', features: feats }, 'vulkany_rossii');
+}
+function exportVulkanyWorld(){
+  enrichWorldVolcanoes();
+  const feats = (V.WORLD||[]).map(v=>({
+    geometry:{ type:'Point', coordinates:[v.lon, v.lat] },
+    properties:{ name:v.name, country:v.country||'', height:v.h, power:v.power||'', temp:v.temp||'' }
+  }));
+  exportShp({ type:'FeatureCollection', features: feats }, 'vulkany_world');
+}
+function exportReserves(){
+  const gj = window.__reserveGeojson;
+  if (gj && gj.features && gj.features.length){
+    exportShp(gj, 'zapovedniki');
+    return;
+  }
+  // если реальных границ нет — схематичные контуры из V.RESERVES
+  const feats = (V.RESERVES||[]).map(r=>({
+    geometry:{ type:'Polygon', coordinates:[ (r.ring||[]).map(p=>[p[1], p[0]]) ] },
+    properties:{ name:r.name }
+  }));
+  exportShp({ type:'FeatureCollection', features: feats }, 'zapovedniki');
+}
+function exportSettlements(){
+  const feats = (V.SETTLEMENTS||[]).map(s=>({
+    geometry:{ type:'Point', coordinates:[s.lon, s.lat] },
+    properties:{ name:s.name, pop:s.pop }
+  }));
+  exportShp({ type:'FeatureCollection', features: feats }, 'naselennye_punkty');
+}
+
+// ---- Отчёт (.docx со схемой) ----
+// Асинхронная отрисовка схемы с картографическим фоном OpenTopoMap
+// Плоскость — Web Mercator; масштаб подбирается так, чтобы зона пеплопада была во всю схему.
+async function drawSchemeCanvas(){
+  const v = currentAsh.params.v;
+  const ring = ((currentAsh.polygon.getLatLngs())[0] || []).map(p=>[p.lat,p.lng]);
+  const W = 1100, H = 800, M = 80;
+  // максимальный охват: зона 150 км и разлёт пеплопада
+  let maxKm = 150;
+  ring.forEach(p=>{ const d = distKm(v.lat,v.lon,p[0],p[1]); if (d>maxKm) maxKm = d; });
+  maxKm *= 1.1;
+  const usable = Math.min(W,H)/2 - M;   // px от центра до края
+  const mppTarget = (maxKm*1000)/usable; // м/пикс желаемый
+  const lat0 = v.lat*Math.PI/180;
+  let z = Math.ceil(Math.log2(156543.03392*Math.cos(lat0)/mppTarget));
+  z = Math.min(17, Math.max(5, z));
+  const mpp = 156543.03392*Math.cos(lat0)/Math.pow(2,z); // м/пикс на выбранном зуме
+  const world = 256*Math.pow(2,z);
+  const xPix = lon => (lon+180)/360*world;
+  const yPix = lat => (1 - Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*world;
+  const cxPix = xPix(v.lon), cyPix = yPix(v.lat);
+  const offX = cxPix - W/2, offY = cyPix - H/2;
+  const toXY = (lat,lon)=>[xPix(lon)-offX, yPix(lat)-offY];
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
+  // --- Картографический фон OpenTopoMap (тайлы) ---
+  const x0 = Math.floor(offX/256), x1 = Math.floor((offX+W)/256);
+  const y0 = Math.floor(offY/256), y1 = Math.floor((offY+H)/256);
+  const tiles = [];
+  const maxTile = Math.pow(2,z);
+  for (let tx=x0; tx<=x1; tx++) for (let ty=y0; ty<=y1; ty++){
+    if (tx<0||ty<0||tx>=maxTile||ty>=maxTile) continue;
+    tiles.push(new Promise(res=>{
+      let done = false;
+      const fin = ()=>{ if (!done){ done = true; res(); } };
+      const t = setTimeout(fin, 5000);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = ()=>{ clearTimeout(t); try{ ctx.drawImage(img, tx*256-offX, ty*256-offY); }catch(e){} fin(); };
+      img.onerror = ()=>{ clearTimeout(t); fin(); };
+      img.src = 'https://a.tile.opentopomap.org/'+z+'/'+tx+'/'+ty+'.png';
+    }));
+  }
+  await Promise.all(tiles);
+  // --- Векторные слои поверх фона ---
+  const rp = km => km*1000/mpp;
+  // круги зон
+  [[15,'#e74c3c'],[50,'#f39c12'],[150,'#f1c40f']].forEach(zr=>{
+    ctx.beginPath();
+    ctx.arc(W/2, H/2, rp(zr[0]), 0, Math.PI*2);
+    ctx.strokeStyle = zr[1]; ctx.lineWidth = 3;
+    ctx.setLineDash([]); ctx.stroke();
+    // подпись радиуса у края круга (для 50 и 150 км)
+    if (zr[0] >= 50){
+      const lx = W/2 + rp(zr[0])*Math.cos(-30*Math.PI/180);
+      const ly = H/2 + rp(zr[0])*Math.sin(-30*Math.PI/180);
+      ctx.fillStyle = zr[1]; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(zr[0]+' км', lx+4, ly-4);
+    }
+  });
+  // зона пеплопада (полигон)
+  if (ring.length){
+    ctx.beginPath();
+    ring.forEach((p,i)=>{ const xy=toXY(p[0],p[1]); i?ctx.lineTo(xy[0],xy[1]):ctx.moveTo(xy[0],xy[1]); });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(231,126,34,.5)'; ctx.fill();
+    ctx.strokeStyle = '#d35400'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  // точка вулкана
+  ctx.beginPath(); ctx.arc(W/2, H/2, 9, 0, Math.PI*2);
+  ctx.fillStyle = '#e74c3c'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#000'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(v.name, W/2+14, H/2-10);
+  // НП в зоне 150 км
+  V.SETTLEMENTS.forEach(s=>{
+    const d = distKm(v.lat,v.lon,s.lat,s.lon);
+    if (d > 150) return;
+    const xy = toXY(s.lat,s.lon);
+    ctx.beginPath(); ctx.arc(xy[0],xy[1],6,0,Math.PI*2);
+    ctx.fillStyle = '#2980b9'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#1a1a1a'; ctx.font = '13px sans-serif';
+    ctx.fillText(s.name, xy[0]+9, xy[1]+4);
+  });
+  // --- Легенда вынесена отдельной картинкой (см. drawLegendCanvas) ---
+  // подпись
+  ctx.fillStyle = '#555'; ctx.font = '12px sans-serif';
+  ctx.fillText('Схема: вулкан в точке, радиусы зон (15/50/150 км), населённые пункты и граница зоны пеплопада.', 24, H-14);
+  ctx.fillText('Фон: © OpenTopoMap (CC-BY-SA)', 24, H-30);
+  return canvas.toDataURL('image/png');
+}
+
+// --- Отдельная картинка «Условные знаки» (легенда) ---
+function drawLegendCanvas(){
+  const LW = 340, LH = 190;
+  const canvas = document.createElement('canvas');
+  canvas.width = LW; canvas.height = LH;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.fillRect(0,0,LW,LH);
+  ctx.strokeStyle = '#c9d4e0'; ctx.lineWidth = 1; ctx.strokeRect(0.5,0.5,LW-1,LH-1);
+  ctx.fillStyle = '#000'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('Схема прогнозного извержения', 14, 26);
+  let ly = 48;
+  [[16,'#e74c3c','Вулкан (точка)'],[16,'#2980b9','Населённый пункт'],[16,'#e74c3c','Зона смертельной опасности (15 км)'],[16,'#f39c12','Зона высокого риска (50 км)'],[16,'#f1c40f','Зона пеплопадов (150 км)'],[16,'#e67e22','Зона распространения пеплопада']].forEach(([_,color,label])=>{
+    ctx.fillStyle = color; ctx.fillRect(14, ly-9, 16, 16);
+    ctx.strokeStyle = '#555'; ctx.strokeRect(14.5, ly-8.5, 15, 15);
+    ctx.fillStyle = '#333'; ctx.font = '13px sans-serif';
+    ctx.fillText(label, 38, ly+4);
+    ly += 24;
+  });
+  return canvas.toDataURL('image/png');
+}
+
+// --- Вспомогательные конструкторы для технического отчёта ---
+function reportRow(label, value){
+  return new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: label + ' ' }), new window.docx.TextRun({ text: String(value), bold:true }) ] });
+}
+function reportHeading1(text){ return new window.docx.Paragraph({ heading: window.docx.HeadingLevel.HEADING_1, children:[ new window.docx.TextRun({ text }) ] }); }
+function reportHeading2(text){ return new window.docx.Paragraph({ heading: window.docx.HeadingLevel.HEADING_2, children:[ new window.docx.TextRun({ text }) ] }); }
+function reportImage(dataUrl, w, h){
+  return new window.docx.Paragraph({ children:[ new window.docx.ImageRun({ data: dataUrl.split(',')[1], transformation:{ width:w, height:h } }) ] });
+}
+function reportPageBreak(){ return new window.docx.Paragraph({ children:[ new window.docx.PageBreak() ] }); }
+
+async function buildReport(){
+  if (!currentAsh){ alert('Сначала рассчитайте зону пеплопада.'); return; }
+  const dt = new Date();
+  const dateStr = dt.toLocaleDateString('ru-RU') + ' ' + dt.toLocaleTimeString('ru-RU');
+  const v = currentAsh.params.v;
+  const p = currentAsh.params;
+  const rt = currentAsh.rt;
+  const modeTitle = (currentAsh.mode==='realtime')
+    ? 'ТЕХНИЧЕСКИЙ ОТЧЁТ · ГЕОИНФОРМАЦИОННОЕ МОДЕЛИРОВАНИЕ ЗОНЫ ПЕПЛОПАДА · РЕЖИМ РЕАЛЬНОГО ВРЕМЕНИ'
+    : 'ТЕХНИЧЕСКИЙ ОТЧЁТ · ГЕОИНФОРМАЦИОННОЕ МОДЕЛИРОВАНИЕ ЗОНЫ ПЕПЛОПАДА · ПРОГНОЗНОЕ МОДЕЛИРОВАНИЕ';
+
+  // Снимок 3D-модели, если она построена и запущена (пользователь настроил вид)
+  let v3img = null;
+  try { if (typeof view3d !== 'undefined' && view3d && typeof view3d.screenshot === 'function') v3img = view3d.screenshot(); }
+  catch(e){ console.warn('Снимок 3D не получен:', e); }
+  // Схема зоны пеплопада
+  const scheme = await drawSchemeCanvas();
+  // Условные знаки — отдельный рисунок
+  const legend = drawLegendCanvas();
+
+  // Координаты границы зоны пеплопада
+  const ring = ((currentAsh.polygon.getLatLngs())[0] || []).map(pt=>[pt.lat, pt.lng]);
+  const coordRows = [];
+  coordRows.push(new window.docx.TableRow({ children:[
+    new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'№', bold:true }) ] }) ] }),
+    new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'Широта (с.ш.)', bold:true }) ] }) ] }),
+    new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'Долгота (в.д.)', bold:true }) ] }) ] })
+  ] }));
+  ring.forEach(function(pt, idx){
+    coordRows.push(new window.docx.TableRow({ children:[
+      new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: String(idx+1) }) ] }) ] }),
+      new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: pt[0].toFixed(6) }) ] }) ] }),
+      new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: pt[1].toFixed(6) }) ] }) ] })
+    ] }));
+  });
+
+  // Населённые пункты в опасной зоне
+  const npRows = [];
+  npRows.push(new window.docx.TableRow({ children:[
+    new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'Населённый пункт', bold:true }) ] }) ] }),
+    new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'Население, тыс. чел.', bold:true }) ] }) ] })
+  ] }));
+  V.SETTLEMENTS.forEach(function(s){
+    if (pointInPoly([s.lat,s.lon], ring)){
+      npRows.push(new window.docx.TableRow({ children:[
+        new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: s.name }) ] }) ] }),
+        new window.docx.TableCell({ children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text: (s.pop/1000).toFixed(1) }) ] }) ] })
+      ] }));
+    }
+  });
+  if (npRows.length === 1) npRows.push(new window.docx.TableRow({ children:[ new window.docx.TableCell({ columnSpan:2, children:[ new window.docx.Paragraph({ children:[ new window.docx.TextRun({ text:'Нет населённых пунктов в зоне' }) ] }) ] }) ] }));
+
+  // Выбросы в атмосферу
+  const em = currentAsh.emissions || {};
+  const colH = currentAsh.columnHeightKm;
+
+  const children = [
+    // Титул
+    new window.docx.Paragraph({ alignment: window.docx.AlignmentType.CENTER, children:[ new window.docx.TextRun({ text: 'Геопортал «Активные вулканические зоны России»', bold:true, size: 22 }) ] }),
+    new window.docx.Paragraph({ alignment: window.docx.AlignmentType.CENTER, children:[ new window.docx.TextRun({ text: modeTitle, bold:true, size: 14 }) ] }),
+    new window.docx.Paragraph({ alignment: window.docx.AlignmentType.RIGHT, children:[ new window.docx.TextRun({ text: 'Отчёт сформирован: ' + dateStr, size: 16 }) ] }),
+
+    // 1. Параметры моделирования
+    reportHeading2('1. Параметры моделирования'),
+    reportRow('Вулкан:', v.name + ' (' + v.region + ')'),
+    reportRow('Высота вершины:', v.h + ' м'),
+    reportRow('Мощность (индекс VEI, прогноз):', v.power),
+    reportRow('Объём выброса:', p.vol + ' км³'),
+    reportRow('Температура воздуха:', (currentAsh.columnTempC!=null?currentAsh.columnTempC.toFixed(0):'—') + ' °C'),
+    reportRow('Скорость ветра:', p.wind + ' м/с'),
+    reportRow('Направление ветра:', p.dir),
+    reportRow('Продолжительность:', currentAsh.days + ' сут'),
+    reportRow('Проксимальное осаждение:', (currentAsh.proxRadius||'—') + ' км'),
+    reportRow('Площадь зоны пеплопада:', (currentAsh.areaKm2!=null?currentAsh.areaKm2.toFixed(1):'—') + ' км²'),
+    reportRow('Площадь привулканической зоны:', (currentAsh.proxAreaKm2!=null?currentAsh.proxAreaKm2.toFixed(1):'—') + ' км²'),
+    reportRow('Людей в опасной зоне:', currentAsh.people + ' чел.'),
+
+    // 2. Высота подъёма эруптивной колонны
+    reportHeading2('2. Высота подъёма эруптивной колонны'),
+    reportRow('Расчётная высота подъёма:', formatHeightM(colH)),
+    reportRow('Методика:', 'зависит от мощности извержения (VEI), объёма выброса и температуры окружающего воздуха.'),
+
+    // 3. Расчётные значения выбросов
+    reportHeading2('3. Расчётные значения выбросов в атмосферу (тонн)'),
+    reportRow('Водяной пар (H₂O):', formatTons(em.h2o)),
+    reportRow('Углекислый газ (CO₂):', formatTons(em.co2)),
+    reportRow('Соединения серы (SO₂-экв.):', formatTons(em.so2)),
+    reportRow('Галогеноводороды (HF, HCl, HBr):', formatTons(em.hal)),
+    reportRow('Вулканический пепел (твёрдые частицы):', formatTons(em.ash)),
+  ];
+
+  // 4. Трёхмерная модель (если пользователь настроил 3D-вид)
+  if (v3img){
+    children.push(reportPageBreak());
+    children.push(reportHeading2('4. Трёхмерная модель рельефа (SRTM), вулканы и зоны'));
+    children.push(reportImage(v3img, 640, 486));
+  }
+
+  // 5. Схема зоны пеплопада
+  children.push(reportPageBreak());
+  children.push(reportHeading2((v3img?'5':'4') + '. Схема зоны пеплопада'));
+  children.push(reportImage(scheme, 640, 486));
+
+  // 6. Условные знаки — отдельный рисунок
+  children.push(reportPageBreak());
+  children.push(reportHeading2((v3img?'6':'5') + '. Условные знаки'));
+  children.push(reportImage(legend, 340*1.6, 190*1.6));
+
+  // 7. Таблица координат зоны пеплопада
+  children.push(reportPageBreak());
+  children.push(reportHeading2((v3img?'7':'6') + '. Координаты границы зоны пеплопада'));
+  children.push(new window.docx.Table({ width:{ size:100, type:window.docx.WidthType.PERCENTAGE }, rows: coordRows }));
+
+  // 8. Населённые пункты в опасной зоне
+  children.push(reportPageBreak());
+  children.push(reportHeading2((v3img?'8':'7') + '. Населённые пункты в опасной зоне'));
+  children.push(new window.docx.Table({ width:{ size:100, type:window.docx.WidthType.PERCENTAGE }, rows: npRows }));
+
+  // 9. Реальные метеоусловия (если режим реального времени)
+  if (rt){
+    children.push(reportPageBreak());
+    children.push(reportHeading2((v3img?'9':'8') + '. Реальные метеоусловия (Open-Meteo)'));
+    children.push(reportRow('Температура воздуха:', (rt.temp!=null?rt.temp.toFixed(0):'?') + ' °C'));
+    children.push(reportRow('Направление ветра:', rt.dir));
+    children.push(reportRow('Скорость ветра:', (rt.wind!=null?rt.wind.toFixed(1):'?') + ' м/с'));
+  }
+
+  const doc = new window.docx.Document({
+    sections: [{ properties:{}, children }]
+  });
+  window.docx.Packer.toBlob(doc).then(async blob=>{
+    // Настольная версия (pywebview/WebView2): сохраняем через JS-мост по умолчанию
+    // в каталог «Загрузки»; веб-версия работает через обычное скачивание.
+    const isDesktop = window.pywebview && window.pywebview.api && window.pywebview.api.save_report;
+    if (isDesktop){
+      const reader = new FileReader();
+      reader.onload = async ()=>{
+        const dataB64 = String(reader.result).split(',')[1];
+        try{
+          const res = await window.pywebview.api.save_report('otchet_izverzhenie.docx', dataB64);
+          if (res && res.error){ alert('Ошибка сохранения отчёта: '+res.error); }
+          else if (res){ alert('Отчёт сохранён в папку «Загрузки»:\n'+res); }
+        }catch(errPath){ alert('Ошибка сохранения отчёта: '+errPath); }
+      };
+      reader.readAsDataURL(blob);
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'otchet_izverzhenie.docx';
+      a.click();
+    }
+  }).catch(e=>{ alert('Ошибка формирования .docx: '+e.message); });
+}
+
+// ---- Вкладки ----
+function activateTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active', p.id==='tab-'+name));
+  if (name==='analysis' && typeof renderAnalysis==='function') renderAnalysis();
+  if (name==='realtime'){
+    if (typeof startRtClock==='function') startRtClock();
+    if (typeof loadRealtimeWeather==='function') loadRealtimeWeather();
+  }
+}
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t = e.target.closest('.tab');
+  if (t) activateTab(t.dataset.tab);
+});
+const tabs2 = document.getElementById('tabs2');
+if (tabs2){
+  tabs2.addEventListener('click', e=>{
+    const t = e.target.closest('.tab');
+    if (t) activateTab(t.dataset.tab);
+  });
+}
+
+// ---- Кнопки / слайдеры ----
+document.getElementById('btn_calc').addEventListener('click', calcAshZone);
+document.getElementById('btn_report').addEventListener('click', buildReport);
+const btnExport = document.getElementById('btn_export');
+if (btnExport) btnExport.addEventListener('click', exportAshZone);
+const btnExportProx = document.getElementById('btn_export_prox');
+if (btnExportProx) btnExportProx.addEventListener('click', exportProxZone);
+const rtCalcBtn = document.getElementById('btn_rt_calc');
+if (rtCalcBtn) rtCalcBtn.addEventListener('click', function(){ if (typeof buildRealtimeZone==='function') buildRealtimeZone(); });
+const rtReportBtn = document.getElementById('btn_rt_report');
+if (rtReportBtn) rtReportBtn.addEventListener('click', function(){ if (typeof buildRealtimeZone==='function') buildRealtimeZone(); buildReport(); });
+document.getElementById('minus').addEventListener('click', ()=>{
+  let d = parseInt(document.getElementById('in_days').value,10)||3;
+  d = Math.max(1, d-1);
+  document.getElementById('in_days').value = d;
+  document.getElementById('stepval').textContent = d;
+  calcAshZone();
+});
+document.getElementById('plus').addEventListener('click', ()=>{
+  let d = parseInt(document.getElementById('in_days').value,10)||3;
+  d = Math.min(30, d+1);
+  document.getElementById('in_days').value = d;
+  document.getElementById('stepval').textContent = d;
+  calcAshZone();
+});
+
+// ---- Анализ активности вулканов (графики) ----
+function dangerColor(d){ return d>=3 ? '#e74c3c' : (d===2 ? '#e67e22' : (d===1 ? '#f1c40f' : '#8ce0b0')); }
+// Годы начала/конца эпизода извержения. Поле end (если есть) = год окончания активности (>1 года).
+function evStart(e){ return e.year; }
+function evEnd(e){ return (e.end && e.end > e.year) ? e.end : e.year; }
+function evRangeText(e){ const s=evStart(e), en=evEnd(e); return (en>s) ? (s+'–'+en) : String(s); }
+
+function drawEruptionChart(ev, W, H){
+  const M = { top:28, right:24, bottom:58, left:48 };
+  const iw = W-M.left-M.right, ih = H-M.top-M.bottom;
+  const events = ev.events || [];
+  if (!events.length) return '';
+  const minY = Math.min.apply(null, events.map(evStart));
+  const maxY = Math.max.apply(null, events.map(evEnd));
+  const rangeYears = Math.max(1, maxY - minY + 1);
+  const slotW = iw / rangeYears;
+  function x(y){ return M.left + (y - minY)*slotW; }
+  const veiMax = Math.max.apply(null, events.map(function(e){ return e.vei; }));
+  const volMax = Math.max.apply(null, events.map(function(e){ return e.vol; }));
+  function yV(v){ return M.top + ih - (v/veiMax)*ih; }
+  function yVol(v){ return M.top + ih - (v/volMax)*ih; }
+  // Годы для подписей: начала всех извержений + конец многолетних
+  const labelYears = [];
+  events.forEach(function(e){ labelYears.push({ y:evStart(e), end:false }); if (evEnd(e)>evStart(e)) labelYears.push({ y:evEnd(e), end:true }); });
+  const shownYears = [];
+  labelYears.forEach(function(l){ if (shownYears.indexOf(l.y)<0) shownYears.push(l.y); });
+  let s = '';
+  s += '<rect x="'+(M.left-6)+'" y="'+(M.top-6)+'" width="'+(iw+12)+'" height="'+(ih+12)+'" fill="#132a44" rx="6"/>';
+  // Сетка и подписи ТОЛЬКО по годам извержений (начало + конец многолетних)
+  shownYears.forEach(function(yy){ s += '<line x1="'+x(yy)+'" y1="'+M.top+'" x2="'+x(yy)+'" y2="'+(M.top+ih)+'" stroke="#1c3c5e" stroke-width="1"/>'; });
+  shownYears.forEach(function(yy){ s += '<text x="'+(x(yy)+slotW/2)+'" y="'+(M.top+ih+16)+'" fill="#9fb6d0" font-size="10" text-anchor="middle">'+yy+'</text>'; });
+  for(let v=0; v<=veiMax; v++){ s += '<text x="'+(M.left-6)+'" y="'+(yV(v)+3)+'" fill="#9fb6d0" font-size="10" text-anchor="end">'+v+'</text>'; }
+  s += '<text x="'+(M.left-8)+'" y="'+(M.top+ih*0.5)+'" fill="#9fb6d0" font-size="10" transform="rotate(-90 '+(M.left-8)+' '+(M.top+ih*0.5)+')" text-anchor="middle">VEI / объём</text>';
+  // Столбики: от года НАЧАЛА до года КОНЦА включительно
+  events.forEach(function(e){
+    const y0=evStart(e), y1=evEnd(e);
+    const x0 = x(y0)+1, x1 = x(y1+1)-1;
+    const bx = x0, bw = Math.max(2, x1-x0), bh = yV(0)-yV(e.vei);
+    s += '<rect x="'+bx+'" y="'+yV(e.vei)+'" width="'+bw+'" height="'+bh+'" fill="'+dangerColor(e.danger)+'" opacity="0.8" rx="2"/>';
+  });
+  // Линия объёма — по центру года начала
+  s += '<polyline fill="none" stroke="#7fd3ff" stroke-width="2" points="'+events.map(function(e){ return (x(evStart(e))+slotW/2)+','+yVol(e.vol); }).join(' ')+'"/>';
+  events.forEach(function(e){ s += '<circle cx="'+(x(evStart(e))+slotW/2)+'" cy="'+yVol(e.vol)+'" r="3" fill="#7fd3ff"/>'; });
+  return s;
+}
+// Состояние вкладки «Анализ активности»
+let analysisShowAll = false;        // показывать ли все вулканы (иначе только выбранный)
+let analysisForecastId = null;      // id вулкана, у которого раскрыт прогноз
+
+function eruptionFor(id){ return (V.ERUPTIONS||[]).find(function(x){ return x.id===id; }); }
+function vulkanFor(id){ return (V.VULKAN||[]).find(function(x){ return x.id===id; }); }
+
+function renderAnalysis(){
+  const el = document.getElementById('analysis-wrap');
+  if (!el) return;
+  const W=360, H=230;
+  el.innerHTML = '';
+  if (!V.ERUPTIONS || !V.ERUPTIONS.length){ el.innerHTML='<div>Нет данных об извержениях.</div>'; return; }
+
+  // По умолчанию — только выбранный на карте вулкан; при «Показать остальные» — все.
+  let list;
+  if (analysisShowAll){
+    list = V.ERUPTIONS;
+  } else {
+    const sel = selectedVulkan ? eruptionFor(selectedVulkan.id) : null;
+    list = sel ? [sel] : [V.ERUPTIONS[0]];
+  }
+
+  list.forEach(function(ev){
+    const vk = vulkanFor(ev.id);
+    const dangerMax = Math.max.apply(null, ev.events.map(function(e){ return e.danger; }));
+    const dangerTxt = dangerMax>=3 ? 'критическая' : (dangerMax===2 ? 'высокая' : (dangerMax===1 ? 'умеренная' : 'низкая'));
+    const last = ev.events[ev.events.length-1];
+    const lastRange = evRangeText(last);
+    const isSel = selectedVulkan && selectedVulkan.id===ev.id;
+
+    const card = document.createElement('div');
+    card.className = 'volc-card' + (analysisForecastId===ev.id ? ' forecasted' : '');
+    card.innerHTML = '<div class="volc-card-title"><b>'+ev.name+'</b><span>высота '+ev.h+' м · '+ev.events.length+' изверж.</span></div>';
+    card.innerHTML += '<div class="volc-card-chart"><svg viewBox="0 0 '+W+' '+H+'" width="100%">'+drawEruptionChart(ev,W,H)+'</svg></div>';
+    card.innerHTML += '<div class="volc-card-note"><span class="danger" style="background:'+dangerColor(dangerMax)+'"></span>Уровень опасности: <b>'+dangerTxt+'</b>. Последнее извержение: <b>'+lastRange+'</b> (VEI '+last.vei+', объём '+last.vol.toFixed(2)+' км³). '+last.note+'</div>';
+
+    const actions = document.createElement('div');
+    actions.className = 'volc-card-actions';
+    let btns = '<button class="btn calc forecast" data-forecast="'+ev.id+'">Прогноз</button>';
+    if (vk && !isSel) btns = '<button class="btn calc build" data-select="'+ev.id+'">Выбрать на карте</button>' + btns;
+    actions.innerHTML = btns;
+    card.appendChild(actions);
+
+    if (analysisForecastId===ev.id){
+      const fi = document.createElement('div');
+      fi.className = 'forecast-info';
+      fi.innerHTML = '<b>Прогноз нового извержения</b><br>' +
+        (ev.forecast || 'Официальный прогноз отсутствует; вулкан находится под постоянным мониторингом.') +
+        '<br><button class="btn calc build" data-buildzone="'+ev.id+'" style="margin-top:8px;width:100%">Построить зону пеплопада</button>';
+      card.appendChild(fi);
+    }
+    el.appendChild(card);
+  });
+
+  const showBtn = document.getElementById('btn_show_all');
+  if (showBtn) showBtn.textContent = analysisShowAll ? 'Показать только выбранный' : 'Показать остальные';
+}
+
+// Кнопки внутри карточек анализа (делегирование)
+document.getElementById('analysis-wrap').addEventListener('click', function(e){
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.forecast){
+    analysisForecastId = (analysisForecastId===b.dataset.forecast) ? null : b.dataset.forecast;
+    renderAnalysis();
+    return;
+  }
+  if (b.dataset.select){
+    const vk = vulkanFor(b.dataset.select);
+    if (vk) selectVulkan(vk);
+    return;
+  }
+  if (b.dataset.buildzone){
+    const vk = vulkanFor(b.dataset.buildzone);
+    if (vk){
+      analysisForecastId = null;
+      selectVulkan(vk);      // выставляет господствующий ветер/скорость вулкана
+      buildForecastZone();   // строим прогнозную зону по нашему алгоритму
+    }
+    return;
+  }
+});
+
+// Показать остальные / только выбранный
+const btnShowAll = document.getElementById('btn_show_all');
+if (btnShowAll) btnShowAll.addEventListener('click', function(){
+  analysisShowAll = !analysisShowAll;
+  renderAnalysis();
+});
+
+// Построить прогнозную зону пеплопада по господствующему ветру вулкана
+function buildForecastZone(){
+  if (!selectedVulkan){ alert('Сначала выберите вулкан на карте.'); return; }
+  const v = selectedVulkan;
+  // Господствующее направление/скорость ветра берутся из данных вулкана (уже выставлены в selectVulkan),
+  // дополнительно задаём объём/продолжительность и сразу считаем зону по нашему алгоритму.
+  document.getElementById('in_vol').value = 0.3;
+  document.getElementById('in_days').value = 3;
+  document.getElementById('stepval').textContent = '3';
+  if (typeof updateCompassActive === 'function') updateCompassActive();
+  calcAshZone();
+  currentAsh.mode = 'forecast';
+}
+
+// ============================================================
+//  РЕЖИМ РЕАЛЬНОГО ВРЕМЕНИ (реальные метеоусловия через Open-Meteo)
+// ============================================================
+const RT = { timer:null, data:null };
+
+// Азимут метеорологического направления ветра (ОТКУДА дует, град) → код румба,
+// куда пепел будет уноситься (ветер дует НА in_dir). Open-Meteo отдаёт направление ОТКУДА.
+function dirFromDeg(degDeg){ return (120 - degDeg + 360) % 360; } // 0°=С => куда; преобразуем
+
+// Направление метео (градус, откуда) -> наш код румба (куда дует ветер)
+function meteoDirToCode(fromDeg){
+  const toDeg = (fromDeg + 180) % 360; // куда дует
+  const RUB = [['С',0],['СВ',45],['В',90],['ЮВ',135],['Ю',180],['ЮЗ',225],['З',270],['СЗ',315]];
+  let best = RUB[0], bestDiff = 999;
+  RUB.forEach(function(r){ let d = Math.abs(toDeg - r[1]); if (d>180) d = 360-d; if (d<bestDiff){ bestDiff=d; best=r; } });
+  return best[0];
+}
+
+async function loadRealtimeWeather(){
+  const v = selectedVulkan;
+  const eq = document.getElementById('rt-weather');
+  if (!eq) return;
+  if (!v){ eq.innerHTML = '<div class="hint">Выберите вулкан на карте, чтобы увидеть реальные метеоусловия.</div>'; return; }
+  document.getElementById('rt-vulkan').textContent = v.name + ' (' + v.region + ')';
+  eq.innerHTML = '<div class="hint">Загрузка реальных метеоусловий…</div>';
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude='+v.lat+'&longitude='+v.lon+
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,weather_code&timezone=auto';
+  try{
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    RT.data = j;
+    const c = j.current || {};
+    const tz = j.timezone || '';
+    // Время в часовом поясе вулкана
+    const dt = new Date();
+    const tzMin = ((j.utc_offset_seconds||0)/60);
+    const localT = new Date(dt.getTime() + (tzMin + dt.getTimezoneOffset())*60000);
+    const dateStr = localT.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' }) +
+      ' ' + localT.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+    document.getElementById('rt-date').textContent = dateStr + ' (' + tz + ')';
+
+    const wmo = c.weather_code != null ? wmoDesc(c.weather_code) : '';
+    const fromDeg = c.wind_direction_10m;
+    const dirCode = meteoDirToCode(fromDeg);
+    const wsKmh = c.wind_speed_10m;
+    const wsMs = wsKmh/3.6;
+    const ws10m = c.wind_speed_10m;
+
+    eq.innerHTML = '<div class="rt-weather">' +
+      '<div class="rt-row"><span>Температура</span><b>'+ (c.temperature_2m!=null?c.temperature_2m.toFixed(0):'?') +' °C</b></div>' +
+      '<div class="rt-row"><span>Ощущается как</span><b>'+ (c.apparent_temperature!=null?c.apparent_temperature.toFixed(0):'?') +' °C</b></div>' +
+      '<div class="rt-row"><span>Влажность</span><b>'+ (c.relative_humidity_2m!=null?c.relative_humidity_2m.toFixed(0):'?') +' %</b></div>' +
+      '<div class="rt-row"><span>Ветер (10 м)</span><b>'+ wsMs.toFixed(1) +' м/с ('+ ws10m.toFixed(0) +' км/ч)</b></div>' +
+      '<div class="rt-row"><span>Направление ветра</span><b>'+ dirCode +' (откуда '+fromDeg+'°)</b></div>' +
+      '<div class="rt-row"><span>Порывы</span><b>'+ (c.wind_gusts_10m!=null?c.wind_gusts_10m.toFixed(0):'?') +' км/ч</b></div>' +
+      '<div class="rt-row"><span>Давление</span><b>'+ (c.pressure_msl!=null?c.pressure_msl.toFixed(0):'?') +' гПа</b></div>' +
+      '<div class="rt-row"><span>Облачность</span><b>'+ (c.cloud_cover!=null?c.cloud_cover.toFixed(0):'?') +' %</b></div>' +
+      (wmo ? '<div class="rt-row"><span>Явления</span><b>'+wmo+'</b></div>' : '') +
+      '<div class="rt-src">Источник: Open-Meteo (текущие наблюдения).</div>' +
+      '</div>';
+    // Кнопка «Рассчитать» после получения погоды
+    const calcBtn = document.getElementById('btn_rt_calc');
+    if (calcBtn) calcBtn.disabled = false;
+    // Делаем текущую метеопогоду отправной точкой для модели
+    window.__rtData = { wind: wsMs, dir: dirCode, temp: c.temperature_2m };
+  }catch(err){
+    console.warn('Ошибка получения погоды:', err);
+    eq.innerHTML = '<div class="hint">Не удалось получить реальные метеоусловия ('+err.message+'). Проверьте интернет и попробуйте ещё раз.</div>';
+    const calcBtn = document.getElementById('btn_rt_calc');
+    if (calcBtn) calcBtn.disabled = false;
+  }
+}
+
+function wmoDesc(code){
+  const m = {
+    0:'Ясно',1:'Преим. ясно',2:'Переменная облачность',3:'Пасмурно',
+    45:'Туман',48:'Иней/туман',
+    51:'Морось слабая',53:'Морось',55:'Морось сильная',
+    56:'Ледяная морось',57:'Ледяная морось сильная',
+    61:'Дождь слабый',63:'Дождь',65:'Дождь сильный',
+    66:'Ледяной дождь',67:'Ледяной дождь сильный',
+    71:'Снег слабый',73:'Снег',75:'Снег сильный',77:'Снежные зёрна',
+    80:'Ливень слабый',81:'Ливень',82:'Ливень сильный',
+    85:'Снегопад',86:'Снегопад сильный',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом сильная'
+  };
+  return m[code] || ('Код '+code);
+}
+
+// Рассчитать зону пеплопада по реальным метеоусловиям
+function buildRealtimeZone(){
+  if (!selectedVulkan){ alert('Сначала выберите вулкан на карте.'); return; }
+  const rt = window.__rtData;
+  if (!rt){ alert('Сначала получите реальные метеоусловия.'); return; }
+  document.getElementById('in_wind').value = Math.round(rt.wind*10)/10;
+  document.getElementById('in_dir').value = rt.dir;
+  if (typeof updateCompassActive === 'function') updateCompassActive();
+  calcAshZone();
+  currentAsh.mode = 'realtime';
+  currentAsh.rt = { temp: rt.temp, dir: rt.dir, wind: rt.wind };
+  // Высота подъёма эруптивной колонны по реальным метеоусловиям (фактическая t°)
+  currentAsh.columnHeightKm = computeColumnHeight(selectedVulkan.power, parseFloat(document.getElementById('in_vol').value)||0.3, currentAsh.days, rt.temp);
+  currentAsh.columnTempC = rt.temp;
+  setEl('rt-columnHeight', formatHeightM(currentAsh.columnHeightKm));
+  setEl('columnHeight', formatHeightM(currentAsh.columnHeightKm) + ' (реальные)');
+  // Переключаемся на вкладку результатов, чтобы показать зону
+  activateTab('results');
+}
+
+// Постоянно обновлять часы в реальном режиме
+function startRtClock(){
+  if (RT.timer) clearInterval(RT.timer);
+  RT.timer = setInterval(function(){
+    const el = document.getElementById('rt-date');
+    if (!el) return;
+    const dt = new Date();
+    el.textContent = dt.toLocaleString('ru-RU', { dateStyle:'short', timeStyle:'medium' });
+  }, 1000);
+}
+
+// График активности вулкана как canvas (для отчёта .docx)
+function drawEruptionChartCanvas(ev, W, H){
+  const c = document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx = c.getContext('2d');
+  const M = { top:30, right:30, bottom:64, left:54 };
+  const iw = W-M.left-M.right, ih = H-M.top-M.bottom;
+  const events = ev.events || [];
+  if (!events.length) return c.toDataURL('image/png');
+  const minY = Math.min.apply(null, events.map(evStart));
+  const maxY = Math.max.apply(null, events.map(evEnd));
+  const rangeYears = Math.max(1, maxY - minY + 1);
+  const slotW = iw / rangeYears;
+  function x(y){ return M.left + (y - minY)*slotW; }
+  const veiMax = Math.max.apply(null, events.map(function(e){ return e.vei; }));
+  const volMax = Math.max.apply(null, events.map(function(e){ return e.vol; }));
+  function yV(v){ return M.top + ih - (v/veiMax)*ih; }
+  function yVol(v){ return M.top + ih - (v/volMax)*ih; }
+  const labelYears = [];
+  events.forEach(function(e){ labelYears.push(evStart(e)); if (evEnd(e)>evStart(e)) labelYears.push(evEnd(e)); });
+  const shownYears = [];
+  labelYears.forEach(function(y){ if (shownYears.indexOf(y)<0) shownYears.push(y); });
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  ctx.font='bold 14px Segoe UI'; ctx.fillStyle='#132a44'; ctx.textAlign='center';
+  ctx.fillText('Активность: '+ev.name+' ('+ev.h+' м)', W/2, 20);
+  ctx.fillStyle='#f2f6fc'; ctx.fillRect(M.left-6, M.top-6, iw+12, ih+12);
+  ctx.strokeStyle='#cdd8ea'; ctx.lineWidth=1;
+  // сетка + подписи ТОЛЬКО по годам извержений (начало + конец многолетних)
+  shownYears.forEach(function(yy){ const X=x(yy); ctx.beginPath(); ctx.moveTo(X,M.top); ctx.lineTo(X,M.top+ih); ctx.stroke(); });
+  shownYears.forEach(function(yy){ ctx.fillStyle='#5a6c84'; ctx.fillText(String(yy), x(yy)+slotW/2, M.top+ih+16); });
+  ctx.textAlign='right';
+  for(let v=0; v<=veiMax; v++){ ctx.fillStyle='#5a6c84'; ctx.fillText(String(v), M.left-8, yV(v)+4); }
+  // столбики VEI: от года НАЧАЛА до года КОНЦА включительно
+  events.forEach(function(e){ const x0=x(evStart(e))+1, x1=x(evEnd(e)+1)-1, bw=Math.max(2,x1-x0), bh=yV(0)-yV(e.vei); ctx.fillStyle=dangerColor(e.danger); ctx.globalAlpha=0.85; ctx.fillRect(x0, yV(e.vei), bw, bh); ctx.globalAlpha=1; });
+  // линия объёма — по центру года начала
+  ctx.strokeStyle='#2f7fd3'; ctx.lineWidth=2; ctx.beginPath();
+  events.forEach(function(e,i){ const X=x(evStart(e))+slotW/2, Y=yVol(e.vol); if(i===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke();
+  events.forEach(function(e){ ctx.fillStyle='#2f7fd3'; ctx.beginPath(); ctx.arc(x(evStart(e))+slotW/2, yVol(e.vol), 3, 0, Math.PI*2); ctx.fill(); });
+  // подпись осей
+  ctx.fillStyle='#5a6c84'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('Год извержения', W/2, H-6);
+  ctx.save(); ctx.translate(16, M.top+ih/2); ctx.rotate(-Math.PI/2); ctx.fillText('VEI (столбик) / объём, км³ (линия)', 0, 0); ctx.restore();
+  return c.toDataURL('image/png');
+}
+
+// ---- Легенда ----
+function buildLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = '';
+  el.innerHTML += '<div><span style="background:#e74c3c"></span>Вулкан России (точка)</div>';
+  el.innerHTML += '<div><span style="background:#ff8c00"></span>Вулкан мира</div>';
+  el.innerHTML += '<div><span style="background:#2980b9"></span>Населённый пункт (≤150 км)</div>';
+  el.innerHTML += '<div><span style="background:#8e44ad"></span>Город более 100 тыс. чел.</div>';
+  el.innerHTML += '<div><span style="background:#27ae60"></span>Заповедник / ООПТ</div>';
+  el.innerHTML += '<div><span style="background:#1e8449"></span>ООПТ (региональные и природные объекты)</div>';
+  el.innerHTML += '<div><span style="background:#e67e22"></span>Охранные зоны</div>';
+  el.innerHTML += '<div><span style="background:#8e44ad"></span>Федеральные ООПТ</div>';
+  el.innerHTML += '<div><span style="background:#5b6ee1"></span>Зона с особыми условиями (ЗОУИТ)</div>';
+  el.innerHTML += '<div><span style="background:#e74c3c"></span>Зона смертельной опасности (15 км)</div>';
+  el.innerHTML += '<div><span style="background:#e67e22"></span>Зона высокого риска (50 км)</div>';
+  el.innerHTML += '<div><span style="background:#f1c40f"></span>Зона пеплопадов (150 км)</div>';
+  el.innerHTML += '<div><span style="background:#e8a13c"></span>Проксимальное осаждение (1–5 км)</div>';
+  el.innerHTML += '<div><span style="background:#f1c40f;border:1px dashed #000"></span>Зона пеплопада (модель)</div>';
+  el.innerHTML += '<div><span style="background:#9e9e9e"></span>Зоны пеплопада ретроспектива (произошедшие извержения)</div>';
+  el.innerHTML += '<div><span style="background:#a9c9e9"></span>Слабые пеплопады</div>';
+  el.innerHTML += '<div><span style="background:#66a7d6"></span>Умеренные пеплопады</div>';
+  el.innerHTML += '<div><span style="background:#2f7ec4"></span>Умеренно-интенсивные пеплопады</div>';
+  el.innerHTML += '<div><span style="background:#0d4c8f"></span>Интенсивные пеплопады</div>';
+}
+
+// ---- Слои чекбоксы ----
+['vulk','world','settle','reserves','oopt','ohrannye','fedoopt','zouit','z15','z50','z150','ash','cities','retroash','ashtint'].forEach(k=>{
+  document.getElementById('lg_' + k).addEventListener('change', ()=>{
+    // гарантируем загрузку данных слоя интенсивности до отрисовки
+    loadAshIntensityGeojson().then(()=>renderAll());
+  });
+});
+const ashtintSel = document.getElementById('ashtint_level');
+if (ashtintSel) ashtintSel.addEventListener('change', ()=>{
+  loadAshIntensityGeojson().then(()=>renderAll());
+});
+
+function syncLayerOnMap(){
+  // Слой на карте только тогда, когда отмечен его чекбокс.
+  const pairs = [
+    ['world', worldVulkanLayer],
+    ['cities', citiesLayer],
+    ['reserves', reserveLayer],
+    ['oopt', ooptLayer],
+    ['ohrannye', ohrannyeLayer],
+    ['fedoopt', fedooptLayer],
+    ['zouit', zouitLayer],
+    ['z15', zone15Layer],
+    ['z50', zone50Layer],
+    ['z150', zone150Layer],
+    ['ash', ashLayer],
+    ['retroash', retroAshLayer],
+    ['ashtint', ashIntensityLayer],
+  ];
+  pairs.forEach(function(p){
+    const checked = document.getElementById('lg_' + p[0]).checked;
+    const has = map.hasLayer(p[1]);
+    if (checked && !has) p[1].addTo(map);
+    if (!checked && has) map.removeLayer(p[1]);
+  });
+}
+
+function renderAll(){
+  renderVulkany();
+  renderWorldVulkany();
+  renderSettlements();
+  renderCities();
+  renderReserves();
+  renderOopt();
+  renderOhrannye();
+  renderFedoopt();
+  renderZouit();
+  renderRetroAsh();
+  renderAshIntensity();
+  renderZones();
+  // зона пеплопада показывается по чекбоксу
+  if (!document.getElementById('lg_ash').checked) ashLayer.clearLayers();
+  syncLayerOnMap();
+}
+
+// ---- Инициализация ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Активны по умолчанию: вулканы, населённые пункты, заповедники (реальные границы из SHP). Остальные слои — выключены.
+  document.getElementById('lg_vulk').checked = true;
+  document.getElementById('lg_world').checked = false;
+  document.getElementById('lg_cities').checked = false;
+  document.getElementById('lg_settle').checked = true;
+  document.getElementById('lg_z15').checked = false;
+  document.getElementById('lg_z50').checked = false;
+  document.getElementById('lg_z150').checked = false;
+  document.getElementById('lg_reserves').checked = true;
+  document.getElementById('lg_oopt').checked = false;
+  document.getElementById('lg_ohrannye').checked = false;
+  document.getElementById('lg_fedoopt').checked = false;
+  document.getElementById('lg_zouit').checked = false;
+  document.getElementById('lg_ash').checked = false;
+  document.getElementById('lg_ashtint').checked = false;
+  buildLegend();
+  applyVulkanEdits();
+  // Кнопки экспорта SHP
+  document.getElementById('exp_vulk_rf').addEventListener('click', exportVulkanyRF);
+  document.getElementById('exp_vulk_world').addEventListener('click', exportVulkanyWorld);
+  document.getElementById('exp_reserves').addEventListener('click', exportReserves);
+  document.getElementById('exp_settlements').addEventListener('click', exportSettlements);
+  if (typeof drawWindCompass === 'function'){ drawWindCompass(); updateCompassActive(); }
+  Promise.all([loadZouitGeojson(), loadReserveGeojson(), loadRetroAshGeojson(), loadAshIntensityGeojson(), loadOoptGeojson(), loadOhrannyeGeojson(), loadFedooptGeojson()]).then(()=>{
+    applyReserveEdits();
+    renderAll();
+    map.fitBounds(L.latLngBounds(V.SETTLEMENTS.map(s=>[s.lat,s.lon])).pad(0.3));
+  });
+});
+
+// ==============================
+//  3D-режим (THREE.js) — рельеф SRTM из terrarium-тайлов + спутник
+//  Кнопка 3D справа вверху переключает 2D ↔ 3D.
+// ==============================
+const view3d = (()=>{
+  if (typeof THREE === 'undefined'){ console.warn('THREE не загружен — 3D недоступно'); return null; }
+
+  const wrap = document.getElementById('view3d');
+  const btn  = document.getElementById('btn3d');
+  const mapEl = document.getElementById('map');
+
+  let renderer, scene, camera, controls;
+  let terrainMesh = null, groupRoot = null;
+  let running = false, built = false;
+  let curCenter = null, curSpanKm = 360;
+  // debug
+  window.__dbg3d = { ok:0, noDem:0, meshes:0 };
+  window.__v3objs = {};
+
+  // --- Web Mercator проекция (как у Leaflet) ---
+  const TILE = 256;
+  const MAXLAT = 85.05112878;
+  function lon2x(lon){ return (lon+180)/360; }             // 0..1
+  function lat2y(lat){ const r = Math.max(-MAXLAT, Math.min(MAXLAT, lat))*Math.PI/180; return (1 - Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2; }
+  function merc(lat, lon, z){
+    const n = 256*Math.pow(2,z);
+    return [ lon2x(lon)*n, lat2y(lat)*n ];
+  }
+  const th = THREE;
+
+  async function loadTileImg(url){
+    return new Promise((resolve)=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>resolve(im); im.onerror=()=>resolve(null); im.src=url; });
+  }
+  async function paint(url, fn){
+    const im = await loadTileImg(url); if (!im) return null;
+    try{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.drawImage(im,0,0,256,256); return fn(x); }
+    catch(e){ return null; }
+  }
+  async function getDem(url){ // terrarium: (R*256+G+B/256)-32768
+    return paint(url, (ctx)=>{ try{ const d=ctx.getImageData(0,0,256,256).data; const h=new Float32Array(256*256); for(let i=0;i<256*256;i++){ const r=d[i*4],g=d[i*4+1],b=d[i*4+2]; h[i]=((r*256+g+b/256)/1 - 32768)|0; } return h; }catch(e){ return null; } });
+  }
+  async function getColor(url){ // спутник (или гибрид) как canvas
+    return paint(url, (ctx)=>ctx);
+  }
+
+  // --- Зона видимости: выбираем один тайловый уровень так, чтобы N×N тайлов покрыли spanKm ---
+  function tileSpanKm(z){ return 40075.017 / Math.pow(2,z); } // длина экватора на тайл уровня z
+  function pickZoom(spanKm){ let z=2; while(tileSpanKm(z+1) > spanKm/2){ z++; } if(z>8) z=8; return z; }
+
+  async function loadDemGrid(center, spanKm, resZ){
+    const zoom = resZ || Math.max(6, Math.min(12, Math.round(11 - Math.log2(spanKm/80))));
+    const cx = center[0], cy = center[1];
+    const c = merc(cx, cy, zoom);
+    const tileSpan = tileSpanKm(zoom);
+    const tiles = Math.max(1, Math.round(spanKm / tileSpan));
+    const x0t = Math.floor(c[0]/256) - Math.floor(tiles/2);
+    const y0t = Math.floor(c[1]/256) - Math.floor(tiles/2);
+    const allTiles = [];
+    for(let ty=0; ty<tiles; ty++){ for(let tx=0; tx<tiles; tx++){ allTiles.push([x0t+tx, y0t+ty]); } }
+    // сетка дем: размер (tiles*256)
+    const size = tiles*256;
+    const dem = new Float32Array(size*size);
+    const col = new Uint8ClampedArray(size*size*4);
+    let ok=0;
+    await Promise.all(allTiles.map(async (tile)=>{ const x=tile[0], y=tile[1];
+      const demUrl = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${zoom}/${x}/${y}.png`;
+      const colUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${y}/${x}`;
+      const h = await getDem(demUrl);
+      const c2 = await getColor(colUrl);
+      const ox = (x - x0t)*256, oy = (y - y0t)*256;
+      if (h){ ok++; window.__dbg3d.ok++; for(let yy=0; yy<256; yy++){ for(let xx=0; xx<256; xx++){ const si=yy*256+xx; const di=(oy+yy)*size+(ox+xx); dem[di]=h[si]; } } }
+      else { window.__dbg3d.noDem++; }
+      if (c2){ const d=c2.getImageData(0,0,256,256).data; for(let yy=0; yy<256; yy++){ for(let xx=0; xx<256; xx++){ const si=yy*256+xx; const di=(oy+yy)*size+(ox+xx); const o=si*4; col[di*4]=d[o]; col[di*4+1]=d[o+1]; col[di*4+2]=d[o+2]; col[di*4+3]=255; } } }
+    }));
+    if (!ok){ console.warn('нет DEM-тайлов'); return null; }
+    window.__dbg3d.tiles = ok;
+    window.__dbg3d.size = size;
+    return { dem, col, size, zoom };
+  }
+
+  // --- Преобразование lat/lon → локальные метры (для сцены), центр в 0 ---
+  function toLocal(lat, lon, center, refKm){
+    // scale: refKm — охват сцены по широте; 111320 м на градус широты
+    const latKmPerDeg = 111.320;
+    const lonKmPerDeg = 111.320 * Math.cos(center[0]*Math.PI/180);
+    const dLat = lat - center[0];
+    const dLon = lon - center[1];
+    return [ dLon*lonKmPerDeg*1000, dLat*latKmPerDeg*1000 ]; // [x(восток), y(север)] в метрах
+  }
+
+  function buildScene(center, spanKm, useHills){
+    // DOM
+    wrap.innerHTML = '<div class="hud">3D · Рельеф SRTM + спутник · вулканы, зоны, НП</div><div class="hint1">Вращение — ЛКМ/зажмите, масштаб — колесо, панорама — ПКМ / Shift+ЛКМ</div>';
+    const w = wrap.clientWidth || window.innerWidth;
+    const h = wrap.clientHeight || window.innerHeight;
+
+    // preserveDrawingBuffer:true — иначе после каждого кадра буфер очищается и toDataURL()
+    // возвращает пустой (прозрачный) кадр, что Word показывает как «не удаётся отобразить рисунок».
+    renderer = new th.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+    renderer.setSize(w,h); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    wrap.appendChild(renderer.domElement);
+    scene = new th.Scene(); scene.background = new th.Color(0x0b1a2b);
+    scene.fog = new th.Fog(0x0b1a2b, spanKm*1000*3, spanKm*1000*6);
+
+    camera = new th.PerspectiveCamera(60, w/h, 0.1, spanKm*1000*40);
+    camera.position.set(0, spanKm*1000*0.5, spanKm*1000*0.55);
+    camera.lookAt(0,0,0);
+
+    // controls (простой орбитальный) — LMB орбита, колесо зум, RMB панорама
+    controls = new OrbitCtl(camera, renderer.domElement, spanKm);
+
+    // свет
+    scene.add(new th.AmbientLight(0xffffff, 0.75));
+    const sun = new th.DirectionalLight(0xffffff, 0.9); sun.position.set(1,1.5,1); scene.add(sun);
+
+    groupRoot = new th.Group(); scene.add(groupRoot);
+    window.__v3objs.scene = scene; window.__v3objs.camera = camera; window.__v3objs.renderer = renderer;
+    const refKm = spanKm;
+
+    // --- Террейн из DEM ---
+    return loadDemGrid(center, spanKm).then(grid=>{
+      if (!grid) return;
+      const size = grid.size;
+      const dataSpanKm = grid.size/256 * tileSpanKm(grid.zoom);
+      const planeW = dataSpanKm*1000;
+      window.__v3objs.planeW = planeW;
+      window.__dbg3d.planeW = Math.round(planeW);
+      const geo = new th.PlaneGeometry(planeW, planeW, size-1, size-1);
+      const pos = geo.attributes.position;
+      const maxH = (()=>{ let m=1; for(let i=0;i<grid.dem.length;i++){ const v=grid.dem[i]; if(v>m) m=v; } return m; })();
+      const scaleH = 8;
+      window.__dbg3d.maxH = maxH;
+      for(let i=0;i<pos.count;i++){
+        const x = pos.getX(i), y = pos.getY(i);
+        const u = (x/planeW+0.5);
+        const vv = (0.5 - y/planeW);
+        const sx = Math.min(size-2, Math.max(0, Math.round(u*(size-1))));
+        const sy = Math.min(size-2, Math.max(0, Math.round(vv*(size-1))));
+        const eh = grid.dem[sy*size+sx] || 0;
+        pos.setZ(i, eh*scaleH);
+      }
+      // текстура спутника
+      const tex = new th.DataTexture(grid.col, size, size, th.RGBAFormat);
+      tex.needsUpdate = true; tex.flipY = true;
+      const mat = new th.MeshLambertMaterial({ map:tex, side:th.DoubleSide });
+      terrainMesh = new th.Mesh(geo, mat);
+      terrainMesh.rotation.x = -Math.PI/2; // поворачиваем плоскость в горизонтальную (XZ), высота → +Y
+      groupRoot.add(terrainMesh);
+
+      // --- Вулканы: пик/конус (Россия + мир) ---
+      activeVolcanoes().forEach(v=>{
+        const [mx,my] = toLocal(v.lat, v.lon, center, refKm);
+        if (Math.abs(mx) > spanKm*1000/2 || Math.abs(my) > spanKm*1000/2) return;
+        const isWorld = !(V.VULKAN||[]).some(rv=>rv.id===v.id);
+        const cone = new th.ConeGeometry(6000, 2200, 32);
+        const cm = new th.MeshLambertMaterial({ color: isWorld ? 0xc9762b : 0x7a4a2b });
+        const mesh = new th.Mesh(cone, cm);
+        mesh.position.set(mx, 0, my);
+        mesh.rotation.y = 0;
+        groupRoot.add(mesh);
+        // вершина — точка
+        const dotColor = isWorld ? 0xff8c00 : 0xff4d4d;
+        const dot = new th.Mesh(new th.SphereGeometry(1200, 16, 16), new th.MeshBasicMaterial({ color: dotColor }));
+        dot.position.set(mx, 2600, my); groupRoot.add(dot);
+        // тумблер подписи
+        addLabel(v.name, mx, 3200, my);
+      });
+
+      // --- Радиусы зон (15/50/150) — кольца на террейне ---
+      const ZONE_R = V.ZONES.map(z=>[z.radius, z.color]);
+      if (selectedVulkan){
+        const v = selectedVulkan;
+        const [mx,my] = toLocal(v.lat, v.lon, center, refKm);
+        ZONE_R.forEach(([r,color])=>{
+          const ring = new th.Mesh(new th.RingGeometry(r*1000*0.98, r*1000*1.02, 64), new th.MeshBasicMaterial({ color, transparent:true, opacity:0.5, side:th.DoubleSide }));
+          ring.rotation.x = -Math.PI/2; ring.position.set(mx, 30, my); groupRoot.add(ring);
+        });
+      }
+
+      // --- Зона пеплопада (треугольник) в 3D, поднята до высоты вулкана (секущая плоскость) ---
+      if (currentAsh && currentAsh.polygon){
+        const ring = ((currentAsh.polygon.getLatLngs())[0]||[]).map(p=>[p.lat,p.lng]);
+        const v = (currentAsh.params && currentAsh.params.v) ? currentAsh.params.v : null;
+        const volH = v ? (v.h||0) * scaleH : 0; // высота вершины вулкана в единицах сцены
+        const pts = ring.map(p=>{ const [mx,my]=toLocal(p[0],p[1],center,refKm); return new th.Vector3(mx, volH, my); });
+        const shape = new th.Shape(); shape.moveTo(pts[0].x, pts[0].z); for(let i=1;i<pts.length;i++) shape.lineTo(pts[i].x, pts[i].z); shape.closePath();
+        const geoA = new th.ShapeGeometry(shape);
+        const meshA = new th.Mesh(geoA, new th.MeshBasicMaterial({ color:0xf1c40f, transparent:true, opacity:0.5, side:th.DoubleSide }));
+        meshA.rotation.x = -Math.PI/2; meshA.position.y = volH; // плоскость на высоте вершины вулкана
+        // боковые стенки (объём) от земли до высоты
+        groupRoot.add(meshA);
+        window.__dbg3d.ashY = volH;
+      }
+
+      // --- Проксимальное осаждение (кольцо на высоте вулкана) в 3D ---
+      if (currentAsh && currentAsh.proxRadius){
+        const v = (currentAsh.params && currentAsh.params.v) ? currentAsh.params.v : null;
+        if (v){
+          const [mx,my] = toLocal(v.lat, v.lon, center, refKm);
+          const r = currentAsh.proxRadius*1000;
+          const volH = (v.h||0) * scaleH; // высота вершины вулкана (как у зоны пеплопада)
+          const ring2 = new th.Mesh(new th.RingGeometry(r*0.96, r*1.04, 48), new th.MeshBasicMaterial({ color:0xe8a13c, transparent:true, opacity:0.5, side:th.DoubleSide }));
+          ring2.rotation.x = -Math.PI/2; ring2.position.set(mx, volH, my); groupRoot.add(ring2);
+        }
+      }
+
+      // --- Населённые пункты: точки + подписи ---
+      V.SETTLEMENTS.forEach(s=>{
+        const [mx,my]=toLocal(s.lat,s.lon,center,refKm);
+        if (Math.abs(mx) > spanKm*1000/2 || Math.abs(my) > spanKm*1000/2) return;
+        const dot=new th.Mesh(new th.SphereGeometry(900,12,12), new th.MeshBasicMaterial({ color:0x2980b9 }));
+        dot.position.set(mx, 150, my); groupRoot.add(dot);
+        addLabel(s.name, mx, 900, my, '#fff', '#132a44', 0.8);
+      });
+
+      // --- Финальная подгонка камеры ---
+      fitCamera();
+      built = true;
+    });
+  }
+
+  // подпись (sprite)
+  function addLabel(text, x, y, z, fg='#fff', bg='#c01414', scale=1){
+    const c=document.createElement('canvas'); c.width=256; c.height=48;
+    const ctx=c.getContext('2d'); ctx.font='bold 22px Segoe UI'; ctx.fillStyle=bg; ctx.fillRect(0,0,256,48);
+    ctx.strokeStyle=fg; ctx.strokeRect(0,0,256,48); ctx.fillStyle=fg; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(text.slice(0,18), 128, 24);
+    const tex=new th.CanvasTexture(c); tex.needsUpdate=true;
+    const spr=new th.Sprite(new th.SpriteMaterial({ map:tex, depthTest:false }));
+    spr.scale.set(16000*scale, 2400*scale, 1); spr.position.set(x,y,z); groupRoot.add(spr);
+  }
+
+  function fitCamera(){
+    const w = (window.__v3objs && window.__v3objs.planeW) ? window.__v3objs.planeW : (curSpanKm*1000);
+    camera.position.set(0, w*0.62, w*0.85);
+    camera.lookAt(0,0,0);
+    if (controls) controls.reset(w*1.05);
+  }
+
+  // --- Простой орбитальный контроллер (без внешних зависимостей) ---
+  function OrbitCtl(cam, dom, spanKm){
+    let tgt = new th.Vector3(0,0,0);
+    let sph = new th.Spherical( spanKm*1000*0.65, Math.PI/2.6, 0 );
+    let dragging=false, panning=false, px=0, py=0;
+    const R = spanKm*1000;
+    function update(){
+      cam.position.setFromSpherical(sph); cam.position.add(tgt);
+      cam.lookAt(tgt);
+    }
+    this.reset = function(rad){ sph = new th.Spherical(rad || R*0.65, Math.PI/2.6, 0); tgt.set(0,0,0); update(); };
+    function clampPhi(){ sph.phi = Math.max(0.15, Math.min(Math.PI-0.15, sph.phi)); }
+    dom.addEventListener('mousedown', (e)=>{ if(e.button===2){ panning=true; } else { dragging=true; } px=e.clientX; py=e.clientY; });
+    window.addEventListener('mousemove', (e)=>{ const dx=e.clientX-px, dy=e.clientY-py; px=e.clientX; py=e.clientY; if(dragging){ sph.theta -= dx*0.005; sph.phi -= dy*0.005; clampPhi(); update(); } else if(panning){ const pan=new th.Vector3(-dx*R*0.001,0,-dy*R*0.001); pan.applyQuaternion(cam.quaternion); tgt.add(pan); update(); } });
+    window.addEventListener('mouseup', ()=>{ dragging=false; panning=false; });
+    dom.addEventListener('wheel', (e)=>{ e.preventDefault(); sph.radius = Math.max(R*0.2, Math.min(R*5, sph.radius*(e.deltaY>0?1.1:0.9))); update(); }, { passive:false });
+    dom.addEventListener('contextmenu', (e)=>e.preventDefault());
+    update();
+  }
+
+  function loop(){
+    if (!running) return;
+    if (renderer && scene && camera){ renderer.render(scene, camera); }
+    requestAnimationFrame(loop);
+  }
+
+  function start(){
+    if (built && running) { show(); return; }
+    curCenter = selectedVulkan ? [selectedVulkan.lat, selectedVulkan.lon] : [V.CENTER[0], V.CENTER[1]];
+    // Строим 3D-модель на радиусе пеплопада 150 км: полуразмах сцены (spanKm/2) должен
+    // покрывать кольцо зоны пеплопада (радиус 150 км) с запасом. Для выбранного вулкана
+    // spanKm = 320 (полуразмах 160 км), иначе 150-км зона выходит за кадр.
+    curSpanKm = selectedVulkan ? 320 : 360;
+    wrap.style.display='block'; mapEl.style.display='none';
+    btn.textContent='2D'; btn.classList.add('on');
+    map.getContainer().style.visibility='hidden';
+    if (!built){ buildScene(curCenter, curSpanKm).then(()=>{ running=true; loop(); }).catch(e=>{ console.error('3D build error:', e); window.__dbg3d.err = String(e); }) }
+    else { show(); }
+  }
+  function show(){ wrap.style.display='block'; mapEl.style.display='none'; btn.textContent='2D'; btn.classList.add('on'); map.getContainer().style.visibility='hidden'; if(controls) controls.reset(); if(!running){ running=true; loop(); } }
+  function stop(){
+    running=false;
+    wrap.style.display='none'; mapEl.style.display='';
+    btn.textContent='3D'; btn.classList.remove('on');
+    map.getContainer().style.visibility='';
+    if (renderer && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+    renderer = null; scene = null; terrainMesh = null; groupRoot = null; built=false; controls=null;
+  }
+
+  // Пометить 3D-сцену устарев��ей (например, после перемещения точки вулкана в 2D),
+  // чтобы при следующем открытии она перестроилась с новыми координатами центра.
+  function invalidate(){
+    built = false;
+  }
+
+  btn.addEventListener('click', ()=>{ (running) ? stop() : start(); });
+
+  // Снимок 3D-сцены (canvas) в PNG dataURL (может быть пустым, если 3D не построен)
+  function screenshot(){
+    if (renderer && renderer.domElement){
+      const el = renderer.domElement;
+      // Принудительно перерисовываем один кадр, чтобы буфер гарантированно содержал картинку
+      try { if (renderer && scene && camera) renderer.render(scene, camera); } catch(e){ /* игнорируем */ }
+      try { return el.toDataURL('image/png'); }
+      catch(e){ console.warn('Не удалось сохранить 3D-скриншот:', e); return null; }
+    }
+    return null;
+  }
+
+  return { start, stop, screenshot, invalidate, get running(){ return running; }, get built(){ return built; } };
+})();
+
+// ==============================
+//  Инструменты редактирования
+// 1) Перемещение точки вулкана (ПКМ -> Редактировать -> ЛКМ-перетаскивание, автосохранение)
+// 2) Редактирование контура заповедника (ЛКМ выделить -> ПКМ -> Редактировать -> узлы, Backspace, Сохранить)
+// ==============================
+let ctxOpen = false;
+const ctxEl = document.getElementById('ctx');
+const editingHint = document.createElement('div');
+editingHint.className = 'editing-hint';
+editingHint.style.display = 'none';
+document.body.appendChild(editingHint);
+
+function showCtx(items, x, y){
+  ctxEl.innerHTML = '';
+  items.forEach(it=>{
+    const d = document.createElement('div');
+    d.className = 'item' + (it.disabled ? ' disabled' : '');
+    d.textContent = it.t;
+    if (!it.disabled && it.fn) d.onclick = ()=>{ it.fn(); closeCtx(); };
+    ctxEl.appendChild(d);
+  });
+  ctxEl.style.display = 'block';
+  ctxEl.style.left = Math.min(x, window.innerWidth-220) + 'px';
+  ctxEl.style.top  = Math.min(y, window.innerHeight-180) + 'px';
+  ctxOpen = true;
+}
+function closeCtx(){ ctxEl.style.display = 'none'; ctxOpen = false; }
+document.addEventListener('click', ()=>{ if (ctxOpen) closeCtx(); });
+document.addEventListener('contextmenu', (e)=>{ if (!e.target.closest && !ctxOpen) return; });
+
+// --- персистентность правок точек вулканов (localStorage) ---
+function loadVulkanEdits(){
+  if (V._edits) return V._edits;
+  try{ V._edits = JSON.parse(localStorage.getItem('vk_tool_edits')||'{}')||{}; }catch(e){ V._edits = {}; }
+  return V._edits;
+}
+function persistVulkanEdit(v){
+  const e = loadVulkanEdits();
+  e[v.id] = { lat: v.lat, lon: v.lon };
+  try{ localStorage.setItem('vk_tool_edits', JSON.stringify(e)); }catch(err){}
+}
+function applyVulkanEdits(){
+  const e = loadVulkanEdits();
+  (V.VULKAN||[]).forEach(v=>{ if (e[v.id]){ v.lat = e[v.id].lat; v.lon = e[v.id].lon; } });
+  (V.WORLD||[]).forEach(v=>{ if (e[v.id]){ v.lat = e[v.id].lat; v.lon = e[v.id].lon; } });
+}
+
+// --- перемещение точки вулкана ---
+function openVulkanEdit(v, ev){
+  const o = ev.originalEvent || ev;
+  o.preventDefault && o.preventDefault();
+  showCtx([
+    { t: 'Редактировать точку вулкана', fn: ()=>startVulkanMove(v) },
+    { t: 'Редактировать параметры модели', fn: ()=>selectVulkan(v) },
+    { t: 'Отмена' }
+  ], o.clientX, o.clientY);
+}
+function startVulkanMove(v){
+  vulkanEditLayer.clearLayers();
+  document.body.classList.add('editing-vulkan');
+  editingHint.textContent = 'Перетащите точку вулкана «' + v.name + '» в нужное место и отпустите ЛКМ — положение сохранится автоматически. Esc — отмена.';
+  editingHint.style.display = 'block';
+  const dragger = L.marker([v.lat, v.lon], {
+    draggable: true,
+    icon: L.divIcon({ className:'vulkan-drag', html:'<span>●</span>', iconSize:[20,20], iconAnchor:[10,10] })
+  });
+  dragger.on('dragstart', function(){ status('Перемещение вулкана «' + v.name + '»…'); });
+  dragger.on('dragend', function(){
+    const ll = dragger.getLatLng();
+    v.lat = +ll.lat.toFixed(4);
+    v.lon = +ll.lng.toFixed(4);
+    persistVulkanEdit(v);
+    status('Положение вулкана «' + v.name + '» обновлено и сохранено.');
+    // пересчитываем всё от новой точки
+    renderAll();
+    if (selectedVulkan === v) selectVulkan(v);
+    // Если для этого вулкана уже была рассчитана зона пеплопада — пересчитываем её
+    // от новой точки, чтобы 2D и 3D-модель использовали новые координаты центра.
+    if (currentAsh && currentAsh.params && currentAsh.params.v === v && selectedVulkan === v){
+      calcAshZone();
+    }
+    // 3D-сцена кэшируется — помечаем её устаревшей, чтобы при переключении в 3D
+    // зона пеплопада и привулканическое осаждение отрисовались от новой точки.
+    if (typeof view3d !== 'undefined' && view3d && typeof view3d.invalidate === 'function') view3d.invalidate();
+    cancelVulkanMove();
+  });
+  dragger.addTo(vulkanEditLayer);
+  map.setView([v.lat, v.lon], map.getZoom());
+  window.__vkDrag = dragger;
+}
+function cancelVulkanMove(){
+  vulkanEditLayer.clearLayers();
+  document.body.classList.remove('editing-vulkan');
+  editingHint.style.display = 'none';
+  window.__vkDrag = null;
+}
+
+// --- редактирование контура заповедника ---
+let reserveFeat = null, reserveLyr = null, reserveRing = null; // ring = массив [lat, lng]
+let reserveVertexMarkers = [], reserveBaseType = 'Polygon', reserveHistory = [];
+function openReserveEdit(f, lyr, ev){
+  const o = ev.originalEvent || ev;
+  o.preventDefault && o.preventDefault();
+  showCtx([
+    { t: 'Редактировать контур', fn: ()=>startReserveEdit(f, lyr) },
+    { t: 'Сохранить', fn: ()=>saveReserveEdit() },
+    { t: 'Отмена' }
+  ], o.clientX, o.clientY);
+}
+function extractReserveRing(f){
+  const g = f.geometry;
+  let coords = null;
+  if (g.type === 'Polygon') coords = g.coordinates[0];
+  else if (g.type === 'MultiPolygon') coords = g.coordinates[0][0];
+  return (coords || []).map(p=>[p[1], p[0]]); // [lat, lng]
+}
+function startReserveEdit(f, lyr){
+  reserveFeat = f;
+  reserveLyr = lyr;
+  reserveRing = extractReserveRing(f);
+  reserveBaseType = f.geometry.type;
+  reserveHistory = [];
+  reserveVertexMarkers = [];
+  reserveEditLayer.clearLayers();
+  document.body.classList.add('editing-polygon');
+  editingHint.textContent = 'Перетащите узлы контура заповедника. Новый узел — наведите на границу, зажмите ЛКМ и тяните. Backspace — удалить последний изменённый узел. Esc — отмена.';
+  editingHint.style.display = 'block';
+  // живой полигон (обновляется при перетаскивании узлов)
+  window.__reserveEditPoly = L.polygon(reserveRing, { color:'#e67e22', weight:3, dashArray:'6 4', fillColor:'#e67e22', fillOpacity:.08 });
+  window.__reserveEditPoly.on('mousedown', (e)=>onReserveEdgeDown(e.originalEvent));
+  window.__reserveEditPoly.addTo(reserveEditLayer);
+  buildReserveVertices();
+  map.setView([reserveRing[0][0], reserveRing[0][1]], Math.max(map.getZoom(), 9));
+}
+function buildReserveVertices(){
+  reserveVertexMarkers.forEach(m=>m.remove());
+  reserveVertexMarkers = [];
+  reserveRing.forEach((ll, i)=>{
+    const mk = L.marker(ll, {
+      draggable: true,
+      icon: L.divIcon({ className:'reserve-vertex', html:'<span></span>', iconSize:[12,12], iconAnchor:[6,6] })
+    });
+    mk.on('dragstart', ()=>{ reserveHistory.push({ i, lat: ll[0], lng: ll[1] }); });
+    mk.on('drag', ()=>{ const p = mk.getLatLng(); reserveRing[i] = [p.lat, p.lng]; updateReservePoly(); });
+    mk.on('dragend', ()=>{ const p = mk.getLatLng(); reserveRing[i] = [p.lat, p.lng]; updateReservePoly(); });
+    mk.addTo(reserveEditLayer);
+    reserveVertexMarkers.push(mk);
+  });
+}
+function updateReservePoly(){
+  if (window.__reserveEditPoly) window.__reserveEditPoly.setLatLngs(reserveRing);
+}
+function onReserveEdgeDown(oe){
+  // клик/зажатие по ГРАНИЦЕ — вставляем новый узел (точка на ближайшем ребре).
+  // Клик внутри полигона (далеко от границы) не создаёт узел.
+  const latlng = map.mouseEventToLatLng(oe);
+  let bestD = Infinity, bestI = 0;
+  for (let i=0;i<reserveRing.length;i++){
+    const a = reserveRing[i], b = reserveRing[(i+1)%reserveRing.length];
+    const p = nearestOnSegment(latlng.lat, latlng.lng, a[0], a[1], b[0], b[1]);
+    const d = distKm(latlng.lat, latlng.lng, p[0], p[1]);
+    if (d < bestD){ bestD = d; bestI = i; }
+  }
+  // порог в километрах: если клик дальше ~4 км от границы — считаем его кликом внутри,
+  // узлы на границе создавать не нужно.
+  if (bestD > 4) return;
+  const a = reserveRing[bestI], b = reserveRing[(bestI+1)%reserveRing.length];
+  const p = nearestOnSegment(latlng.lat, latlng.lng, a[0], a[1], b[0], b[1]);
+  reserveRing.splice(bestI+1, 0, p);
+  buildReserveVertices();
+  updateReservePoly();
+}
+function nearestOnSegment(px, py, ax, ay, bx, by){
+  const dx = bx-ax, dy = by-ay;
+  const len2 = dx*dx + dy*dy;
+  let t = len2 ? ((px-ax)*dx + (py-ay)*dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return [ax + t*dx, ay + t*dy];
+}
+function undoReserveLast(){
+  const h = reserveHistory.pop();
+  if (h){ reserveRing[h.i] = [h.lat, h.lng]; }
+  buildReserveVertices();
+  updateReservePoly();
+}
+function stopReserveEdit(cancel){
+  reserveEditLayer.clearLayers();
+  document.body.classList.remove('editing-polygon');
+  editingHint.style.display = 'none';
+  window.__reserveEditPoly = null;
+  reserveFeat = null; reserveLyr = null; reserveRing = null;
+  reserveVertexMarkers = []; reserveHistory = [];
+}
+function saveReserveEdit(){
+  if (!reserveFeat || !reserveRing) return;
+  // записываем изменённое кольцо в feature (geojson: [lon, lat])
+  const ringLonLat = reserveRing.map(p=>[p[1], p[0]]);
+  if (reserveBaseType === 'Polygon'){
+    reserveFeat.geometry = { type:'Polygon', coordinates: [ringLonLat] };
+  } else {
+    reserveFeat.geometry = { type:'MultiPolygon', coordinates: [[ringLonLat]] };
+  }
+  persistReserveEdit(reserveFeat);
+  status('Контур заповедника сохранён.');
+  stopReserveEdit(false);
+  renderReserves();
+}
+function persistReserveEdit(f){
+  const nm = (f.properties && (f.properties.name || f.properties.nm)) || '';
+  if (!nm) return;
+  const edits = loadReserveEdits();
+  edits[nm] = f.geometry;
+  try{ localStorage.setItem('vk_reserve_edits', JSON.stringify(edits)); }catch(err){}
+}
+function loadReserveEdits(){
+  try{ return JSON.parse(localStorage.getItem('vk_reserve_edits')||'{}')||{}; }catch(e){ return {}; }
+}
+function applyReserveEdits(){
+  if (!window.__reserveGeojson) return;
+  const edits = loadReserveEdits();
+  (window.__reserveGeojson.features||[]).forEach(f=>{
+    const nm = (f.properties && (f.properties.name || f.properties.nm)) || '';
+    if (nm && edits[nm]) f.geometry = edits[nm];
+  });
+}
+// Backspace при редактировании — отменить последний сдвиг/добавленный узел
+document.addEventListener('keydown', (e)=>{
+  if (document.body.classList.contains('editing-polygon') && (e.key === 'Backspace' || e.key === 'Delete')){
+    e.preventDefault();
+    undoReserveLast();
+  }
+  if ((document.body.classList.contains('editing-polygon') || document.body.classList.contains('editing-vulkan')) && e.key === 'Escape'){
+    if (document.body.classList.contains('editing-polygon')) stopReserveEdit(true);
+    if (document.body.classList.contains('editing-vulkan')) cancelVulkanMove();
+  }
+});
+</script>
+</body>
+</html>

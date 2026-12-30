@@ -1,0 +1,2351 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       55.0179,
+       166.7005
+      ],
+      [
+       52.7879,
+       162.9585
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1938",
+    "vulkan": "Ключевская сопка",
+    "year": 1938,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 3,
+    "wind": "СЗ",
+    "windSpeed": 9,
+    "temp": -10,
+    "height": 4750,
+    "note": "",
+    "speedKm": 388.7,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 57267.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       58.2476,
+       167.8107
+      ],
+      [
+       54.3289,
+       168.5766
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1945",
+    "vulkan": "Ключевская сопка",
+    "year": 1945,
+    "end": null,
+    "vei": 3,
+    "vol": 0.12,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -8,
+    "height": 4750,
+    "note": "",
+    "speedKm": 518.3,
+    "widthKm": 19.2,
+    "halfAngle": 25.0,
+    "areaKm2": 103542.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       58.823,
+       169.8593
+      ],
+      [
+       54.0742,
+       171.0638
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1956",
+    "vulkan": "Ключевская сопка",
+    "year": 1956,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 7,
+    "wind": "З",
+    "windSpeed": 11,
+    "temp": -12,
+    "height": 4750,
+    "note": "",
+    "speedKm": 667.2,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 164556.7,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       59.0198,
+       169.9863
+      ],
+      [
+       53.907,
+       171.3075
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1976",
+    "vulkan": "Ключевская сопка",
+    "year": 1976,
+    "end": null,
+    "vei": 3,
+    "vol": 0.15,
+    "days": 9,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -8,
+    "height": 4750,
+    "note": "",
+    "speedKm": 685.9,
+    "widthKm": 24.0,
+    "halfAngle": 24.8,
+    "areaKm2": 180690.6,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       54.5034,
+       170.6786
+      ],
+      [
+       50.7556,
+       164.6958
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1983",
+    "vulkan": "Ключевская сопка",
+    "year": 1983,
+    "end": null,
+    "vei": 3,
+    "vol": 0.12,
+    "days": 6,
+    "wind": "СЗ",
+    "windSpeed": 9,
+    "temp": -6,
+    "height": 4750,
+    "note": "",
+    "speedKm": 634.1,
+    "widthKm": 19.2,
+    "halfAngle": 25.0,
+    "areaKm2": 149541.8,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       58.9576,
+       169.7965
+      ],
+      [
+       53.9345,
+       171.0669
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1990",
+    "vulkan": "Ключевская сопка",
+    "year": 1990,
+    "end": null,
+    "vei": 3,
+    "vol": 0.14,
+    "days": 8,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -10,
+    "height": 4750,
+    "note": "",
+    "speedKm": 671.5,
+    "widthKm": 22.4,
+    "halfAngle": 24.9,
+    "areaKm2": 173542.7,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       59.0374,
+       170.2227
+      ],
+      [
+       53.9312,
+       171.575
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 1993",
+    "vulkan": "Ключевская сопка",
+    "year": 1993,
+    "end": null,
+    "vei": 4,
+    "vol": 0.22,
+    "days": 10,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -8,
+    "height": 4750,
+    "note": "",
+    "speedKm": 700.3,
+    "widthKm": 35.2,
+    "halfAngle": 24.2,
+    "areaKm2": 185197.9,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       54.5269,
+       170.4656
+      ],
+      [
+       50.8625,
+       164.5994
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 2005",
+    "vulkan": "Ключевская сопка",
+    "year": 2005,
+    "end": null,
+    "vei": 3,
+    "vol": 0.12,
+    "days": 5,
+    "wind": "СЗ",
+    "windSpeed": 9,
+    "temp": -9,
+    "height": 4750,
+    "note": "",
+    "speedKm": 621.1,
+    "widthKm": 19.2,
+    "halfAngle": 25.0,
+    "areaKm2": 143611.7,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       58.8954,
+       169.6065
+      ],
+      [
+       53.9627,
+       170.8268
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 2007",
+    "vulkan": "Ключевская сопка",
+    "year": 2007,
+    "end": null,
+    "vei": 3,
+    "vol": 0.13,
+    "days": 7,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -7,
+    "height": 4750,
+    "note": "",
+    "speedKm": 657.1,
+    "widthKm": 20.8,
+    "halfAngle": 25.0,
+    "areaKm2": 166522.6,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       55.1102,
+       166.0067
+      ],
+      [
+       53.1521,
+       162.6948
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 2013",
+    "vulkan": "Ключевская сопка",
+    "year": 2013,
+    "end": null,
+    "vei": 3,
+    "vol": 0.12,
+    "days": 3,
+    "wind": "СЗ",
+    "windSpeed": 8,
+    "temp": -8,
+    "height": 4750,
+    "note": "",
+    "speedKm": 345.5,
+    "widthKm": 19.2,
+    "halfAngle": 25.0,
+    "areaKm2": 45144.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       58.8602,
+       170.0999
+      ],
+      [
+       54.0795,
+       171.3443
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 2016",
+    "vulkan": "Ключевская сопка",
+    "year": 2016,
+    "end": null,
+    "vei": 4,
+    "vol": 0.35,
+    "days": 8,
+    "wind": "З",
+    "windSpeed": 11,
+    "temp": -6,
+    "height": 4750,
+    "note": "",
+    "speedKm": 683.0,
+    "widthKm": 56.0,
+    "halfAngle": 23.2,
+    "areaKm2": 170242.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.057,
+       160.638
+      ],
+      [
+       54.2102,
+       172.3505
+      ],
+      [
+       49.9528,
+       165.7248
+      ],
+      [
+       56.057,
+       160.638
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Ключевская сопка · 2020-2021",
+    "vulkan": "Ключевская сопка",
+    "year": 2020,
+    "end": 2021,
+    "vei": 3,
+    "vol": 0.25,
+    "days": 14,
+    "wind": "СЗ",
+    "windSpeed": 9,
+    "temp": -5,
+    "height": 4750,
+    "note": "",
+    "speedKm": 737.7,
+    "widthKm": 40.0,
+    "halfAngle": 24.0,
+    "areaKm2": 195172.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       55.27,
+       168.0331
+      ],
+      [
+       53.1616,
+       164.4843
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 1964",
+    "vulkan": "Шивелуч",
+    "year": 1964,
+    "end": null,
+    "vei": 5,
+    "vol": 0.6,
+    "days": 3,
+    "wind": "СЗ",
+    "windSpeed": 12,
+    "temp": -12,
+    "height": 3283,
+    "note": "",
+    "speedKm": 428.7,
+    "widthKm": 96.0,
+    "halfAngle": 21.2,
+    "areaKm2": 61050.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       59.088,
+       169.7474
+      ],
+      [
+       54.8527,
+       170.7419
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 2001",
+    "vulkan": "Шивелуч",
+    "year": 2001,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 5,
+    "wind": "З",
+    "windSpeed": 12,
+    "temp": -8,
+    "height": 3283,
+    "note": "",
+    "speedKm": 593.8,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 130199.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       59.0212,
+       170.0666
+      ],
+      [
+       54.9658,
+       171.0522
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 2005",
+    "vulkan": "Шивелуч",
+    "year": 2005,
+    "end": null,
+    "vei": 4,
+    "vol": 0.5,
+    "days": 6,
+    "wind": "З",
+    "windSpeed": 12,
+    "temp": -8,
+    "height": 3283,
+    "note": "",
+    "speedKm": 608.1,
+    "widthKm": 80.0,
+    "halfAngle": 22.0,
+    "areaKm2": 129229.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       54.9786,
+       170.8061
+      ],
+      [
+       51.7719,
+       165.5912
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 2013",
+    "vulkan": "Шивелуч",
+    "year": 2013,
+    "end": null,
+    "vei": 4,
+    "vol": 0.4,
+    "days": 5,
+    "wind": "СЗ",
+    "windSpeed": 12,
+    "temp": -7,
+    "height": 3283,
+    "note": "",
+    "speedKm": 593.8,
+    "widthKm": 64.0,
+    "halfAngle": 22.8,
+    "areaKm2": 122825.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       58.8293,
+       168.7574
+      ],
+      [
+       54.9649,
+       169.5543
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 2019",
+    "vulkan": "Шивелуч",
+    "year": 2019,
+    "end": null,
+    "vei": 3,
+    "vol": 0.2,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 11,
+    "temp": -7,
+    "height": 3283,
+    "note": "",
+    "speedKm": 523.9,
+    "widthKm": 32.0,
+    "halfAngle": 24.4,
+    "areaKm2": 103819.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       56.653,
+       161.36
+      ],
+      [
+       54.7826,
+       171.0873
+      ],
+      [
+       51.6684,
+       166.0583
+      ],
+      [
+       56.653,
+       161.36
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Шивелуч · 2023",
+    "vulkan": "Шивелуч",
+    "year": 2023,
+    "end": null,
+    "vei": 4,
+    "vol": 0.6,
+    "days": 6,
+    "wind": "СЗ",
+    "windSpeed": 13,
+    "temp": -6,
+    "height": 3283,
+    "note": "",
+    "speedKm": 615.3,
+    "widthKm": 96.0,
+    "halfAngle": 21.2,
+    "areaKm2": 124565.6,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       56.7788,
+       163.8669
+      ],
+      [
+       55.2679,
+       163.9975
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 1956",
+    "vulkan": "Безымянный",
+    "year": 1956,
+    "end": null,
+    "vei": 5,
+    "vol": 0.5,
+    "days": 2,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -10,
+    "height": 2882,
+    "note": "",
+    "speedKm": 224.5,
+    "widthKm": 80.0,
+    "halfAngle": 22.0,
+    "areaKm2": 17526.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       58.8269,
+       162.3627
+      ],
+      [
+       57.1443,
+       165.511
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 1977",
+    "vulkan": "Безымянный",
+    "year": 1977,
+    "end": null,
+    "vei": 3,
+    "vol": 0.2,
+    "days": 3,
+    "wind": "ЮЗ",
+    "windSpeed": 10,
+    "temp": -6,
+    "height": 2882,
+    "note": "",
+    "speedKm": 336.8,
+    "widthKm": 32.0,
+    "halfAngle": 24.4,
+    "areaKm2": 43018.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       57.7634,
+       166.9204
+      ],
+      [
+       54.5466,
+       167.4689
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 1985",
+    "vulkan": "Безымянный",
+    "year": 1985,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -7,
+    "height": 2882,
+    "note": "",
+    "speedKm": 449.1,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 74249.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       60.7168,
+       163.5267
+      ],
+      [
+       58.0898,
+       168.5737
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 1995",
+    "vulkan": "Безымянный",
+    "year": 1995,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 5,
+    "wind": "ЮЗ",
+    "windSpeed": 10,
+    "temp": -5,
+    "height": 2882,
+    "note": "",
+    "speedKm": 561.4,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 116724.2,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       57.3426,
+       165.3385
+      ],
+      [
+       54.8089,
+       165.66
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 2012",
+    "vulkan": "Безымянный",
+    "year": 2012,
+    "end": null,
+    "vei": 3,
+    "vol": 0.15,
+    "days": 3,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -6,
+    "height": 2882,
+    "note": "",
+    "speedKm": 336.8,
+    "widthKm": 24.0,
+    "halfAngle": 24.8,
+    "areaKm2": 43288.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       59.7909,
+       162.8593
+      ],
+      [
+       57.5504,
+       167.1078
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 2017",
+    "vulkan": "Безымянный",
+    "year": 2017,
+    "end": null,
+    "vei": 3,
+    "vol": 0.15,
+    "days": 4,
+    "wind": "ЮЗ",
+    "windSpeed": 10,
+    "temp": -5,
+    "height": 2882,
+    "note": "",
+    "speedKm": 449.1,
+    "widthKm": 24.0,
+    "halfAngle": 24.8,
+    "areaKm2": 77566.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.978,
+       160.587
+      ],
+      [
+       57.8126,
+       166.8735
+      ],
+      [
+       54.4931,
+       167.4361
+      ],
+      [
+       55.978,
+       160.587
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Безымянный · 2022",
+    "vulkan": "Безымянный",
+    "year": 2022,
+    "end": null,
+    "vei": 3,
+    "vol": 0.2,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -6,
+    "height": 2882,
+    "note": "",
+    "speedKm": 449.1,
+    "widthKm": 32.0,
+    "halfAngle": 24.4,
+    "areaKm2": 76152.9,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.83,
+       160.33
+      ],
+      [
+       57.9284,
+       167.5955
+      ],
+      [
+       54.2049,
+       168.3241
+      ],
+      [
+       55.83,
+       160.33
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Плоский Толбачик · 1941",
+    "vulkan": "Плоский Толбачик",
+    "year": 1941,
+    "end": null,
+    "vei": 3,
+    "vol": 0.3,
+    "days": 5,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -6,
+    "height": 3085,
+    "note": "",
+    "speedKm": 520.7,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 99939.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.83,
+       160.33
+      ],
+      [
+       58.9798,
+       172.5307
+      ],
+      [
+       54.0673,
+       174.1616
+      ],
+      [
+       55.83,
+       160.33
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Плоский Толбачик · 1975-1976",
+    "vulkan": "Плоский Толбачик",
+    "year": 1975,
+    "end": 1976,
+    "vei": 4,
+    "vol": 0.9,
+    "days": 30,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -6,
+    "height": 3085,
+    "note": "",
+    "speedKm": 864.9,
+    "widthKm": 120,
+    "halfAngle": 18.8,
+    "areaKm2": 230290.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       55.83,
+       160.33
+      ],
+      [
+       58.9075,
+       170.2134
+      ],
+      [
+       53.6667,
+       171.6338
+      ],
+      [
+       55.83,
+       160.33
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Плоский Толбачик · 2012-2013",
+    "vulkan": "Плоский Толбачик",
+    "year": 2012,
+    "end": 2013,
+    "vei": 3,
+    "vol": 0.25,
+    "days": 20,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -5,
+    "height": 3085,
+    "note": "",
+    "speedKm": 726.1,
+    "widthKm": 40.0,
+    "halfAngle": 24.0,
+    "areaKm2": 197664.6,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.043,
+       159.46
+      ],
+      [
+       55.6904,
+       164.7797
+      ],
+      [
+       52.6487,
+       165.1833
+      ],
+      [
+       54.043,
+       159.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Карымский · 1962",
+    "vulkan": "Карымский",
+    "year": 1962,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 5,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -4,
+    "height": 1486,
+    "note": "",
+    "speedKm": 398.6,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 61371.4,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.043,
+       159.46
+      ],
+      [
+       55.0559,
+       163.1029
+      ],
+      [
+       53.1455,
+       163.2741
+      ],
+      [
+       54.043,
+       159.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Карымский · 1996",
+    "vulkan": "Карымский",
+    "year": 1996,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 3,
+    "wind": "З",
+    "windSpeed": 10,
+    "temp": -4,
+    "height": 1486,
+    "note": "",
+    "speedKm": 265.7,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 25934.2,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.043,
+       159.46
+      ],
+      [
+       56.0475,
+       165.7946
+      ],
+      [
+       52.4031,
+       166.3743
+      ],
+      [
+       54.043,
+       159.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Карымский · 2001",
+    "vulkan": "Карымский",
+    "year": 2001,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 6,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -3,
+    "height": 1486,
+    "note": "",
+    "speedKm": 478.3,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 88473.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.043,
+       159.46
+      ],
+      [
+       55.3352,
+       163.7549
+      ],
+      [
+       52.9132,
+       164.0125
+      ],
+      [
+       54.043,
+       159.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Карымский · 2010",
+    "vulkan": "Карымский",
+    "year": 2010,
+    "end": null,
+    "vei": 3,
+    "vol": 0.12,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -3,
+    "height": 1486,
+    "note": "",
+    "speedKm": 318.9,
+    "widthKm": 19.2,
+    "halfAngle": 25.0,
+    "areaKm2": 39058.9,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       53.255,
+       158.845
+      ],
+      [
+       55.2129,
+       159.969
+      ],
+      [
+       54.0016,
+       162.0539
+      ],
+      [
+       53.255,
+       158.845
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Авачинский · 1991",
+    "vulkan": "Авачинский",
+    "year": 1991,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 3,
+    "wind": "ЮЗ",
+    "windSpeed": 7,
+    "temp": -4,
+    "height": 2741,
+    "note": "",
+    "speedKm": 230.7,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 20633.2,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       53.255,
+       158.845
+      ],
+      [
+       55.8679,
+       160.3225
+      ],
+      [
+       54.2694,
+       163.0986
+      ],
+      [
+       53.255,
+       158.845
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Авачинский · 2001",
+    "vulkan": "Авачинский",
+    "year": 2001,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 4,
+    "wind": "ЮЗ",
+    "windSpeed": 7,
+    "temp": -3,
+    "height": 2741,
+    "note": "",
+    "speedKm": 307.7,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 36737.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       52.453,
+       158.195
+      ],
+      [
+       53.5717,
+       161.8102
+      ],
+      [
+       51.4501,
+       161.9885
+      ],
+      [
+       52.453,
+       158.195
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Мутновский · 1960",
+    "vulkan": "Мутновский",
+    "year": 1960,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 3,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -2,
+    "height": 2322,
+    "note": "",
+    "speedKm": 277.5,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 29694.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       52.453,
+       158.195
+      ],
+      [
+       53.9686,
+       162.9752
+      ],
+      [
+       51.1432,
+       163.2917
+      ],
+      [
+       52.453,
+       158.195
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Мутновский · 1998",
+    "vulkan": "Мутновский",
+    "year": 1998,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 9,
+    "temp": -1,
+    "height": 2322,
+    "note": "",
+    "speedKm": 370.0,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 52834.3,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       53.56,
+       159.14
+      ],
+      [
+       55.8738,
+       160.4661
+      ],
+      [
+       54.4517,
+       162.9445
+      ],
+      [
+       53.56,
+       159.14
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Жупановский · 1959",
+    "vulkan": "Жупановский",
+    "year": 1959,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 3,
+    "wind": "ЮЗ",
+    "windSpeed": 8,
+    "temp": -4,
+    "height": 2958,
+    "note": "",
+    "speedKm": 272.5,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 28812.9,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       53.56,
+       159.14
+      ],
+      [
+       55.0508,
+       163.9536
+      ],
+      [
+       52.2759,
+       164.2797
+      ],
+      [
+       53.56,
+       159.14
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Жупановский · 2013",
+    "vulkan": "Жупановский",
+    "year": 2013,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 4,
+    "wind": "З",
+    "windSpeed": 8,
+    "temp": -3,
+    "height": 2958,
+    "note": "",
+    "speedKm": 363.4,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 50981.3,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.081,
+       153.263
+      ],
+      [
+       47.0096,
+       149.2742
+      ],
+      [
+       49.2846,
+       149.4467
+      ],
+      [
+       48.081,
+       153.263
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Пик Сарычева (о. Матуа) · 1946",
+    "vulkan": "Пик Сарычева (о. Матуа)",
+    "year": 1946,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 3,
+    "wind": "В",
+    "windSpeed": 12,
+    "temp": -1,
+    "height": 1446,
+    "note": "",
+    "speedKm": 316.4,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 36768.6,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.081,
+       153.263
+      ],
+      [
+       47.3874,
+       150.8594
+      ],
+      [
+       48.8234,
+       150.9256
+      ],
+      [
+       48.081,
+       153.263
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Пик Сарычева (о. Матуа) · 1989",
+    "vulkan": "Пик Сарычева (о. Матуа)",
+    "year": 1989,
+    "end": null,
+    "vei": 3,
+    "vol": 0.2,
+    "days": 2,
+    "wind": "В",
+    "windSpeed": 11,
+    "temp": -1,
+    "height": 1446,
+    "note": "",
+    "speedKm": 193.4,
+    "widthKm": 32.0,
+    "halfAngle": 24.4,
+    "areaKm2": 14073.7,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.081,
+       153.263
+      ],
+      [
+       47.1598,
+       149.1954
+      ],
+      [
+       49.1404,
+       149.3489
+      ],
+      [
+       48.081,
+       153.263
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Пик Сарычева (о. Матуа) · 2009",
+    "vulkan": "Пик Сарычева (о. Матуа)",
+    "year": 2009,
+    "end": null,
+    "vei": 4,
+    "vol": 0.7,
+    "days": 3,
+    "wind": "В",
+    "windSpeed": 12,
+    "temp": -2,
+    "height": 1446,
+    "note": "",
+    "speedKm": 316.4,
+    "widthKm": 112.0,
+    "halfAngle": 20.4,
+    "areaKm2": 32738.0,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.293,
+       153.251
+      ],
+      [
+       47.7868,
+       151.4429
+      ],
+      [
+       48.827,
+       151.4794
+      ],
+      [
+       48.293,
+       153.251
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Райкоке · 1924",
+    "vulkan": "Райкоке",
+    "year": 1924,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 2,
+    "wind": "В",
+    "windSpeed": 10,
+    "temp": 0,
+    "height": 524,
+    "note": "",
+    "speedKm": 144.5,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 7662.3,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.293,
+       153.251
+      ],
+      [
+       47.7377,
+       151.2601
+      ],
+      [
+       48.8819,
+       151.3042
+      ],
+      [
+       48.293,
+       153.251
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Райкоке · 2019",
+    "vulkan": "Райкоке",
+    "year": 2019,
+    "end": null,
+    "vei": 4,
+    "vol": 0.3,
+    "days": 2,
+    "wind": "В",
+    "windSpeed": 11,
+    "temp": 0,
+    "height": 524,
+    "note": "",
+    "speedKm": 159.0,
+    "widthKm": 48.0,
+    "halfAngle": 23.6,
+    "areaKm2": 9271.8,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.857,
+       155.566
+      ],
+      [
+       49.2733,
+       149.5068
+      ],
+      [
+       52.7327,
+       149.9396
+      ],
+      [
+       50.857,
+       155.566
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Алаид (о. Атласова) · 1981",
+    "vulkan": "Алаид (о. Атласова)",
+    "year": 1981,
+    "end": null,
+    "vei": 3,
+    "vol": 0.1,
+    "days": 4,
+    "wind": "В",
+    "windSpeed": 11,
+    "temp": -2,
+    "height": 2339,
+    "note": "",
+    "speedKm": 453.4,
+    "widthKm": 16.0,
+    "halfAngle": 25.2,
+    "areaKm2": 79416.3,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.857,
+       155.566
+      ],
+      [
+       50.0867,
+       152.8726
+      ],
+      [
+       51.6873,
+       152.9635
+      ],
+      [
+       50.857,
+       155.566
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Алаид (о. Атласова) · 2019",
+    "vulkan": "Алаид (о. Атласова)",
+    "year": 2019,
+    "end": null,
+    "vei": 2,
+    "vol": 0.05,
+    "days": 2,
+    "wind": "В",
+    "windSpeed": 10,
+    "temp": -2,
+    "height": 2339,
+    "note": "",
+    "speedKm": 206.1,
+    "widthKm": 8.0,
+    "halfAngle": 25.6,
+    "areaKm2": 16563.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.686,
+       156.014
+      ],
+      [
+       49.7632,
+       152.7621
+      ],
+      [
+       51.6957,
+       152.8932
+      ],
+      [
+       50.686,
+       156.014
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Эбеко (о. Парамушир) · 2017",
+    "vulkan": "Эбеко (о. Парамушир)",
+    "year": 2017,
+    "end": null,
+    "vei": 2,
+    "vol": 0.05,
+    "days": 3,
+    "wind": "В",
+    "windSpeed": 10,
+    "temp": -1,
+    "height": 1156,
+    "note": "",
+    "speedKm": 248.9,
+    "widthKm": 8.0,
+    "halfAngle": 25.6,
+    "areaKm2": 24166.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.686,
+       156.014
+      ],
+      [
+       49.7632,
+       152.7621
+      ],
+      [
+       51.6957,
+       152.8932
+      ],
+      [
+       50.686,
+       156.014
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Эбеко (о. Парамушир) · 2020",
+    "vulkan": "Эбеко (о. Парамушир)",
+    "year": 2020,
+    "end": null,
+    "vei": 2,
+    "vol": 0.05,
+    "days": 3,
+    "wind": "В",
+    "windSpeed": 10,
+    "temp": -1,
+    "height": 1156,
+    "note": "",
+    "speedKm": 248.9,
+    "widthKm": 8.0,
+    "halfAngle": 25.6,
+    "areaKm2": 24166.5,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.686,
+       156.014
+      ],
+      [
+       49.7661,
+       152.7601
+      ],
+      [
+       51.6929,
+       152.891
+      ],
+      [
+       50.686,
+       156.014
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Эбеко (о. Парамушир) · 2023",
+    "vulkan": "Эбеко (о. Парамушир)",
+    "year": 2023,
+    "end": null,
+    "vei": 2,
+    "vol": 0.06,
+    "days": 3,
+    "wind": "В",
+    "windSpeed": 10,
+    "temp": -1,
+    "height": 1156,
+    "note": "",
+    "speedKm": 248.9,
+    "widthKm": 9.6,
+    "halfAngle": 25.5,
+    "areaKm2": 24112.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       44.354,
+       146.266
+      ],
+      [
+       45.573,
+       142.3942
+      ],
+      [
+       47.1893,
+       144.727
+      ],
+      [
+       44.354,
+       146.266
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Тятя (о. Кунашир) · 1973",
+    "vulkan": "Тятя (о. Кунашир)",
+    "year": 1973,
+    "end": null,
+    "vei": 4,
+    "vol": 0.4,
+    "days": 4,
+    "wind": "ЮВ",
+    "windSpeed": 9,
+    "temp": 0,
+    "height": 1819,
+    "note": "",
+    "speedKm": 339.2,
+    "widthKm": 64.0,
+    "halfAngle": 22.8,
+    "areaKm2": 41301.9,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       43.976,
+       145.715
+      ],
+      [
+       44.5573,
+       143.5163
+      ],
+      [
+       45.576,
+       144.957
+      ],
+      [
+       43.976,
+       145.715
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Менделеева (о. Кунашир) · 2013",
+    "vulkan": "Менделеева (о. Кунашир)",
+    "year": 2013,
+    "end": null,
+    "vei": 2,
+    "vol": 0.04,
+    "days": 3,
+    "wind": "ЮВ",
+    "windSpeed": 8,
+    "temp": 1,
+    "height": 888,
+    "note": "",
+    "speedKm": 188.2,
+    "widthKm": 6.4,
+    "halfAngle": 25.7,
+    "areaKm2": 13890.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       43.976,
+       145.715
+      ],
+      [
+       44.5573,
+       143.5163
+      ],
+      [
+       45.576,
+       144.957
+      ],
+      [
+       43.976,
+       145.715
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": "Менделеева (о. Кунашир) · 2014",
+    "vulkan": "Менделеева (о. Кунашир)",
+    "year": 2014,
+    "end": null,
+    "vei": 2,
+    "vol": 0.04,
+    "days": 3,
+    "wind": "ЮВ",
+    "windSpeed": 8,
+    "temp": 1,
+    "height": 888,
+    "note": "",
+    "speedKm": 188.2,
+    "widthKm": 6.4,
+    "halfAngle": 25.7,
+    "areaKm2": 13890.1,
+    "color": "#9e9e9e",
+    "fill": 0.18
+   }
+  }
+ ]
+}
