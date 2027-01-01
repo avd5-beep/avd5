@@ -213,7 +213,7 @@
   #charInfo .ci-cls {
     flex:0 0 auto; width:30px; height:30px; border-radius:50%;
     background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3);
-    font-size:17px; line-height:1; cursor:pointer;
+    font-size:17px; line-height:1; cursor:pointer; touch-action:manipulation;
   }
   #charInfo .ci-cls:hover { background:rgba(255,255,255,.25); }
   #charInfo .ci-body {
@@ -669,8 +669,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const modal = document.getElementById('portraitModal');
   modal.addEventListener('click', (e)=>{ if (e.target === modal) closePortrait(); });
 
-  // Информационное окно о характеристиках: закрытие крестиком
-  document.getElementById('ciClose').addEventListener('click', (e)=>{ e.stopPropagation(); closeCharInfo(); });
+  // Информационное окно о характеристиках: закрытие крестиком.
+  // Обрабатываем и click, и touchend/pointerdown: шапка имеет touch-action:none и
+  // passive:false слушатели, из-за которых на сенсорных устройствах браузер может
+  // не доставлять синтезированный click по кнопке.
+  const ciCloseBtn = document.getElementById('ciClose');
+  function closeAndStop(e){
+    e.stopPropagation();
+    if (e.type !== 'click' && e.cancelable) e.preventDefault();
+    closeCharInfo();
+  }
+  ciCloseBtn.addEventListener('click', closeAndStop);
+  ciCloseBtn.addEventListener('touchend', closeAndStop);
+  ciCloseBtn.addEventListener('pointerdown', closeAndStop, { passive:false });
 
   // Кнопки внутри инфо-окна: «Показать полностью» / «Свернуть»
   document.getElementById('ciBody').addEventListener('click', (e)=>{
