@@ -60,12 +60,68 @@
   }
   .santa-ava:hover { transform:scale(1.12); }
 
-  /* Постоянная подпись возле аватарки */
+  /* Постоянная подпись возле аватарки (фон = цвет континента, задаётся классом cont-*) */
   .santa-label {
-    background:rgba(10,24,40,.9); color:#fff; font-size:12px; font-weight:600;
-    border:1px solid rgba(120,170,220,.45); border-radius:5px; padding:1px 5px;
-    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+    color:#fff; font-size:12px; font-weight:600;
+    border:1px solid rgba(255,255,255,.45); border-radius:5px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.5);
   }
+  .santa-label.cont-europe { background:#3a86c8; }
+  .santa-label.cont-asia   { background:#e67e22; }
+  .santa-label.cont-amer   { background:#27ae60; }
+  .santa-label.cont-africa { background:#c0392b; }
+  .santa-label.cont-oceania{ background:#8e44ad; }
+
+  /* Кнопки меню */
+  .btn {
+    display:block; width:100%; margin:6px 0 10px; padding:7px 10px;
+    background:rgba(46,109,180,.35); color:#eaf3ff; border:1px solid rgba(120,170,220,.4);
+    border-radius:8px; cursor:pointer; font-size:13px; font-weight:700; text-align:center;
+  }
+  .btn:hover { background:rgba(46,109,180,.55); }
+  .btn:active { transform:translateY(1px); }
+
+  /* Флаг у аватарки в описании */
+  .santa-pop .flag { font-size:22px; margin-left:6px; vertical-align:-2px; }
+
+  /* ---- Модальное окно «Портрет» ---- */
+  #portraitModal {
+    position:fixed; inset:0; z-index:3000; display:none;
+    background:rgba(0,0,0,.62); align-items:center; justify-content:center; padding:20px;
+  }
+  #portraitModal.open { display:flex; }
+  .portrait-card {
+    background:#0d2a4d; color:#fff; border:1px solid rgba(120,170,220,.5);
+    border-radius:16px; max-width:560px; width:100%; max-height:90vh; overflow-y:auto;
+    box-shadow:0 16px 50px rgba(0,0,0,.6); padding:18px 20px;
+    background-image:
+      radial-gradient(circle, rgba(173,216,230,.3) 1.5px, transparent 1.6px),
+      radial-gradient(circle, rgba(173,216,230,.22) 1.2px, transparent 1.3px);
+    background-size:34px 34px, 22px 22px;
+  }
+  .portrait-head { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .portrait-head .pava { font-size:44px; }
+  .portrait-head .pname { font-size:22px; font-weight:800; }
+  .portrait-head .pct { font-size:13px; color:#bcd6f0; }
+  .portrait-photo {
+    width:100%; height:auto; max-height:300px; object-fit:cover; border-radius:10px;
+    margin:10px 0; border:1px solid rgba(255,255,255,.35); background:#0a1830;
+  }
+  .portrait-res {
+    width:100%; height:auto; max-height:200px; object-fit:cover; border-radius:10px;
+    margin:6px 0; border:1px solid rgba(255,255,255,.3); background:#0a1830;
+  }
+  .portrait-sec { margin:12px 0; }
+  .portrait-sec h3 {
+    margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0;
+  }
+  .portrait-sec p { margin:0; font-size:14px; line-height:1.5; color:#f4f8fe; }
+  .portrait-close {
+    margin-top:12px; padding:7px 18px; background:#3a86c8; color:#fff; border:none;
+    border-radius:8px; cursor:pointer; font-size:14px; font-weight:700;
+  }
+  .portrait-close:hover { background:#4a97d8; }
+
 
   /* Попап с информацией — тёмный контрастный текст, кегль +2, фон в светло-голубых снежинках */
   .santa-pop .card { min-width:210px; }
@@ -111,6 +167,7 @@
   <div class="stat"><div class="lbl">Выбранный персонаж</div><div class="val" id="selVal">—</div></div>
 
   <h2>Персонажи</h2>
+  <button class="btn" id="btnAll">☑ Включить все персонажи</button>
   <div class="layers" id="layerChars"></div>
 
   <h2>Континенты</h2>
@@ -124,10 +181,17 @@
 
   <div class="legend" id="legend"></div>
 
+  <h2>Портрет</h2>
+  <button class="btn" id="btnPortrait">🖼 Открыть портрет</button>
+
   <div class="hint">Кликните ЛКМ по аватарке — появится краткая информация о персонаже (страна, столица, резиденция, описание).</div>
 </div>
 
 <div id="map"></div>
+
+<div id="portraitModal">
+  <div class="portrait-card" id="portraitCard"></div>
+</div>
 
 <script src="vendor/leaflet.js"></script>
 <script src="santa-data.js"></script>
@@ -138,7 +202,7 @@
 const S = window.SANTAS;
 
 // ---- Карта ----
-const map = L.map('map', { center:S.CENTER, zoom:S.ZOOM, worldCopyJump:true });
+const map = L.map('map', { center:S.CENTER, zoom:S.ZOOM, worldCopyJump:true, zoomControl:false });
 
 // Картофоны (как в Александрии) + автопереключение
 const PROVIDERS = [
@@ -192,6 +256,20 @@ S.CONTINENTS.forEach(c => { VISIBLE[c.id] = true; });
 
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+// ---- Флаги государств (emoji) ----
+const FLAGS = {
+  'Россия':'🇷🇺','Беларусь':'🇧🇾','Украина':'🇺🇦','Финляндия':'🇫🇮','Швеция':'🇸🇪',
+  'Норвегия':'🇳🇴','Дания':'🇩🇰','Исландия':'🇮🇸','Германия':'🇩🇪','Нидерланды':'🇳🇱',
+  'Франция':'🇫🇷','Италия':'🇮🇹','Греция':'🇬🇷','Польша':'🇵🇱','Чехия':'🇨🇿',
+  'Венгрия':'🇭🇺','Румыния':'🇷🇴','Болгария':'🇧🇬','Сербия':'🇷🇸','Хорватия':'🇭🇷',
+  'Литва':'🇱🇹','Латвия':'🇱🇻','Эстония':'🇪🇪',
+  'Казахстан':'🇰🇿','Узбекистан':'🇺🇿','Азербайджан':'🇦🇿','Монголия':'🇲🇳',
+  'Китай':'🇨🇳','Япония':'🇯🇵','Южная Корея':'🇰🇷','Грузия':'🇬🇪','Армения':'🇦🇲','Турция':'🇹🇷',
+  'США':'🇺🇸','Канада':'🇨🇦','Мексика':'🇲🇽','Чили':'🇨🇱','Аргентина':'🇦🇷','Колумбия':'🇨🇴','Бразилия':'🇧🇷',
+  'Египет':'🇪🇬','ЮАР':'🇿🇦','Австралия':'🇦🇺','Новая Зеландия':'🇳🇿'
+};
+function flagOf(country){ return FLAGS[country] || '🏳️'; }
+
 function isVisible(c){
   // Персонаж выключен точечно — не показываем
   if (CHAR_ON[c.id] === false) return false;
@@ -203,12 +281,13 @@ function isVisible(c){
 
 let selected = null;
 
-// Аватарка персонажа — emoji в круге (L.divIcon)
+// Аватарка персонажа — emoji в круге, цвет = цвет континента (L.divIcon)
 function avatarIcon(c, big){
   const size = big ? 52 : 40;
+  const col = c.color || '#3a86c8';
   return L.divIcon({
     className: '',
-    html: '<div class="santa-ava" style="font-size:' + (big?30:24) + 'px">' + (c.emoji||'🎅') + '</div>',
+    html: '<div class="santa-ava" style="font-size:' + (big?30:24) + 'px;background:' + col + ';border-color:#fff">' + (c.emoji||'🎅') + '</div>',
     iconSize:[size,size],
     iconAnchor:[size/2,size/2]
   });
@@ -220,13 +299,14 @@ function renderSantas(){
     if (!isVisible(c)) return;
     const m = L.marker([c.lat, c.lon], { icon: avatarIcon(c, false) });
 
+    const col = c.color || '#3a86c8';
     const tip = '<b>' + esc(c.name) + '</b> · ' + esc(c.country);
-    m.bindTooltip(tip, { permanent:true, direction:'right', offset:[16,0], className:'santa-label' });
+    m.bindTooltip(tip, { permanent:true, direction:'right', offset:[16,0], className:'santa-label cont-' + (c.continent||'europe') });
 
     // ЛКМ -> краткая информация о персонаже
     m.bindPopup(
       '<div class="card">' +
-        '<div class="ava">' + (c.emoji||'🎅') + '</div>' +
+        '<div class="ava">' + (c.emoji||'🎅') + '<span class="flag">' + flagOf(c.country) + '</span></div>' +
         '<div class="nm">' + esc(c.name) + '</div>' +
         '<div class="ct">' + esc(c.country) + ', столица — ' + esc(c.capital) + '</div>' +
         (c.residence && c.residence !== '—' ? '<div class="rs">🏠 Резиденция: ' + esc(c.residence) + '</div>' : '') +
@@ -246,6 +326,60 @@ function selectCharacter(c){
   selected = c;
   const el = document.getElementById('selVal');
   el.textContent = c.name + ' (' + c.country + ')';
+  // Сразу открываем портрет (фото + описание + характеристики)
+  openPortrait(c);
+}
+
+// ---- Раздел «Портрет» (модальное окно) ----
+function openPortrait(c){
+  if (!c) return;
+  const card = document.getElementById('portraitCard');
+  const col = c.color || '#3a86c8';
+  const p = (S.PORTRAITS && S.PORTRAITS[c.id]) || {};
+  const t = p.traits || {};
+  const photo = p.photo;
+  const resPhoto = p.resPhoto;
+
+  let html = '';
+  html += '<div class="portrait-head">';
+  html += '<div class="pava">' + (c.emoji||'🎅') + '</div>';
+  html += '<div>';
+  html += '<div class="pname" style="color:' + col + '">' + esc(c.name) + ' <span style="font-size:20px">' + flagOf(c.country) + '</span></div>';
+  html += '<div class="pct">' + esc(c.country) + ' · столица ' + esc(c.capital) + ' · ' + continentName(c.continent) + '</div>';
+  html += '</div></div>';
+
+  if (photo) html += '<img class="portrait-photo" src="' + esc(photo) + '" alt="' + esc(c.name) + '" loading="lazy">';
+
+  html += '<div class="portrait-sec"><h3>Описание</h3><p>' + esc(c.desc) + '</p></div>';
+
+  if (t.abilities) html += '<div class="portrait-sec"><h3>Магические возможности</h3><p>' + esc(t.abilities) + '</p></div>';
+  if (t.tricks)   html += '<div class="portrait-sec"><h3>Что умеет персонаж</h3><p>' + esc(t.tricks) + '</p></div>';
+  if (t.strength) html += '<div class="portrait-sec"><h3>Сильная сторона</h3><p>' + esc(t.strength) + '</p></div>';
+  if (t.helpers)  html += '<div class="portrait-sec"><h3>Помощники</h3><p>' + esc(t.helpers) + '</p></div>';
+  if (t.holiday)  html += '<div class="portrait-sec"><h3>Праздник</h3><p>' + esc(t.holiday) + '</p></div>';
+
+  if (c.residence && c.residence !== '—') {
+    html += '<div class="portrait-sec"><h3>Резиденция</h3><p>🏠 ' + esc(c.residence) + '</p></div>';
+    if (resPhoto) html += '<img class="portrait-res" src="' + esc(resPhoto) + '" alt="Резиденция" loading="lazy">';
+  }
+
+  if (!photo) {
+    html += '<div class="portrait-sec" style="color:#9fb6d0;font-size:12px">📷 Фотография персонажа пока не найдена — доступно только описание.</div>';
+  }
+
+  html += '<button class="portrait-close">Закрыть</button>';
+  card.innerHTML = html;
+  card.querySelector('.portrait-close').addEventListener('click', closePortrait);
+  document.getElementById('portraitModal').classList.add('open');
+}
+
+function closePortrait(){
+  document.getElementById('portraitModal').classList.remove('open');
+}
+
+function continentName(id){
+  const c = S.CONTINENTS.find(function(x){ return x.id === id; });
+  return c ? c.name : '';
 }
 
 function updatePanel(){
@@ -262,6 +396,19 @@ function updateFilters(){
   });
   // если всё выключено — вернуть все
   if (!anyChecked) S.CONTINENTS.forEach(c=>{ VISIBLE[c.id] = true; });
+
+  // Синхронизация: выключенный континент выключает своих персонажей,
+  // включённый — включает их.
+  S.CONTINENTS.forEach(c=>{
+    const isOn = VISIBLE[c.id];
+    S.CHARACTERS.forEach(ch=>{
+      if (ch.continent !== c.id) return;
+      CHAR_ON[ch.id] = isOn;
+      const cb = document.querySelector('#layerChars input[data-id="' + ch.id + '"]');
+      if (cb) cb.checked = isOn;
+    });
+  });
+
   renderSantas();
 }
 S.CONTINENTS.forEach(c=>{
@@ -284,7 +431,7 @@ function buildCharMenu(){
   box.innerHTML = '';
   S.CHARACTERS.forEach(c=>{
     const label = document.createElement('label');
-    label.innerHTML = '<input type="checkbox"><span class="sw" style="background:' + (c.color||'#3a86c8') + '"></span><span class="cn">' + esc(c.name) + '</span>';
+    label.innerHTML = '<input type="checkbox" data-id="' + esc(c.id) + '"><span class="sw" style="background:' + (c.color||'#3a86c8') + '"></span><span class="cn">' + esc(c.name) + '</span>';
     const cb = label.querySelector('input');
     cb.checked = true;
     cb.addEventListener('change', ()=>{
@@ -328,6 +475,32 @@ document.addEventListener('DOMContentLoaded', ()=>{
   buildCharMenu();
   loadCountries();
   renderSantas();
+
+  // Кнопка «Включить все персонажи»
+  document.getElementById('btnAll').addEventListener('click', ()=>{
+    S.CHARACTERS.forEach(c=>{
+      CHAR_ON[c.id] = true;
+      const cb = document.querySelector('#layerChars input[data-id="' + c.id + '"]');
+      if (cb) cb.checked = true;
+    });
+    S.CONTINENTS.forEach(c=>{
+      VISIBLE[c.id] = true;
+      const el = document.getElementById('fg_' + c.id);
+      if (el) el.checked = true;
+    });
+    renderSantas();
+  });
+
+  // Кнопка «Портрет»
+  document.getElementById('btnPortrait').addEventListener('click', ()=>{
+    if (selected) openPortrait(selected);
+    else openPortrait(S.CHARACTERS[0]);
+  });
+
+  // Закрытие модального окна портрета
+  const modal = document.getElementById('portraitModal');
+  modal.addEventListener('click', (e)=>{ if (e.target === modal) closePortrait(); });
+
   // Приблизить карту к области, где расположены персонажи (без белых полярных зон)
   const b = L.latLngBounds(S.CHARACTERS.map(function(c){ return [c.lat, c.lon]; }));
   map.fitBounds(b.pad(0.18));
