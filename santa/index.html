@@ -305,10 +305,10 @@ const FLAGS = {
 function flagOf(country){ return FLAGS[country] || '🏳️'; }
 
 function isVisible(c){
-  // Персонаж выключен (точечно или континентом) — не показываем
-  if (CHAR_ON[c.id] === false) return false;
-  // Показываем только если его континент включён
-  return VISIBLE[c.continent] !== false;
+  // Персонаж отображается, если он включён индивидуально.
+  // Включение одного персонажа действует независимо от состояния континента,
+  // а континент лишь группово включает/выключает своих персонажей (CHAR_ON).
+  return CHAR_ON[c.id] !== false;
 }
 
 let selected = null;
