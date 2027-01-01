@@ -476,6 +476,9 @@ function dragPoint(e){
   return { x:e.clientX, y:e.clientY };
 }
 function startDrag(e){
+  // Не перехватывать нажатие на кнопку «закрыть» (✕), иначе на тач-устройствах
+  // preventDefault() отменяет её click и окно не закрывается.
+  if (e.target && e.target.closest && e.target.closest('.ci-cls')) return;
   const win = document.getElementById('charInfo');
   const p = dragPoint(e);
   dragState = { sx:p.x, sy:p.y, sl:win.offsetLeft, st:win.offsetTop };
@@ -667,7 +670,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   modal.addEventListener('click', (e)=>{ if (e.target === modal) closePortrait(); });
 
   // Информационное окно о характеристиках: закрытие крестиком
-  document.getElementById('ciClose').addEventListener('click', closeCharInfo);
+  document.getElementById('ciClose').addEventListener('click', (e)=>{ e.stopPropagation(); closeCharInfo(); });
 
   // Кнопки внутри инфо-окна: «Показать полностью» / «Свернуть»
   document.getElementById('ciBody').addEventListener('click', (e)=>{
