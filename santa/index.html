@@ -39,6 +39,7 @@
   .layers label:hover { background:rgba(46,109,180,.18); }
   .layers input { width:15px; height:15px; accent-color:#3a86c8; }
   .layers .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .layers .cn { flex:1; }
 
   .legend { font-size:11px; color:#b1c4d9; margin-top:8px; }
   .legend div{ display:flex; align-items:center; margin:2px 0; }
@@ -61,18 +62,43 @@
 
   /* Постоянная подпись возле аватарки */
   .santa-label {
-    background:rgba(10,24,40,.9); color:#fff; font-size:11px; font-weight:600;
+    background:rgba(10,24,40,.9); color:#fff; font-size:12px; font-weight:600;
     border:1px solid rgba(120,170,220,.45); border-radius:5px; padding:1px 5px;
     white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
   }
 
-  /* Попап с информацией */
+  /* Попап с информацией — тёмный контрастный текст, кегль +2, фон в светло-голубых снежинках */
   .santa-pop .card { min-width:210px; }
-  .santa-pop .ava { font-size:38px; text-align:center; margin-bottom:4px; }
-  .santa-pop .nm { font-size:16px; font-weight:800; color:#ffd47a; text-align:center; }
-  .santa-pop .ct { font-size:12px; color:#8ce0b0; text-align:center; margin-bottom:8px; }
-  .santa-pop .rs { font-size:12px; color:#cfe3f7; margin-bottom:8px; }
-  .santa-pop .ds { font-size:12px; color:#dbe9f7; line-height:1.4; }
+  .santa-pop .ava { font-size:40px; text-align:center; margin-bottom:4px; }
+  .santa-pop .nm { font-size:18px; font-weight:800; color:#fff; text-align:center; }
+  .santa-pop .ct { font-size:14px; color:#f6f8fb; text-align:center; margin-bottom:8px; }
+  .santa-pop .rs { font-size:14px; color:#f6f8fb; margin-bottom:8px; }
+  .santa-pop .ds { font-size:14px; color:#ffffff; line-height:1.45; }
+
+  /* Клейм попапа — фон с узором снежинок */
+  .santa-pop .leaflet-popup-content-wrapper,
+  .santa-pop.leaflet-popup-content-wrapper {
+    background:#0d2a4d; color:#fff;
+    background-color:#0d2a4d;
+    background-image:
+      radial-gradient(circle, rgba(173,216,230,.7) 1.5px, transparent 1.6px),
+      radial-gradient(circle, rgba(173,216,230,.55) 1.2px, transparent 1.3px),
+      radial-gradient(circle, rgba(190,225,245,.5) 1px, transparent 1.1px),
+      radial-gradient(circle, rgba(173,216,230,.4) 1.5px, transparent 1.6px);
+    background-size: 34px 34px, 22px 22px, 26px 26px, 40px 40px;
+    background-position: 0 0, 11px 13px, 18px 6px, 5px 22px;
+    color:#fff;
+  }
+  .santa-pop .leaflet-popup-tip,
+  .santa-pop.leaflet-popup-tip {
+    background:#0d2a4d;
+    background-image:
+      radial-gradient(circle, rgba(173,216,230,.7) 1.5px, transparent 1.6px),
+      radial-gradient(circle, rgba(173,216,230,.55) 1.2px, transparent 1.3px),
+      radial-gradient(circle, rgba(173,216,230,.4) 1px, transparent 1.1px);
+    background-size: 34px 34px, 22px 22px, 26px 26px;
+    color:#fff;
+  }
 </style>
 </head>
 <body>
@@ -84,7 +110,10 @@
   <div class="stat"><div class="lbl">Всего персонажей</div><div class="val" id="cntVal">—</div></div>
   <div class="stat"><div class="lbl">Выбранный персонаж</div><div class="val" id="selVal">—</div></div>
 
-  <h2>Слои на карте</h2>
+  <h2>Персонажи</h2>
+  <div class="layers" id="layerChars"></div>
+
+  <h2>Континенты</h2>
   <div class="layers" id="layers">
     <label><input type="checkbox" id="fg_europe"><span class="sw" style="background:#3a86c8"></span>Европа</label>
     <label><input type="checkbox" id="fg_asia"><span class="sw" style="background:#e67e22"></span>Азия</label>
@@ -149,6 +178,14 @@ L.control.scale({ metric:true, imperial:false }).addTo(map);
 const santaLayer = L.layerGroup();
 santaLayer.addTo(map);
 
+// ---- Слой границ государств ----
+const countryLayer = L.layerGroup();
+countryLayer.addTo(map);
+
+// Храним включённость каждого персонажа (по id)
+const CHAR_ON = {};
+S.CHARACTERS.forEach(c => { CHAR_ON[c.id] = true; });
+
 // Список фильтруемых континентов
 const VISIBLE = {};
 S.CONTINENTS.forEach(c => { VISIBLE[c.id] = true; });
@@ -156,6 +193,8 @@ S.CONTINENTS.forEach(c => { VISIBLE[c.id] = true; });
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
 function isVisible(c){
+  // Персонаж выключен точечно — не показываем
+  if (CHAR_ON[c.id] === false) return false;
   // Если ни один континент не выключен — показываем всё
   const anyOn = Object.keys(VISIBLE).some(k => VISIBLE[k]);
   if (!anyOn) return true;
@@ -239,6 +278,45 @@ function buildLegend(){
   });
 }
 
+// ---- Меню «Персонажи» (по одному чекбоксу на персонажа) ----
+function buildCharMenu(){
+  const box = document.getElementById('layerChars');
+  box.innerHTML = '';
+  S.CHARACTERS.forEach(c=>{
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="checkbox"><span class="sw" style="background:' + (c.color||'#3a86c8') + '"></span><span class="cn">' + esc(c.name) + '</span>';
+    const cb = label.querySelector('input');
+    cb.checked = true;
+    cb.addEventListener('change', ()=>{
+      CHAR_ON[c.id] = cb.checked;
+      renderSantas();
+    });
+    box.appendChild(label);
+  });
+}
+
+// ---- Слой границ государств (Natural Earth 1:110m) ----
+let countriesLoaded = false;
+function loadCountries(){
+  if (countriesLoaded) return;
+  countriesLoaded = true;
+  fetch('countries.geojson').then(function(r){
+    if (!r.ok) throw new Error('countries.geojson ' + r.status);
+    return r.json();
+  }).then(function(gj){
+    window.__countriesGeojson = gj;
+    L.geoJSON(gj, {
+      style: { color:'#cfe8ff', weight:1.2, fillColor:'#cfe8ff', fillOpacity:0.05, opacity:0.9 },
+      onEachFeature: function(f, lyr){
+        const nm = (f.properties && (f.properties.name_ru || f.properties.name)) || '';
+        lyr.bindPopup('<b>' + esc(nm) + '</b><br><span style="font-size:11px;color:#bcd6f0">Границы государства</span>');
+      }
+    }).addTo(countryLayer);
+  }).catch(function(err){
+    console.warn('Не удалось загрузить границы государств:', err);
+  });
+}
+
 // ---- Инициализация ----
 document.addEventListener('DOMContentLoaded', ()=>{
   // По умолчанию все континенты включены
@@ -247,6 +325,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if (el) el.checked = true;
   });
   buildLegend();
+  buildCharMenu();
+  loadCountries();
   renderSantas();
   // Приблизить карту к области, где расположены персонажи (без белых полярных зон)
   const b = L.latLngBounds(S.CHARACTERS.map(function(c){ return [c.lat, c.lon]; }));
