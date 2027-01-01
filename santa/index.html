@@ -189,6 +189,54 @@
     .portrait-head .pct { font-size:11px; }
     .portrait-photo, .portrait-res { max-height:220px; }
   }
+
+  /* ---- Информационное окно о характеристиках персонажа (поверх меню, перетаскиваемое) ---- */
+  #charInfo {
+    position:fixed; z-index:2200; width:min(330px, 92vw);
+    left:20px; top:90px; max-height:82vh; display:none;
+    background:#0d2a4d; color:#fff; border:1px solid rgba(120,170,220,.5);
+    border-radius:14px; box-shadow:0 14px 44px rgba(0,0,0,.65);
+  }
+  #charInfo.open { display:block; }
+  #charInfo .ci-head {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; cursor:grab; user-select:none; touch-action:none;
+    border-bottom:1px solid rgba(120,170,220,.3); border-radius:14px 14px 0 0;
+    background:rgba(10,24,40,.6);
+  }
+  #charInfo .ci-head:active { cursor:grabbing; }
+  #charInfo .ci-ava { font-size:34px; flex:0 0 auto; }
+  #charInfo .ci-name {
+    flex:1; min-width:0; font-size:15px; font-weight:800; line-height:1.2;
+  }
+  #charInfo .ci-name .ci-ct { display:block; font-size:11px; font-weight:400; color:#bcd6f0; }
+  #charInfo .ci-cls {
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3);
+    font-size:17px; line-height:1; cursor:pointer;
+  }
+  #charInfo .ci-cls:hover { background:rgba(255,255,255,.25); }
+  #charInfo .ci-body {
+    padding:12px 14px; overflow-y:auto; max-height:calc(82vh - 52px);
+    -webkit-overflow-scrolling:touch;
+  }
+  #charInfo .ci-sec { margin:8px 0; }
+  #charInfo .ci-sec h4 {
+    margin:0 0 3px; font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:#7fb3e0;
+  }
+  #charInfo .ci-sec p { margin:0; font-size:13px; line-height:1.45; color:#f4f8fe; }
+  #charInfo .ci-ds { font-size:13px; line-height:1.5; color:#fff; }
+  #charInfo .ci-btns { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  #charInfo .ci-btn {
+    padding:7px 14px; background:#3a86c8; color:#fff; border:none; border-radius:8px;
+    cursor:pointer; font-size:13px; font-weight:700;
+  }
+  #charInfo .ci-btn:hover { background:#4a97d8; }
+  #charInfo .ci-btn.collapse { background:#2a3b55; border:1px solid #3c83cf; }
+  @media (max-width: 640px) {
+    #charInfo { width:calc(100vw - 16px); left:8px; top:auto; bottom:8px; max-height:60vh; }
+    #charInfo .ci-body { max-height:calc(60vh - 52px); }
+  }
 </style>
 </head>
 <body>
@@ -225,6 +273,15 @@
 
 <div id="portraitModal">
   <div class="portrait-card" id="portraitCard"></div>
+</div>
+
+<div id="charInfo">
+  <div class="ci-head">
+    <div class="ci-ava" id="ciAva">🎅</div>
+    <div class="ci-name"><span id="ciName"></span><span class="ci-ct" id="ciCt"></span></div>
+    <button class="ci-cls" id="ciClose" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="ci-body" id="ciBody"></div>
 </div>
 
 <script src="vendor/leaflet.js"></script>
@@ -346,9 +403,7 @@ function renderSantas(){
     const tip = '<b>' + esc(c.name) + '</b> · ' + esc(c.country);
     m.bindTooltip(tip, { permanent:true, direction:'right', offset:[16,0], className:'santa-label cont-' + (c.continent||'europe') });
 
-    // ЛКМ -> краткая информация о персонаже (краткое описание + «Показать полностью»)
-    m.bindPopup(function(){ return popupHTML(c, false); }, { className:'santa-pop', maxWidth:280, minWidth:230 });
-
+    // ЛКМ -> информационное окно о характеристиках персонажа
     m.on('click', ()=>selectCharacter(c));
     m.addTo(santaLayer);
   });
@@ -357,59 +412,90 @@ function renderSantas(){
   updateAllBtn();
 }
 
-// Краткое или полное описание персонажа для попапа
-function popupHTML(c, full){
-  let html = '<div class="card">';
-  html += '<div class="ava">' + (c.emoji||'🎅') + '<span class="flag">' + flagOf(c.country) + '</span></div>';
-  html += '<div class="nm">' + esc(c.name) + '</div>';
-  html += '<div class="ct">' + esc(c.country) + ', столица — ' + esc(c.capital) + '</div>';
-  if (c.residence && c.residence !== '—') html += '<div class="rs">🏠 Резиденция: ' + esc(c.residence) + '</div>';
+// ---- Информационное окно о характеристиках персонажа (поверх меню, перетаскиваемое) ----
+function charInfoBody(c, full){
+  const p = (S.PORTRAITS && S.PORTRAITS[c.id]) || {};
+  const t = p.traits || {};
+  let h = '';
+  h += '<div class="ci-ds">' + esc(c.desc) + '</div>';
 
   if (full) {
-    // Полное описание + характеристики из S.PORTRAITS
-    const p = (S.PORTRAITS && S.PORTRAITS[c.id]) || {};
-    const t = p.traits || {};
-    html += '<div class="ds">' + esc(c.desc) + '</div>';
-    if (t.abilities) html += '<div class="popfull"><b>Магические возможности:</b> ' + esc(t.abilities) + '</div>';
-    if (t.tricks)   html += '<div class="popfull"><b>Что умеет:</b> ' + esc(t.tricks) + '</div>';
-    if (t.strength) html += '<div class="popfull"><b>Сильная сторона:</b> ' + esc(t.strength) + '</div>';
-    if (t.helpers)  html += '<div class="popfull"><b>Помощники:</b> ' + esc(t.helpers) + '</div>';
-    if (t.holiday)  html += '<div class="popfull"><b>Праздник:</b> ' + esc(t.holiday) + '</div>';
-    html += '<button class="pop-less-btn" data-id="' + esc(c.id) + '">Свернуть</button>';
+    if (t.abilities) h += '<div class="ci-sec"><h4>Магические возможности</h4><p>' + esc(t.abilities) + '</p></div>';
+    if (t.tricks)   h += '<div class="ci-sec"><h4>Что умеет персонаж</h4><p>' + esc(t.tricks) + '</p></div>';
+    if (t.strength) h += '<div class="ci-sec"><h4>Сильная сторона</h4><p>' + esc(t.strength) + '</p></div>';
+    if (t.helpers)  h += '<div class="ci-sec"><h4>Помощники</h4><p>' + esc(t.helpers) + '</p></div>';
+    if (t.holiday)  h += '<div class="ci-sec"><h4>Праздник</h4><p>' + esc(t.holiday) + '</p></div>';
+    if (c.residence && c.residence !== '—') h += '<div class="ci-sec"><h4>Резиденция</h4><p>🏠 ' + esc(c.residence) + '</p></div>';
+    h += '<div class="ci-btns"><button class="ci-btn collapse" data-id="' + esc(c.id) + '">Свернуть</button></div>';
   } else {
     // Краткое описание (первые ~120 символов) + кнопка «Показать полностью»
     const ds = c.desc || '';
     const brief = ds.length > 120 ? ds.slice(0, 120).replace(/\s+\S*$/, '') + '…' : ds;
-    html += '<div class="ds">' + esc(brief) + '</div>';
-    html += '<button class="pop-more-btn" data-id="' + esc(c.id) + '">Показать полностью</button>';
+    h = '<div class="ci-ds">' + esc(brief) + '</div>';
+    h += '<div class="ci-btns"><button class="ci-btn" data-id="' + esc(c.id) + '">Показать полностью</button></div>';
   }
-  html += '</div>';
-  return html;
+  return h;
 }
 
-function showFull(id){
-  const c = S.CHARACTERS.find(x => x.id === id);
-  const m = markerByChar[id];
-  if (!c || !m) return;
+let charInfoFull = false;
+function openCharInfo(c, full){
+  if (!c) return;
   selected = c;
-  m.setPopupContent(popupHTML(c, true));
-  m.openPopup();
+  charInfoFull = !!full;
+  const el = document.getElementById('selVal');
+  if (el) el.textContent = c.name + ' (' + c.country + ')';
+  document.getElementById('ciAva').textContent = c.emoji || '🎅';
+  document.getElementById('ciName').textContent = c.name + ' ' + flagOf(c.country);
+  document.getElementById('ciCt').textContent = c.country + ' · столица ' + c.capital + ' · ' + continentName(c.continent);
+  const body = document.getElementById('ciBody');
+  body.innerHTML = charInfoBody(c, full);
+  body.scrollTop = 0;
+  document.getElementById('charInfo').classList.add('open');
+  positionCharInfoDefault();
 }
-function showBrief(id){
-  const c = S.CHARACTERS.find(x => x.id === id);
-  const m = markerByChar[id];
-  if (!c || !m) return;
-  m.setPopupContent(popupHTML(c, false));
-  m.openPopup();
+
+function closeCharInfo(){
+  document.getElementById('charInfo').classList.remove('open');
 }
+
+// Начальная позиция окна по умолчанию (если ещё не двигали)
+let charInfoDragged = false;
+function positionCharInfoDefault(){
+  const win = document.getElementById('charInfo');
+  if (charInfoDragged) return;
+  const w = win.offsetWidth, h = win.offsetHeight;
+  let left = 20, top = 90;
+  if (window.innerWidth <= 640) { left = 8; top = window.innerHeight - h - 8; }
+  win.style.left = left + 'px'; win.style.top = top + 'px';
+}
+
+// Перетаскивание окна (за шапку) — мышь и касания
+let dragState = null;
+function dragPoint(e){
+  if (e.touches && e.touches.length) return { x:e.touches[0].clientX, y:e.touches[0].clientY };
+  return { x:e.clientX, y:e.clientY };
+}
+function startDrag(e){
+  const win = document.getElementById('charInfo');
+  const p = dragPoint(e);
+  dragState = { sx:p.x, sy:p.y, sl:win.offsetLeft, st:win.offsetTop };
+  e.preventDefault();
+}
+function moveDrag(e){
+  if (!dragState) return;
+  const win = document.getElementById('charInfo');
+  const p = dragPoint(e);
+  const nx = dragState.sl + (p.x - dragState.sx);
+  const ny = dragState.st + (p.y - dragState.sy);
+  // Ограничиваем, чтобы окно не уходило за пределы экрана
+  win.style.left = Math.max(4, Math.min(nx, window.innerWidth - 40)) + 'px';
+  win.style.top = Math.max(4, Math.min(ny, window.innerHeight - 40)) + 'px';
+  charInfoDragged = true;
+}
+function endDrag(){ dragState = null; }
 
 function selectCharacter(c){
-  selected = c;
-  const el = document.getElementById('selVal');
-  el.textContent = c.name + ' (' + c.country + ')';
-  // Открываем попап с кратким описанием (кнопка «Показать полностью» внутри)
-  const m = markerByChar[c.id];
-  if (m){ m.setPopupContent(popupHTML(c, false)); m.openPopup(); }
+  openCharInfo(c, false);
 }
 
 // ---- Раздел «Портрет» (модальное окно) ----
@@ -580,13 +666,28 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const modal = document.getElementById('portraitModal');
   modal.addEventListener('click', (e)=>{ if (e.target === modal) closePortrait(); });
 
-  // Делегирование кликов по кнопкам внутри попапа («Показать полностью» / «Свернуть»)
-  document.getElementById('map').addEventListener('click', (e)=>{
-    const more = e.target.closest('.pop-more-btn');
-    const less = e.target.closest('.pop-less-btn');
-    if (more) showFull(more.getAttribute('data-id'));
-    else if (less) showBrief(less.getAttribute('data-id'));
+  // Информационное окно о характеристиках: закрытие крестиком
+  document.getElementById('ciClose').addEventListener('click', closeCharInfo);
+
+  // Кнопки внутри инфо-окна: «Показать полностью» / «Свернуть»
+  document.getElementById('ciBody').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.ci-btn');
+    if (!btn) return;
+    const id = btn.getAttribute('data-id');
+    const c = S.CHARACTERS.find(x => x.id === id);
+    if (!c || !selected || selected.id !== id) return;
+    const isCollapse = btn.classList.contains('collapse');
+    openCharInfo(c, !isCollapse);
   });
+
+  // Перетаскивание инфо-окна за шапку (вверх/вниз; при полном также вправо/влево)
+  const ciHead = document.querySelector('#charInfo .ci-head');
+  ciHead.addEventListener('mousedown', startDrag);
+  ciHead.addEventListener('touchstart', startDrag, { passive:false });
+  window.addEventListener('mousemove', moveDrag);
+  window.addEventListener('touchmove', moveDrag, { passive:false });
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
 
   // Приблизить карту к области, где расположены персонажи (без белых полярных зон)
   const b = L.latLngBounds(S.CHARACTERS.map(function(c){ return [c.lat, c.lon]; }));
