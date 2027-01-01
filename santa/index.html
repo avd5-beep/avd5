@@ -155,6 +155,40 @@
     background-size: 34px 34px, 22px 22px, 26px 26px;
     color:#fff;
   }
+
+  /* Кнопка «Показать полностью» в попапе */
+  .pop-more-btn {
+    display:inline-block; margin-top:8px; padding:6px 14px;
+    background:#3a86c8; color:#fff; border:none; border-radius:8px;
+    cursor:pointer; font-size:13px; font-weight:700;
+  }
+  .pop-more-btn:hover { background:#4a97d8; }
+  .pop-less-btn {
+    display:inline-block; margin-top:8px; padding:6px 14px;
+    background:#2a3b55; color:#dbe9f7; border:1px solid #3c83cf; border-radius:8px;
+    cursor:pointer; font-size:13px; font-weight:700;
+  }
+  .pop-less-btn:hover { background:#3c83cf; }
+  .popfull { font-size:13px; color:#f6f8fb; margin-top:6px; line-height:1.45; }
+  .popfull b { color:#7fb3e0; }
+
+  /* ---- Мобильная адаптация (смартфоны) ---- */
+  @media (max-width: 640px) {
+    #panel {
+      left:8px; right:8px; top:8px; width:auto;
+      max-height:52vh; padding:12px; border-radius:12px;
+    }
+    #panel h1 { font-size:17px; }
+    #panel .sub { font-size:11px; }
+    #panel h2 { font-size:12px; margin:12px 0 6px; }
+    .santa-ava { width:34px; height:34px; font-size:20px; }
+    .layers label { font-size:12px; padding:4px 3px; }
+    .portrait-card { padding:14px 14px; }
+    .portrait-head .pava { font-size:34px; }
+    .portrait-head .pname { font-size:18px; }
+    .portrait-head .pct { font-size:11px; }
+    .portrait-photo, .portrait-res { max-height:220px; }
+  }
 </style>
 </head>
 <body>
@@ -271,15 +305,23 @@ const FLAGS = {
 function flagOf(country){ return FLAGS[country] || '🏳️'; }
 
 function isVisible(c){
-  // Персонаж выключен точечно — не показываем
+  // Персонаж выключен (точечно или континентом) — не показываем
   if (CHAR_ON[c.id] === false) return false;
-  // Если ни один континент не выключен — показываем всё
-  const anyOn = Object.keys(VISIBLE).some(k => VISIBLE[k]);
-  if (!anyOn) return true;
+  // Показываем только если его континент включён
   return VISIBLE[c.continent] !== false;
 }
 
 let selected = null;
+const markerByChar = {};
+
+// Подпись кнопки «Включить все персонажи» зависит от реального состояния
+function updateAllBtn(){
+  const btn = document.getElementById('btnAll');
+  if (!btn) return;
+  const charsOk = S.CHARACTERS.every(c => CHAR_ON[c.id]);
+  const contsOk = S.CONTINENTS.every(c => VISIBLE[c.id]);
+  btn.textContent = (charsOk && contsOk) ? '☑ Выключить все персонажи' : '☑ Включить все персонажи';
+}
 
 // Аватарка персонажа — emoji в круге, цвет = цвет континента (L.divIcon)
 function avatarIcon(c, big){
@@ -295,39 +337,79 @@ function avatarIcon(c, big){
 
 function renderSantas(){
   santaLayer.clearLayers();
+  Object.keys(markerByChar).forEach(k=>delete markerByChar[k]);
   S.CHARACTERS.forEach(c=>{
     if (!isVisible(c)) return;
     const m = L.marker([c.lat, c.lon], { icon: avatarIcon(c, false) });
+    markerByChar[c.id] = m;
 
-    const col = c.color || '#3a86c8';
     const tip = '<b>' + esc(c.name) + '</b> · ' + esc(c.country);
     m.bindTooltip(tip, { permanent:true, direction:'right', offset:[16,0], className:'santa-label cont-' + (c.continent||'europe') });
 
-    // ЛКМ -> краткая информация о персонаже
-    m.bindPopup(
-      '<div class="card">' +
-        '<div class="ava">' + (c.emoji||'🎅') + '<span class="flag">' + flagOf(c.country) + '</span></div>' +
-        '<div class="nm">' + esc(c.name) + '</div>' +
-        '<div class="ct">' + esc(c.country) + ', столица — ' + esc(c.capital) + '</div>' +
-        (c.residence && c.residence !== '—' ? '<div class="rs">🏠 Резиденция: ' + esc(c.residence) + '</div>' : '') +
-        '<div class="ds">' + esc(c.desc) + '</div>' +
-      '</div>',
-      { className:'santa-pop', maxWidth:260 }
-    );
+    // ЛКМ -> краткая информация о персонаже (краткое описание + «Показать полностью»)
+    m.bindPopup(function(){ return popupHTML(c, false); }, { className:'santa-pop', maxWidth:280, minWidth:230 });
 
     m.on('click', ()=>selectCharacter(c));
     m.addTo(santaLayer);
   });
 
   updatePanel();
+  updateAllBtn();
+}
+
+// Краткое или полное описание персонажа для попапа
+function popupHTML(c, full){
+  let html = '<div class="card">';
+  html += '<div class="ava">' + (c.emoji||'🎅') + '<span class="flag">' + flagOf(c.country) + '</span></div>';
+  html += '<div class="nm">' + esc(c.name) + '</div>';
+  html += '<div class="ct">' + esc(c.country) + ', столица — ' + esc(c.capital) + '</div>';
+  if (c.residence && c.residence !== '—') html += '<div class="rs">🏠 Резиденция: ' + esc(c.residence) + '</div>';
+
+  if (full) {
+    // Полное описание + характеристики из S.PORTRAITS
+    const p = (S.PORTRAITS && S.PORTRAITS[c.id]) || {};
+    const t = p.traits || {};
+    html += '<div class="ds">' + esc(c.desc) + '</div>';
+    if (t.abilities) html += '<div class="popfull"><b>Магические возможности:</b> ' + esc(t.abilities) + '</div>';
+    if (t.tricks)   html += '<div class="popfull"><b>Что умеет:</b> ' + esc(t.tricks) + '</div>';
+    if (t.strength) html += '<div class="popfull"><b>Сильная сторона:</b> ' + esc(t.strength) + '</div>';
+    if (t.helpers)  html += '<div class="popfull"><b>Помощники:</b> ' + esc(t.helpers) + '</div>';
+    if (t.holiday)  html += '<div class="popfull"><b>Праздник:</b> ' + esc(t.holiday) + '</div>';
+    html += '<button class="pop-less-btn" data-id="' + esc(c.id) + '">Свернуть</button>';
+  } else {
+    // Краткое описание (первые ~120 символов) + кнопка «Показать полностью»
+    const ds = c.desc || '';
+    const brief = ds.length > 120 ? ds.slice(0, 120).replace(/\s+\S*$/, '') + '…' : ds;
+    html += '<div class="ds">' + esc(brief) + '</div>';
+    html += '<button class="pop-more-btn" data-id="' + esc(c.id) + '">Показать полностью</button>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function showFull(id){
+  const c = S.CHARACTERS.find(x => x.id === id);
+  const m = markerByChar[id];
+  if (!c || !m) return;
+  selected = c;
+  m.setPopupContent(popupHTML(c, true));
+  m.openPopup();
+}
+function showBrief(id){
+  const c = S.CHARACTERS.find(x => x.id === id);
+  const m = markerByChar[id];
+  if (!c || !m) return;
+  m.setPopupContent(popupHTML(c, false));
+  m.openPopup();
 }
 
 function selectCharacter(c){
   selected = c;
   const el = document.getElementById('selVal');
   el.textContent = c.name + ' (' + c.country + ')';
-  // Сразу открываем портрет (фото + описание + характеристики)
-  openPortrait(c);
+  // Открываем попап с кратким описанием (кнопка «Показать полностью» внутри)
+  const m = markerByChar[c.id];
+  if (m){ m.setPopupContent(popupHTML(c, false)); m.openPopup(); }
 }
 
 // ---- Раздел «Портрет» (модальное окно) ----
@@ -337,8 +419,6 @@ function openPortrait(c){
   const col = c.color || '#3a86c8';
   const p = (S.PORTRAITS && S.PORTRAITS[c.id]) || {};
   const t = p.traits || {};
-  const photo = p.photo;
-  const resPhoto = p.resPhoto;
 
   let html = '';
   html += '<div class="portrait-head">';
@@ -347,8 +427,6 @@ function openPortrait(c){
   html += '<div class="pname" style="color:' + col + '">' + esc(c.name) + ' <span style="font-size:20px">' + flagOf(c.country) + '</span></div>';
   html += '<div class="pct">' + esc(c.country) + ' · столица ' + esc(c.capital) + ' · ' + continentName(c.continent) + '</div>';
   html += '</div></div>';
-
-  if (photo) html += '<img class="portrait-photo" src="' + esc(photo) + '" alt="' + esc(c.name) + '" loading="lazy">';
 
   html += '<div class="portrait-sec"><h3>Описание</h3><p>' + esc(c.desc) + '</p></div>';
 
@@ -360,11 +438,6 @@ function openPortrait(c){
 
   if (c.residence && c.residence !== '—') {
     html += '<div class="portrait-sec"><h3>Резиденция</h3><p>🏠 ' + esc(c.residence) + '</p></div>';
-    if (resPhoto) html += '<img class="portrait-res" src="' + esc(resPhoto) + '" alt="Резиденция" loading="lazy">';
-  }
-
-  if (!photo) {
-    html += '<div class="portrait-sec" style="color:#9fb6d0;font-size:12px">📷 Фотография персонажа пока не найдена — доступно только описание.</div>';
   }
 
   html += '<button class="portrait-close">Закрыть</button>';
@@ -386,19 +459,15 @@ function updatePanel(){
   document.getElementById('cntVal').textContent = S.CHARACTERS.length + ' персонажей';
 }
 
-// Фильтр по континентам
+// Фильтр по континентам: при изменении континента включаем/выключаем его персонажей группой
 function updateFilters(){
-  let anyChecked = false;
   S.CONTINENTS.forEach(c=>{
     const el = document.getElementById('fg_' + c.id);
     if (el) VISIBLE[c.id] = el.checked;
-    if (el && el.checked) anyChecked = true;
   });
-  // если всё выключено — вернуть все
-  if (!anyChecked) S.CONTINENTS.forEach(c=>{ VISIBLE[c.id] = true; });
 
   // Синхронизация: выключенный континент выключает своих персонажей,
-  // включённый — включает их.
+  // включённый — включает только своих.
   S.CONTINENTS.forEach(c=>{
     const isOn = VISIBLE[c.id];
     S.CHARACTERS.forEach(ch=>{
@@ -476,20 +545,30 @@ document.addEventListener('DOMContentLoaded', ()=>{
   loadCountries();
   renderSantas();
 
-  // Кнопка «Включить все персонажи»
-  document.getElementById('btnAll').addEventListener('click', ()=>{
+  // Кнопка «Включить все персонажи» — переключатель (вкл/выкл всех)
+  const btnAll = document.getElementById('btnAll');
+  function areAllOn(){
+    const charsOk = S.CHARACTERS.every(c => CHAR_ON[c.id]);
+    const contsOk = S.CONTINENTS.every(c => VISIBLE[c.id]);
+    return charsOk && contsOk;
+  }
+  function refreshAllBtn(){ btnAll.textContent = areAllOn() ? '☑ Выключить все персонажи' : '☑ Включить все персонажи'; }
+  function applyAll(on){
     S.CHARACTERS.forEach(c=>{
-      CHAR_ON[c.id] = true;
+      CHAR_ON[c.id] = on;
       const cb = document.querySelector('#layerChars input[data-id="' + c.id + '"]');
-      if (cb) cb.checked = true;
+      if (cb) cb.checked = on;
     });
     S.CONTINENTS.forEach(c=>{
-      VISIBLE[c.id] = true;
+      VISIBLE[c.id] = on;
       const el = document.getElementById('fg_' + c.id);
-      if (el) el.checked = true;
+      if (el) el.checked = on;
     });
+    refreshAllBtn();
     renderSantas();
-  });
+  }
+  btnAll.addEventListener('click', ()=> applyAll(!areAllOn()));
+  refreshAllBtn();
 
   // Кнопка «Портрет»
   document.getElementById('btnPortrait').addEventListener('click', ()=>{
@@ -500,6 +579,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
   // Закрытие модального окна портрета
   const modal = document.getElementById('portraitModal');
   modal.addEventListener('click', (e)=>{ if (e.target === modal) closePortrait(); });
+
+  // Делегирование кликов по кнопкам внутри попапа («Показать полностью» / «Свернуть»)
+  document.getElementById('map').addEventListener('click', (e)=>{
+    const more = e.target.closest('.pop-more-btn');
+    const less = e.target.closest('.pop-less-btn');
+    if (more) showFull(more.getAttribute('data-id'));
+    else if (less) showBrief(less.getAttribute('data-id'));
+  });
 
   // Приблизить карту к области, где расположены персонажи (без белых полярных зон)
   const b = L.latLngBounds(S.CHARACTERS.map(function(c){ return [c.lat, c.lon]; }));

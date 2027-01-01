@@ -35,6 +35,12 @@
       "name": "Бразилиа — рост агломерации",
       "dir": "../brasilia",
       "entry": "index.html"
+    },
+    {
+      "id": "santa",
+      "name": "Резиденции Дедов Морозов",
+      "dir": "../santa",
+      "entry": "index.html"
     }
   ]
 }
