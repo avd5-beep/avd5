@@ -59,6 +59,12 @@
       "name": "Вулканы России 5.0",
       "dir": "vulkany-rossii",
       "entry": "index.html"
+    },
+    {
+      "id": "santa",
+      "name": "Резиденции Дедов Морозов",
+      "dir": "santa",
+      "entry": "index.html"
     }
   ]
 }

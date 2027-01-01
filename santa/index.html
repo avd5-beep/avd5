@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геопортал · Резиденции Дедов Морозов</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; color:#eef3f9; }
+  #map { position:absolute; inset:0; }
+
+  #panel {
+    position:absolute; top:12px; left:12px; width:340px; z-index:1000;
+    background:rgba(10,24,40,.92); border:1px solid rgba(120,170,220,.35);
+    backdrop-filter:blur(6px); border-radius:14px; padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45); color:#eef4fb;
+    max-height:calc(100vh - 24px); overflow-y:auto;
+  }
+  #panel h1 { margin:0 0 4px; font-size:19px; line-height:1.2; }
+  #panel .sub { margin:0 0 12px; font-size:12px; color:#9fb6d0; }
+  #panel h2 { margin:16px 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:#7fb3e0; }
+
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .step-label { font-size:12px; color:#b9cde4; min-width:120px; }
+
+  .stat { margin-top:6px; }
+  .stat .lbl{ font-size:11px; color:#9fb6d0; }
+  .stat .val{ font-size:15px; font-weight:700; color:#eaf3ff; }
+  #cntVal{ font-size:17px; font-weight:800; color:#ffd47a; }
+  #selVal{ font-size:14px; font-weight:600; color:#8ce0b0; }
+
+  .layers { margin-top:8px; }
+  .layers label {
+    display:flex; align-items:center; gap:8px; padding:5px 4px; margin:1px 0;
+    border-radius:6px; cursor:pointer; font-size:13px; color:#dbe9f7;
+  }
+  .layers label:hover { background:rgba(46,109,180,.18); }
+  .layers input { width:15px; height:15px; accent-color:#3a86c8; }
+  .layers .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+
+  .legend { font-size:11px; color:#b1c4d9; margin-top:8px; }
+  .legend div{ display:flex; align-items:center; margin:2px 0; }
+  .legend span{ display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:5px; border-radius:2px; }
+
+  .hint { font-size:11px; color:#8fa7c0; margin-top:10px; line-height:1.3; }
+
+  /* Убрать флаг (сине-жёлтую полоску) в атрибуции Leaflet в правом нижнем углу */
+  .leaflet-attribution-flag { display:none !important; }
+
+  /* Аватарка персонажа (emoji в круге) */
+  .santa-ava {
+    width:40px; height:40px; border-radius:50%;
+    background:#fff; border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 2px 8px rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; line-height:1; cursor:pointer;
+  }
+  .santa-ava:hover { transform:scale(1.12); }
+
+  /* Постоянная подпись возле аватарки */
+  .santa-label {
+    background:rgba(10,24,40,.9); color:#fff; font-size:11px; font-weight:600;
+    border:1px solid rgba(120,170,220,.45); border-radius:5px; padding:1px 5px;
+    white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+
+  /* Попап с информацией */
+  .santa-pop .card { min-width:210px; }
+  .santa-pop .ava { font-size:38px; text-align:center; margin-bottom:4px; }
+  .santa-pop .nm { font-size:16px; font-weight:800; color:#ffd47a; text-align:center; }
+  .santa-pop .ct { font-size:12px; color:#8ce0b0; text-align:center; margin-bottom:8px; }
+  .santa-pop .rs { font-size:12px; color:#cfe3f7; margin-bottom:8px; }
+  .santa-pop .ds { font-size:12px; color:#dbe9f7; line-height:1.4; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>🎅 Резиденции Дедов Морозов</h1>
+  <p class="sub">Новогодние и рождественские персонажи разных стран мира.<br>Нажмите на аватарку, чтобы узнать о персонаже.</p>
+
+  <h2>Статистика</h2>
+  <div class="stat"><div class="lbl">Всего персонажей</div><div class="val" id="cntVal">—</div></div>
+  <div class="stat"><div class="lbl">Выбранный персонаж</div><div class="val" id="selVal">—</div></div>
+
+  <h2>Слои на карте</h2>
+  <div class="layers" id="layers">
+    <label><input type="checkbox" id="fg_europe"><span class="sw" style="background:#3a86c8"></span>Европа</label>
+    <label><input type="checkbox" id="fg_asia"><span class="sw" style="background:#e67e22"></span>Азия</label>
+    <label><input type="checkbox" id="fg_amer"><span class="sw" style="background:#27ae60"></span>Америка</label>
+    <label><input type="checkbox" id="fg_africa"><span class="sw" style="background:#c0392b"></span>Африка</label>
+    <label><input type="checkbox" id="fg_oceania"><span class="sw" style="background:#8e44ad"></span>Океания</label>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="hint">Кликните ЛКМ по аватарке — появится краткая информация о персонаже (страна, столица, резиденция, описание).</div>
+</div>
+
+<div id="map"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="santa-data.js"></script>
+<script>
+// ==============================
+//  ГЕОПОРТАЛ «РЕЗИДЕНЦИИ ДЕДОВ МОРОЗОВ»
+// ==============================
+const S = window.SANTAS;
+
+// ---- Карта ----
+const map = L.map('map', { center:S.CENTER, zoom:S.ZOOM, worldCopyJump:true });
+
+// Картофоны (как в Александрии) + автопереключение
+const PROVIDERS = [
+  { name:'Esri спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri, Maxar, Earthstar Geographics'} },
+  { name:'Esri улицы', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts:{maxZoom:19, attribution:'© Esri'} },
+  { name:'CARTO светлая', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'CARTO Voyager', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', opts:{maxZoom:19, attribution:'© OpenStreetMap © CARTO'} },
+  { name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opts:{maxZoom:18, attribution:'© OpenStreetMap'} },
+  { name:'OpenTopoMap', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opts:{maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'} }
+];
+const baseLayers = {};
+let activeIdx = -1, errCount = 0;
+const st = document.createElement('div');
+st.style.cssText = 'position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:4px 10px;border-radius:14px;font-size:11px;color:#333;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+st.textContent = 'Фон: загрузка…';
+document.getElementById('map').appendChild(st);
+function status(t){ st.textContent = t; }
+
+function switchBase(i){
+  if (activeIdx >= 0){ const old = baseLayers[PROVIDERS[activeIdx].name]; if (old) map.removeLayer(old); }
+  activeIdx = i; errCount = 0;
+  baseLayers[PROVIDERS[i].name].addTo(map);
+  status('Фон: ' + PROVIDERS[i].name);
+}
+PROVIDERS.forEach((p, i)=>{
+  const tl = L.tileLayer(p.url, p.opts);
+  tl.on('tileerror', ()=>{ if (i === activeIdx){ errCount++; if (errCount >= 3 && !tl._sw){ tl._sw=true; const n=(i+1)%PROVIDERS.length; status('Фон: '+p.name+' — недоступен, переключаюсь…'); setTimeout(()=>{ switchBase(n); tl._sw=false; }, 400); } } });
+  tl.on('tileload', ()=>{ if (i === activeIdx) errCount = 0; });
+  baseLayers[p.name] = tl;
+});
+switchBase(0);
+L.control.zoom({ position:'topright' }).addTo(map);
+L.control.layers(baseLayers, null, { position:'topright' }).addTo(map);
+L.control.scale({ metric:true, imperial:false }).addTo(map);
+
+// ---- Слой персонажей ----
+const santaLayer = L.layerGroup();
+santaLayer.addTo(map);
+
+// Список фильтруемых континентов
+const VISIBLE = {};
+S.CONTINENTS.forEach(c => { VISIBLE[c.id] = true; });
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function isVisible(c){
+  // Если ни один континент не выключен — показываем всё
+  const anyOn = Object.keys(VISIBLE).some(k => VISIBLE[k]);
+  if (!anyOn) return true;
+  return VISIBLE[c.continent] !== false;
+}
+
+let selected = null;
+
+// Аватарка персонажа — emoji в круге (L.divIcon)
+function avatarIcon(c, big){
+  const size = big ? 52 : 40;
+  return L.divIcon({
+    className: '',
+    html: '<div class="santa-ava" style="font-size:' + (big?30:24) + 'px">' + (c.emoji||'🎅') + '</div>',
+    iconSize:[size,size],
+    iconAnchor:[size/2,size/2]
+  });
+}
+
+function renderSantas(){
+  santaLayer.clearLayers();
+  S.CHARACTERS.forEach(c=>{
+    if (!isVisible(c)) return;
+    const m = L.marker([c.lat, c.lon], { icon: avatarIcon(c, false) });
+
+    const tip = '<b>' + esc(c.name) + '</b> · ' + esc(c.country);
+    m.bindTooltip(tip, { permanent:true, direction:'right', offset:[16,0], className:'santa-label' });
+
+    // ЛКМ -> краткая информация о персонаже
+    m.bindPopup(
+      '<div class="card">' +
+        '<div class="ava">' + (c.emoji||'🎅') + '</div>' +
+        '<div class="nm">' + esc(c.name) + '</div>' +
+        '<div class="ct">' + esc(c.country) + ', столица — ' + esc(c.capital) + '</div>' +
+        (c.residence && c.residence !== '—' ? '<div class="rs">🏠 Резиденция: ' + esc(c.residence) + '</div>' : '') +
+        '<div class="ds">' + esc(c.desc) + '</div>' +
+      '</div>',
+      { className:'santa-pop', maxWidth:260 }
+    );
+
+    m.on('click', ()=>selectCharacter(c));
+    m.addTo(santaLayer);
+  });
+
+  updatePanel();
+}
+
+function selectCharacter(c){
+  selected = c;
+  const el = document.getElementById('selVal');
+  el.textContent = c.name + ' (' + c.country + ')';
+}
+
+function updatePanel(){
+  document.getElementById('cntVal').textContent = S.CHARACTERS.length + ' персонажей';
+}
+
+// Фильтр по континентам
+function updateFilters(){
+  let anyChecked = false;
+  S.CONTINENTS.forEach(c=>{
+    const el = document.getElementById('fg_' + c.id);
+    if (el) VISIBLE[c.id] = el.checked;
+    if (el && el.checked) anyChecked = true;
+  });
+  // если всё выключено — вернуть все
+  if (!anyChecked) S.CONTINENTS.forEach(c=>{ VISIBLE[c.id] = true; });
+  renderSantas();
+}
+S.CONTINENTS.forEach(c=>{
+  const el = document.getElementById('fg_' + c.id);
+  if (el) el.addEventListener('change', updateFilters);
+});
+
+// ---- Легенда ----
+function buildLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = '';
+  S.CONTINENTS.forEach(c=>{
+    el.innerHTML += '<div><span style="background:' + c.color + '"></span>' + c.name + '</div>';
+  });
+}
+
+// ---- Инициализация ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  // По умолчанию все континенты включены
+  S.CONTINENTS.forEach(c=>{
+    const el = document.getElementById('fg_' + c.id);
+    if (el) el.checked = true;
+  });
+  buildLegend();
+  renderSantas();
+  // Приблизить карту к области, где расположены персонажи (без белых полярных зон)
+  const b = L.latLngBounds(S.CHARACTERS.map(function(c){ return [c.lat, c.lon]; }));
+  map.fitBounds(b.pad(0.18));
+});
+</script>
+</body>
+</html>
